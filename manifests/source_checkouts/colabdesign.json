@@ -1,0 +1,948 @@
+{
+  "schema_version": 1,
+  "repo_id": "colabdesign",
+  "url": "https://github.com/sokrypton/ColabDesign",
+  "commit": "8fd167defd1b0f98e29f00584ff4f3987e6935dc",
+  "mode": "blobless_sparse_source_only",
+  "lfs_smudge": false,
+  "upstream_submodules_initialized": false,
+  "source_files": [
+    {
+      "path": ".github/workflows/python-publish.yml",
+      "sha": "daf09ae2c18f0b51d3b9cfa30e12b058a58876d2",
+      "size": 1054,
+      "reason": "configuration"
+    },
+    {
+      "path": ".gitignore",
+      "sha": "f7e9c036d80f291e60a5a6aefc2f9e6c82bae18a",
+      "size": 19,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": "LICENSE.txt",
+      "sha": "43a66aa26ca68632bc60fe61de4987058b918a57",
+      "size": 442,
+      "reason": "license_or_citation"
+    },
+    {
+      "path": "README.md",
+      "sha": "635c295ae3c650e1ec7eb029b24250159d727c33",
+      "size": 1165,
+      "reason": "documentation"
+    },
+    {
+      "path": "af/LICENSE.txt",
+      "sha": "43a66aa26ca68632bc60fe61de4987058b918a57",
+      "size": 442,
+      "reason": "license_or_citation"
+    },
+    {
+      "path": "af/README.md",
+      "sha": "72efae2e5dc9a5982862ebb2ddac983b7f9b7084",
+      "size": 17598,
+      "reason": "documentation"
+    },
+    {
+      "path": "af/contrib/README.md",
+      "sha": "6d3f66599c98fa393b2b356072100303acdb426d",
+      "size": 3,
+      "reason": "documentation"
+    },
+    {
+      "path": "af/design.ipynb",
+      "sha": "df3a755f111c4d73aec11949ce1a1158bd5d6951",
+      "size": 12840,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/AF2Rank.ipynb",
+      "sha": "d9acceec2e9e471f79d9d1d87f4cbac9f340f481",
+      "size": 163592,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/RSO.ipynb",
+      "sha": "124e08d17bd9346fd8166121bd1a5db7c2d61856",
+      "size": 57739,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/af2cycler.ipynb",
+      "sha": "61d18efb5f66b2ba8f56566959c84e550c71636b",
+      "size": 29749,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/af_cyc_design.ipynb",
+      "sha": "ce54ad4573f6a8c856d27b0e4b75ea33391dc95e",
+      "size": 10056,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/af_pseudo_diffusion.ipynb",
+      "sha": "dec6ac725df88f5176bfed9d51e06a84355aad3e",
+      "size": 10337,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/af_pseudo_diffusion_dgram.ipynb",
+      "sha": "c0404bfc74e88e8f4a70103d088ef18b8d6625f2",
+      "size": 15805,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/af_pseudo_diffusion_recycle.ipynb",
+      "sha": "d60fb64b2c478bc57bb7a9b11ed1a758a6993cee",
+      "size": 12723,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/af_relax_design.ipynb",
+      "sha": "c2ca3821d8b317edd53b7362221c01141cab8f43",
+      "size": 15371,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/af_single_sequential.ipynb",
+      "sha": "ade0e6632fbd3ee36da1f4d666db3f9d6e0713ad",
+      "size": 6412,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/afdesign_hotspot_test.ipynb",
+      "sha": "74197297ad90cbae518e4a1d1b0156f4c928ab38",
+      "size": 6706,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/binder_hallucination.ipynb",
+      "sha": "a2e4235500619d026dee8b6f05096a7ed2eaf438",
+      "size": 1107,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/disulfide_design.ipynb",
+      "sha": "4116eaef28832bb9af54fc531df35a3f6f9425f3",
+      "size": 12525,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/hallucination.ipynb",
+      "sha": "5cd424f72a953acc5001b096c5e60de1cd0c030f",
+      "size": 7375,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/hallucination_custom_loss.ipynb",
+      "sha": "0dcb5d9b656863d8301bb6f860caaeb4025cca21",
+      "size": 7380,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/partial_hallucination_rewire.ipynb",
+      "sha": "45ed7af5e6112e7eca2aa4cbd9d69b0de9c09269",
+      "size": 5448,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/peptide_binder_design.ipynb",
+      "sha": "9ec7d688294c9ca74eb71b9640b745a0bffab1d3",
+      "size": 13071,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af/examples/use_esm_1b_bias.ipynb",
+      "sha": "009aab346f503d0bc47cb796d506aaff1f38cb93",
+      "size": 9152,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "af_design_tutorial.ipynb",
+      "sha": "daeb0798ea3aa069f286191fb50210058e50e18d",
+      "size": 1202,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "colabdesign/__init__.py",
+      "sha": "4fa3969ecb7235bc0af274d22a76e35e69c31d50",
+      "size": 541,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/README.md",
+      "sha": "d3068458cd5e1d07726dde92b9bb264b07b775b3",
+      "size": 212,
+      "reason": "documentation"
+    },
+    {
+      "path": "colabdesign/af/__init__.py",
+      "sha": "bc92f6152bf38f707345451d32dcdc146e6b58ff",
+      "size": 415,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/__init__.py",
+      "sha": "a0fd7f8294b9d7be770127c356f0b6564f1baa6c",
+      "size": 663,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/common/__init__.py",
+      "sha": "d3c65d69d5f61b7b9547153c47d84e7f545e2636",
+      "size": 655,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/common/confidence.py",
+      "sha": "1d566d86b90b3f62fe1edfe6ca1b161546ad12ae",
+      "size": 6431,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/common/protein.py",
+      "sha": "d1ae59bb5fde8122d265f4db06750e0422bf4735",
+      "size": 7742,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/common/residue_constants.py",
+      "sha": "05659758af95143edc7c262c2071c722cd80c6c1",
+      "size": 35779,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/data/__init__.py",
+      "sha": "9821d212c3c7781e601ea8d2137493942d0937d4",
+      "size": 634,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/data/mmcif_parsing.py",
+      "sha": "18375165a526a780f2e602a3800e12833dbb3e67",
+      "size": 14121,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/data/parsers.py",
+      "sha": "edc21bbeb897520baae2352dbfb4ac0ebfbb7a59",
+      "size": 12884,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/data/pipeline.py",
+      "sha": "e9388227356cdfdb9e70ad44a1696323fe5d0e17",
+      "size": 2814,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/data/pipeline_multimer.py",
+      "sha": "012408cd4be69735aa36dee6b9ec77a5ebfef400",
+      "size": 11125,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/data/prep_inputs.py",
+      "sha": "f74b6f0f6591fe532ce77f69c2c2696c58c451c2",
+      "size": 5960,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/data/tools/__init__.py",
+      "sha": "903d09793c39d08491dd9a6fecefd463b058a251",
+      "size": 639,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/data/tools/utils.py",
+      "sha": "e65b8824d3f240e869ca073a8264f32cb224813c",
+      "size": 1223,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/__init__.py",
+      "sha": "fc2efc8d3e1439f8d264268adcde82231f784636",
+      "size": 617,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/all_atom.py",
+      "sha": "d90dd8d3529936200e3c2766f691b3e9d6baf3ef",
+      "size": 46939,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/all_atom_multimer.py",
+      "sha": "c724661f172905136020c6ad1d8f9ba54f08b51f",
+      "size": 40270,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/common_modules.py",
+      "sha": "dcc66ab1a2033b7aff32615586a2a25861177f3a",
+      "size": 5948,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/config.py",
+      "sha": "15eb8f178b02f74cdf22df78f784d10569b31991",
+      "size": 23385,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/data.py",
+      "sha": "d34918a554608ca4c575247dc1e8c3a513deb389",
+      "size": 1631,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/folding.py",
+      "sha": "edadd125eb5685055ee6044313cf15c331c2dc4a",
+      "size": 36653,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/folding_multimer.py",
+      "sha": "c1a9c721cc6a77f28cbb651225348e61c8903409",
+      "size": 38273,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/geometry/__init__.py",
+      "sha": "761b886ea5957c578adc57f0e9d2c923bc0bf82c",
+      "size": 1232,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/geometry/rigid_matrix_vector.py",
+      "sha": "29ece845665c8195bbc16858b2b23d758c88be7c",
+      "size": 4203,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/geometry/rotation_matrix.py",
+      "sha": "846ea5d2e06091be266d01f047198ed6d16226e5",
+      "size": 5796,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/geometry/struct_of_array.py",
+      "sha": "562743b327dcd6872d60df202e8862967674b915",
+      "size": 7745,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/geometry/test_utils.py",
+      "sha": "18de0741dba7846c7e365b3ea718da183597e046",
+      "size": 4211,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/geometry/utils.py",
+      "sha": "64c4a649dc0bc07353726f271150dd1a9c593c72",
+      "size": 853,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/geometry/vector.py",
+      "sha": "97cb3b17ccbb3b4a3feb2bd14bd486765bfbff24",
+      "size": 6986,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/layer_stack.py",
+      "sha": "cbbb0dcb26445ec8ce57149f31aba9fc4de2863c",
+      "size": 9134,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/lddt.py",
+      "sha": "6b2a3f9c9c427b8da547cabf75ff48a7b9fc1844",
+      "size": 3505,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/mapping.py",
+      "sha": "4d6181ab0301fec4f6f994163b623b37968ff739",
+      "size": 8338,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/model.py",
+      "sha": "3c3a2b47f75adb031f41906f3500b8749efcc39c",
+      "size": 3163,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/modules.py",
+      "sha": "46306fb17212a50f3fcff80ba015c8ad616c8ac8",
+      "size": 62735,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/modules_multimer.py",
+      "sha": "360219f62e539988b20d006d0fe74d44c25d3fe3",
+      "size": 30081,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/prng.py",
+      "sha": "b313f6796faa3cf6477c5214ebb8b1e763101a28",
+      "size": 1992,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/quat_affine.py",
+      "sha": "f21b4a969f39a9039b2a2a184a89816ae6c205c7",
+      "size": 17428,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/r3.py",
+      "sha": "b63054e88edbc33979c9708f09e961627190a020",
+      "size": 10950,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/tf/__init__.py",
+      "sha": "6c520687f67754b0488690287f941854c8cf6133",
+      "size": 633,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/tf/shape_placeholders.py",
+      "sha": "cffdeb5e1fa9691eb74680b8c9aeb8bab6123fa8",
+      "size": 812,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/alphafold/model/utils.py",
+      "sha": "b59123c44fa2af51d1c7594daf043b38be7f66e9",
+      "size": 4298,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/contrib/README.md",
+      "sha": "1afa3215dae63369fd8bbfd67b09420238edbf48",
+      "size": 44,
+      "reason": "documentation"
+    },
+    {
+      "path": "colabdesign/af/contrib/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/contrib/crop.py",
+      "sha": "bba1d1130cf11225970fc11f9b50796d52314378",
+      "size": 5832,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/design.py",
+      "sha": "eadf23c7b88bf76102700aa5ab290e5341f6b452",
+      "size": 20886,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/inputs.py",
+      "sha": "0b21226391014c74e0cb678b9c1ce144fde687c4",
+      "size": 6768,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/loss.py",
+      "sha": "02275a7d64e25a9dace709a157009d336905d5f8",
+      "size": 19824,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/model.py",
+      "sha": "37053bdafed49cc700e64872d10b1dcf8285ed64",
+      "size": 10294,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/prep.py",
+      "sha": "b5dc238cff6c251ce0457cefdbe68ba5ac665ce1",
+      "size": 23155,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/utils.py",
+      "sha": "dc57340cb54ef925680e3a1ffe1d2248c1b7bb2f",
+      "size": 7122,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/af/weights/__init__.py",
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "size": 1,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/esm_msa/__init__.py",
+      "sha": "940a2bf0ced60526a93758bd88e5799262e697ba",
+      "size": 357,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/esm_msa/axial_attention.py",
+      "sha": "4f1a8f6bb57731c4a7d3c702a51ebb1af905daa7",
+      "size": 6866,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/esm_msa/config.py",
+      "sha": "99c19c81c4ebda96077c12a5c5fbfe0ff6b40953",
+      "size": 941,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/esm_msa/constants.py",
+      "sha": "c975e75d0fb6f34a4203445e2fbd720a1a00d213",
+      "size": 367,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/esm_msa/data.py",
+      "sha": "263913c6429ba09ae07f4ce5961ddeac4a22f620",
+      "size": 8369,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/esm_msa/model.py",
+      "sha": "90eff9d8000153f23a29828dd4772a134c7266a5",
+      "size": 4067,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/esm_msa/modules.py",
+      "sha": "ca6ba98a4d6d11c46c88e7a3f5a89921d5a115c5",
+      "size": 6667,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/esm_msa/pretrained.py",
+      "sha": "89dd4773ecc5c87701d19c8b5a9dd882b95b2443",
+      "size": 236,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/__init__.py",
+      "sha": "0b3b65a747628c4915dbd6e40c0f2542c8c3b01c",
+      "size": 327,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/legacy/example.ipynb",
+      "sha": "b7795c70e8a2522f629fa17e3b0ab7acdcf2da80",
+      "size": 7895,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "colabdesign/mpnn/legacy/modules.py",
+      "sha": "f96b526284b7a2b0430665b20c74f2b088c9fc3f",
+      "size": 15004,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/legacy/sample.py",
+      "sha": "6b9c133d396d2de7285a1035dbacbfdba3ef7b8f",
+      "size": 11207,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/legacy/utils.py",
+      "sha": "9d35bb33c8c85c9eb76bafae86bfaee79b0a5f6f",
+      "size": 18727,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/legacy/wrapper.py",
+      "sha": "be239b85434931c12593cc6c315159ff957157e6",
+      "size": 11041,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/model.py",
+      "sha": "16eaf6b5f05f8d41f2341ba13e8983440a7d2cf4",
+      "size": 11289,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/modules.py",
+      "sha": "462246c5e82f89185e7bd02c871275515b1ee7b4",
+      "size": 11797,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/sample.py",
+      "sha": "401e1884c91b2acd77a3038bf996a9ccce548a5d",
+      "size": 3186,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/score.py",
+      "sha": "575d3896a2f885007a10e19f05ed81994a7ba1d1",
+      "size": 2495,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/utils.py",
+      "sha": "2c49296b5cb9269c62a4a83b57fe2078b9b57fce",
+      "size": 1003,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/weights/__init__.py",
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "size": 1,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/mpnn/weights_soluble/__init__.py",
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "size": 1,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/rf/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/rf/designability_test.py",
+      "sha": "a33e6b31a6229b239f91c545b6dc2af4d7f37614",
+      "size": 7674,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/rf/utils.py",
+      "sha": "9b06f30564dd4a56a960eeee5e06842fc62c70b5",
+      "size": 7209,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/seq/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/seq/kmeans.py",
+      "sha": "b86191e81493558940593250ba89c7afe7182575",
+      "size": 4186,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/seq/learn_msa.py",
+      "sha": "380383b7b2ddf379ed8c0e16b03052b3e29edf20",
+      "size": 3096,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/seq/mrf.py",
+      "sha": "db61db10bce02e5bffeacfccab26ec135b559358",
+      "size": 10913,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/seq/stats.py",
+      "sha": "83046a6d72fe1016dbd1d275096282e2bbba0c2f",
+      "size": 2501,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/seq/utils.py",
+      "sha": "579638f189e38f8f344eb832305d48e9632da29d",
+      "size": 1788,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/shared/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/shared/model.py",
+      "sha": "e0c930c46b91eaa6dbba3d30d1cf67eb2da7c8b8",
+      "size": 8005,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/shared/parse_args.py",
+      "sha": "45c284481bab807c50e9c6b37c418520de55ea65",
+      "size": 1816,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/shared/plot.py",
+      "sha": "cbd0309b3310d646544ac28e838ef31939f1eb27",
+      "size": 14116,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/shared/prep.py",
+      "sha": "437a811d8a93d7eb216289d23ff26ac9d2166e64",
+      "size": 2316,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/shared/prng.py",
+      "sha": "cb1eb996b44cd4757a3f48f8cb9f8562a11ed561",
+      "size": 770,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/shared/protein.py",
+      "sha": "a11372e5ec20b18328d3f0f37f86e23778d44bbf",
+      "size": 10656,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/shared/utils.py",
+      "sha": "e105477aaf62f6e8f5c93f715c23bb7c938daf65",
+      "size": 3023,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/tr/__init__.py",
+      "sha": "712bf307fd5a3711f9d3105a68ba513c9e1b7e01",
+      "size": 469,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/tr/joint_model.py",
+      "sha": "801a7eec4c3aefa01e881fd27bc7fac4c7f0fac7",
+      "size": 3083,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/tr/legacy/README.md",
+      "sha": "4efb443d1ad2f6046f2bd04988956704a6b105be",
+      "size": 101,
+      "reason": "documentation"
+    },
+    {
+      "path": "colabdesign/tr/legacy/model.py",
+      "sha": "750673821d51919bef52bf97df075508d38fcba5",
+      "size": 8008,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/tr/legacy/utils.py",
+      "sha": "7139897e145a3947efd51845c478f8a51761e82f",
+      "size": 10902,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/tr/model.py",
+      "sha": "a802eeef4a00599225098e5b0a0f6fd7e0085dd9",
+      "size": 12219,
+      "reason": "code"
+    },
+    {
+      "path": "colabdesign/tr/trrosetta.py",
+      "sha": "3b63179208fbd355995cd013880b1e0cd3ac4154",
+      "size": 3869,
+      "reason": "code"
+    },
+    {
+      "path": "esm_msa/README.md",
+      "sha": "cfc006fda6256e928183bf8d933235ca4acf34f8",
+      "size": 443,
+      "reason": "documentation"
+    },
+    {
+      "path": "esm_msa/example.ipynb",
+      "sha": "089e1f2f6de90ca930f925ca5108fe3a2d7616df",
+      "size": 188688,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "mpnn/README.md",
+      "sha": "564550dbda6f01a93be1bdd0fd8cbedd03cf4891",
+      "size": 3517,
+      "reason": "documentation"
+    },
+    {
+      "path": "mpnn/convert_weights/convert.ipynb",
+      "sha": "6c6034b923415898089cd7e378fad1b5126a016a",
+      "size": 4491,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "mpnn/examples/afdesign_and_proteinmpnn_bias.ipynb",
+      "sha": "069675d0b0372ad4834efc5b85cecc7d5ff04589",
+      "size": 8109,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "mpnn/examples/proteinmpnn_in_jax.ipynb",
+      "sha": "10cd2c73991a6ee513baa26846493eec3762f0d7",
+      "size": 16289,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "rf/README.md",
+      "sha": "85198e1f877d8b2ae234cc885b8e6f52ff500716",
+      "size": 284,
+      "reason": "documentation"
+    },
+    {
+      "path": "rf/examples/diffusion.ipynb",
+      "sha": "90561e19b95ce864469b061454ea6c13a37e0990",
+      "size": 32601,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "rf/examples/diffusion_foldcond.ipynb",
+      "sha": "495d122db34b2259df6d5c43d302d3641d68c026",
+      "size": 33621,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "rf/examples/diffusion_ori.ipynb",
+      "sha": "c2e86ffe98dae2de5f425be246a92240d20b7fc3",
+      "size": 16610,
+      "reason": "notebook_source"
+    },
+    {
+      "path": "seq/README.md",
+      "sha": "5bdab77a76fd2987eb56c6ec41abf9ad047f621d",
+      "size": 299,
+      "reason": "documentation"
+    },
+    {
+      "path": "setup.py",
+      "sha": "5a0fe071af766d279b949f38aabd47d53e4428a6",
+      "size": 662,
+      "reason": "code"
+    },
+    {
+      "path": "tr/README.md",
+      "sha": "de61eb281ccddabd04495a00eb7072bc934e1ebf",
+      "size": 1372,
+      "reason": "documentation"
+    },
+    {
+      "path": "tr/design.ipynb",
+      "sha": "d2915b5dff0b8b7c29a4dba7cee4cc1e35226720",
+      "size": 8534,
+      "reason": "notebook_source"
+    }
+  ],
+  "excluded_files": [
+    {
+      "path": "MANIFEST.in",
+      "sha": "e570a120cbcb2fd4c775c9f926cb922bae0d10df",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/af/weights/template_dgram_head.npy",
+      "sha": "3aa36dafbaa21f01cd94766285646afdf6f10a0a",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/mpnn/weights/v_48_002.pkl",
+      "sha": "61e671266662fbf82da210984fc7ca14a795f4c3",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/mpnn/weights/v_48_010.pkl",
+      "sha": "2c2a9206c5780fe944e6810b0633e0edb4bf910a",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/mpnn/weights/v_48_020.pkl",
+      "sha": "d7d3d52de19b921f5ccbbd15d459c2fc71ca14d8",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/mpnn/weights/v_48_030.pkl",
+      "sha": "17e6c52060a2b0d67087a18ae30ce9af0f189b05",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/mpnn/weights_soluble/v_48_002.pkl",
+      "sha": "252fac9fba63379904d94ebb5a67b1a5da7353b2",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/mpnn/weights_soluble/v_48_010.pkl",
+      "sha": "10408ec85a8867bbe9e9d13b22f7768ef8af787a",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/mpnn/weights_soluble/v_48_020.pkl",
+      "sha": "51b30e521d88f8c3906e6e35e9703d1438dc94b2",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/mpnn/weights_soluble/v_48_030.pkl",
+      "sha": "37a27d8c799cc5f41231a4ce7d59389cb60f2648",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/rf/blueprint.css",
+      "sha": "0ab718ca63240593f9b4fc0ba905b5e1513b8554",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "colabdesign/rf/blueprint.js",
+      "sha": "7d8cf1714e404efc8fd91731c46b689f01f3a7a1",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "esm_msa/test_msa.npy",
+      "sha": "d5c5705298a81a3b3b16dd1da64f12089c4e152d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "mpnn/convert_weights/jax_weights.txt",
+      "sha": "ded5c328fc8380c6fd5565d835d142ee1ab9e754",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "mpnn/convert_weights/torch_weights.txt",
+      "sha": "a98a70b83fc5676c8c4c271246838f230063219d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "mpnn/pdb/1O91.pdb",
+      "sha": "cbf20e5a9d02ba8c61a8c566b3ed3e0e5be69d12",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "mpnn/pdb/1P3J.pdb",
+      "sha": "9182a931c91fc0bb0ec17b9cc14d367bc05049de",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    }
+  ],
+  "source_bytes": 1546971,
+  "local_blob_audit": "selected_source_blobs_only",
+  "metadata_source": "git_tree_plus_http_head",
+  "model_environment_installed": false,
+  "models_run": false
+}

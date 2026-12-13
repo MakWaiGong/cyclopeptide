@@ -1,0 +1,678 @@
+{
+  "schema_version": 1,
+  "repo_id": "pepflow_multimodal",
+  "url": "https://github.com/Ced3-han/PepFlowww",
+  "commit": "16e0d267c2dbd96cdacbe5ac07c4dada0d61169b",
+  "mode": "blobless_sparse_source_only",
+  "lfs_smudge": false,
+  "upstream_submodules_initialized": false,
+  "source_files": [
+    {
+      "path": ".gitignore",
+      "sha": "b77910457e1b166a73f06a739fbdf9bdd2c3e612",
+      "size": 3282,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": "LICENSE",
+      "sha": "b36806447dfa12c1a69b0c28a63e29291cdc0410",
+      "size": 1064,
+      "reason": "license_or_citation"
+    },
+    {
+      "path": "README.md",
+      "sha": "43fa229b5434563781e9444db0d91de3f83da0db",
+      "size": 4920,
+      "reason": "documentation"
+    },
+    {
+      "path": "configs/learn_angle.yaml",
+      "sha": "31aafe14ebb7f2b22b8ba0034d29a8b46378ba61",
+      "size": 1712,
+      "reason": "configuration"
+    },
+    {
+      "path": "data/all_atom.py",
+      "sha": "6cc6963945bf4bb5b6687b1e0f74b46521939870",
+      "size": 9526,
+      "reason": "code"
+    },
+    {
+      "path": "data/protein.py",
+      "sha": "5bcb3b1411ef907e8f24a9e4b62e718fd25ca8aa",
+      "size": 10021,
+      "reason": "code"
+    },
+    {
+      "path": "data/residue_constants.py",
+      "sha": "ca3eae6fe48634e2dee88375c4a38c293305c5b0",
+      "size": 39562,
+      "reason": "code"
+    },
+    {
+      "path": "data/so3_utils.py",
+      "sha": "9eb25a54711f86f312871130ce9d1dc2803b8d47",
+      "size": 53956,
+      "reason": "code"
+    },
+    {
+      "path": "data/utils.py",
+      "sha": "01ddd962321905a16a2da02bbf2c4eaab4b4f3cc",
+      "size": 2378,
+      "reason": "code"
+    },
+    {
+      "path": "environment.yml",
+      "sha": "abfe151f4d26b74fab7aa0ac5ed1b319b1ca1d60",
+      "size": 8357,
+      "reason": "configuration"
+    },
+    {
+      "path": "eval/align.py",
+      "sha": "9337214774843fed0109c2b34361db27f9b95adc",
+      "size": 563,
+      "reason": "code"
+    },
+    {
+      "path": "eval/energy.py",
+      "sha": "7cb307e831a13d893d54fc905ecaafee5fbe757d",
+      "size": 3349,
+      "reason": "code"
+    },
+    {
+      "path": "eval/foldx.py",
+      "sha": "f3f44f4e0dcfe17955dab180305cc69188e74a4b",
+      "size": 2443,
+      "reason": "code"
+    },
+    {
+      "path": "eval/geometry.py",
+      "sha": "f0df563260a1f0ce98f667eb9d932cbc30ed9c5d",
+      "size": 4642,
+      "reason": "code"
+    },
+    {
+      "path": "eval/run_esmfold.py",
+      "sha": "fae39c2a90154a3a4978f2325ed5e17a6f590ab1",
+      "size": 2789,
+      "reason": "code"
+    },
+    {
+      "path": "eval/run_esmif.py",
+      "sha": "9c6f8fc15f7d4845fc904b06b845462d8a9a51ea",
+      "size": 1314,
+      "reason": "code"
+    },
+    {
+      "path": "eval/run_mpnn.py",
+      "sha": "61000f16f05306b048a3e498a0e32a4beb1208bb",
+      "size": 6026,
+      "reason": "code"
+    },
+    {
+      "path": "eval/run_rfdiffusion.py",
+      "sha": "394a5a8fd4e470f1112b6d4d79b310bdd66ccdda",
+      "size": 2652,
+      "reason": "code"
+    },
+    {
+      "path": "eval/run_scwrl4.py",
+      "sha": "400dc42d261aedcf65b22237a23a5065b44258d9",
+      "size": 1150,
+      "reason": "code"
+    },
+    {
+      "path": "eval/utils.py",
+      "sha": "e04ace585cef7b8b404a491e5e32157c004eb5f9",
+      "size": 3067,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/edge.py",
+      "sha": "b9b5ed9a42dfc55f5f89c68473e225e1e6dcd073",
+      "size": 4655,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/flow_model.py",
+      "sha": "4cebdf28d4426e3d10262b00d113014b6ca3131c",
+      "size": 25618,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/ga.py",
+      "sha": "90dd5aa4ba57b029dee7543d07132624e799d21f",
+      "size": 5549,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/inference.py",
+      "sha": "55f0d792f49a6af0a834fbbb32aa475a67280ce9",
+      "size": 4057,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/ipa_pytorch.py",
+      "sha": "df5c1d2c3951d3f723dd59cfc0c7c6db967453af",
+      "size": 22619,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/node.py",
+      "sha": "ee2891c526a1396992a551d47d40007619ccb511",
+      "size": 4667,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/pep_dataloader.py",
+      "sha": "083700e83f211e91b2d23a1c0a13166752285195",
+      "size": 7265,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/sample.py",
+      "sha": "0b74a03a36c884efff1204763bb0e90e6b9c003d",
+      "size": 7202,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/torsion.py",
+      "sha": "c450b103d27453475e8ba25c0b598bccbf3dad5d",
+      "size": 8458,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/torus.py",
+      "sha": "1fa43a05f4f207e5e607a3932efbe8c77f750de5",
+      "size": 1008,
+      "reason": "code"
+    },
+    {
+      "path": "models_con/utils.py",
+      "sha": "78d80f45abc370246a603bb1c3de0e6977856719",
+      "size": 2403,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/config.py",
+      "sha": "b73acb91d367c07f3c99cf7400883041baf67a7a",
+      "size": 153,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/data_modules.py",
+      "sha": "fec88f02607b8366552658583213bdbdb49db7c4",
+      "size": 25046,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/data_pipeline.py",
+      "sha": "eb6419b7e1c48679005812cb522078f740978239",
+      "size": 23720,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/data_transforms.py",
+      "sha": "7f5b19f4c74b035563944894984de59214bb48dd",
+      "size": 38336,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/errors.py",
+      "sha": "7809d5ae29a736ccc7688d555a06a5301a3ab46f",
+      "size": 872,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/feature_pipeline.py",
+      "sha": "77b9a9f2570d01307b724ca73cf3b00016526383",
+      "size": 3232,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/input_pipeline.py",
+      "sha": "b706ec3df523580d25d1603fc7f653c597be2902",
+      "size": 6295,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/mmcif_parsing.py",
+      "sha": "c95047e1f9ab0cf1549b51d9f01da1c5e26080f1",
+      "size": 17657,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/parsers.py",
+      "sha": "5f0574c6e86f5c13d8235b16a61cefa365f0ab5b",
+      "size": 14198,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/templates.py",
+      "sha": "3071433826e50296818ed5d11d58b92f0bac36b2",
+      "size": 42010,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/tools/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/tools/hhblits.py",
+      "sha": "3e1c1e7bfdbf1cf7d6f373f79d8f7d2c354195fb",
+      "size": 6255,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/tools/hhsearch.py",
+      "sha": "d62e3b410c5bcf1e1089d961c8c44aad81d7f2a2",
+      "size": 3673,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/tools/jackhmmer.py",
+      "sha": "fca93edfe08fee383e40c451a647d8ff48230f3c",
+      "size": 8402,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/tools/kalign.py",
+      "sha": "5306f864bc220dbd979fd1ae556df56c3e65ff71",
+      "size": 3845,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/data/tools/utils.py",
+      "sha": "c9e8684f1e3e6f20f9098c16009836ac737106c2",
+      "size": 1430,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/__init__.py",
+      "sha": "25d1a5ba4be7300076d6f44af1541a33ca9e4ab1",
+      "size": 447,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/dropout.py",
+      "sha": "651b9775ef44fba20dec75c60703f00beac66e0c",
+      "size": 2222,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/embedders.py",
+      "sha": "e1f1f9981c9965be630fd1ccb98ebdcf0fe42dc5",
+      "size": 9084,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/evoformer.py",
+      "sha": "e0a862097a40dcb81514e3522494a66ea5078b01",
+      "size": 18690,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/heads.py",
+      "sha": "f46126d741e79d177a80220f89e1523a408e569b",
+      "size": 6597,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/model.py",
+      "sha": "007b90f7af7b7f5b379f5c18d89f0f69f398c494",
+      "size": 15524,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/msa.py",
+      "sha": "8d3936f296a8cd5b7fa7f28a9d941668b2bd6c66",
+      "size": 11147,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/outer_product_mean.py",
+      "sha": "2edef22e13235b1d40e403176b5b41828e10832f",
+      "size": 3785,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/pair_transition.py",
+      "sha": "c81d2a4c0e087ffdb0c98d8cb0e91c5b24d6a0e8",
+      "size": 2777,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/primitives.py",
+      "sha": "0742038e49b327661c3b6a137918f500e883cd04",
+      "size": 16707,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/structure_module.py",
+      "sha": "9b6ba1fe42b995b123a43095bc51a947999b102b",
+      "size": 24589,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/template.py",
+      "sha": "d0e1fd95bd0fa073b55be7714a794f14ae0234d0",
+      "size": 9457,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/torchscript.py",
+      "sha": "cac7e6725b04f9383bd27cb5599b4e5172462de5",
+      "size": 6285,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/triangular_attention.py",
+      "sha": "91fa2bb62a110825cc584eb2aff02e753ad3b307",
+      "size": 3796,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/model/triangular_multiplicative_update.py",
+      "sha": "2edd24f6f8ccab7e73e577ddc2aaa6d2443757ed",
+      "size": 3840,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/np/__init__.py",
+      "sha": "25d1a5ba4be7300076d6f44af1541a33ca9e4ab1",
+      "size": 447,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/np/protein.py",
+      "sha": "75748b27d768d7765f1823c3eada5f7bcd0e4099",
+      "size": 15120,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/np/relax/__init__.py",
+      "sha": "25d1a5ba4be7300076d6f44af1541a33ca9e4ab1",
+      "size": 447,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/np/relax/amber_minimize.py",
+      "sha": "8f35a2d9fdf56fca3e89d822b7c6a8f56a265ccd",
+      "size": 22280,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/np/relax/cleanup.py",
+      "sha": "a1f59a48b3b2184c68ccbbce9048b6a137086ca4",
+      "size": 5063,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/np/relax/relax.py",
+      "sha": "8feee742d033ee3165f5975cb14e13c599bfb364",
+      "size": 3549,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/np/relax/utils.py",
+      "sha": "1e41aea524a97ddd563dc32963b4671f438c7ae4",
+      "size": 3159,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/np/residue_constants.py",
+      "sha": "ca3eae6fe48634e2dee88375c4a38c293305c5b0",
+      "size": 39562,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/resources/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/argparse.py",
+      "sha": "d13f895ec418ef74af1c1ffd7ec227cdd691236f",
+      "size": 1021,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/callbacks.py",
+      "sha": "872dbdce98bcca08e58368481c05024986b4a71f",
+      "size": 558,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/checkpointing.py",
+      "sha": "75a4455ae6b1581d76dab7bcf3adf590e9be15df",
+      "size": 2504,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/exponential_moving_average.py",
+      "sha": "53649506a7af46c7530687c14c79c2cb8d43c089",
+      "size": 2289,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/feats.py",
+      "sha": "3be298ff4cfd578d446142826937b5643551db29",
+      "size": 7975,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/import_weights.py",
+      "sha": "4b1ebd6d6adc6d60e9dadbb04c677db013cb7f3a",
+      "size": 16272,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/logger.py",
+      "sha": "f2e2223e3020765b8d847c269285a5f5de248b94",
+      "size": 2801,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/loss.py",
+      "sha": "50809af9e7c3564e7104bfb298f50fc64f8dd597",
+      "size": 53532,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/lr_schedulers.py",
+      "sha": "5d068be5ec826e7d1f8d49b3459b7cc66547f9f8",
+      "size": 3453,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/precision_utils.py",
+      "sha": "81ef568637a1f6ee30a8fc295edbb60a70f4c602",
+      "size": 818,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/rigid_utils.py",
+      "sha": "a49d48d76764c42516f6e33da9f738fb45d0c7b5",
+      "size": 46175,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/seed.py",
+      "sha": "b45b81379257909e06b00839bbb90848cf3d0b3f",
+      "size": 577,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/superimposition.py",
+      "sha": "835498f014b8083b3f715bfb3b8dd426ce296f3e",
+      "size": 3743,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/suppress_output.py",
+      "sha": "d7c821b36a6b8d047e541a51faceef037f48ff90",
+      "size": 546,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/tensor_utils.py",
+      "sha": "7e5e8e4b6b5e9a26ccf1c5cedf1ff10102e75b2f",
+      "size": 13212,
+      "reason": "code"
+    },
+    {
+      "path": "openfold/utils/validation_metrics.py",
+      "sha": "81b8da9860452030b6e9e1c2f46b8e49fdc17b75",
+      "size": 1095,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/common/geometry.py",
+      "sha": "4fe178e333529cab3106db1815b5862186a38154",
+      "size": 16694,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/common/layers.py",
+      "sha": "43109cd52ec185eddcd635e3cc9e691b8a39bbc8",
+      "size": 5513,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/common/so3.py",
+      "sha": "6eff844462b342b019a5ac0d9664d5a54c9a7642",
+      "size": 4682,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/common/structure.py",
+      "sha": "8b638f33dbcf401c4938dd2da62842b17f5cad3f",
+      "size": 2883,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/common/topology.py",
+      "sha": "c1249882e86b8ab5d06d2f360b4502b344b9a0c7",
+      "size": 834,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/protein/constants.py",
+      "sha": "5a3e52501d843c5ccaa99229762f8c4386782c01",
+      "size": 43979,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/protein/dssp.py",
+      "sha": "846f6fc0cfcc1163524e65db62da6f2fc680a18b",
+      "size": 5371,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/protein/parsers.py",
+      "sha": "b290160830f286d6397e4bd2a2e32eb93fb3fd9c",
+      "size": 7498,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/protein/writers.py",
+      "sha": "ae3b536e1b98414093626b529a79f51e6ad64d66",
+      "size": 3196,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/so3/dist.py",
+      "sha": "aef6a523ef664f4c7f4f01715cce9c4382d82924",
+      "size": 36963,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/modules/so3/utils.py",
+      "sha": "b0956030243c05348de2d4b68fa0dfe5af19dc34",
+      "size": 30478,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/utils/data.py",
+      "sha": "f88d9743367d2cba82bc0725b64fdfe6c18a365b",
+      "size": 4565,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/utils/misc.py",
+      "sha": "e171d685fec186fb26562d60194637cee0115f7a",
+      "size": 3457,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/utils/train.py",
+      "sha": "06e5f6571e7080d86331c566fd1dead07415482c",
+      "size": 4841,
+      "reason": "code"
+    },
+    {
+      "path": "pepflow/utils/vc.py",
+      "sha": "0da9f088c59209a9a579906e63a852a658b43698",
+      "size": 631,
+      "reason": "code"
+    },
+    {
+      "path": "setup.py",
+      "sha": "bb29ee7590a8a7d68c420b87080d42ab918b7960",
+      "size": 331,
+      "reason": "code"
+    },
+    {
+      "path": "train.py",
+      "sha": "e60ca2994741e32ac2c8d3d871bbe020635e591a",
+      "size": 8943,
+      "reason": "code"
+    },
+    {
+      "path": "train_ddp.py",
+      "sha": "e15e355ebcb9f3058026b2f29b3c34dc45e62433",
+      "size": 9184,
+      "reason": "code"
+    }
+  ],
+  "excluded_files": [
+    {
+      "path": "playgrounds/cluster.ipynb",
+      "sha": "f6d372fdb27ca3a1c0f384d1d1e799988f469f85",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "playgrounds/gen_dataset.ipynb",
+      "sha": "34881c3f31383f2a0a7e0b6e8d8060266118cdc3",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "playgrounds/merge.ipynb",
+      "sha": "f4e2a90d70d6d1d08ddb871669f19e0605976385",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "teaser.png",
+      "sha": "ea25fd2e08aacc46d7f089e4480fc77162811bfd",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    }
+  ],
+  "source_bytes": 1022586,
+  "local_blob_audit": "selected_source_blobs_only",
+  "metadata_source": "git_tree_plus_reviewed_aggregate",
+  "model_environment_installed": false,
+  "models_run": false
+}

@@ -13,3 +13,9 @@
 ## 执行约束
 
 源码获取与实际运行分开验收。文献、上游 README、可用源码、权重许可和真实运行是不同证据层级。获取失败或条件不满足时显式登记，不使用模拟实现冒充原方法。
+
+## 2026-12-13：基线研究验收与源码选择
+
+依据两组完整评审及主代理独立核对，主比较候选为RFpeptides、CP-Composer、DC-Flow；AfCycDesign、RINGER及执行阻塞的PepFlow作为区分输入/终点的补充或源码参考。CpSDE、CycleDesigner、HFGuidedDesign暂缓。源码获取与可运行基线分开，具体理由和解除条件见docs/baselines/selection.md与manifests/baselines.json。
+
+目录骨架已本地提交fe7811a；服务器/本机HTTPS写入凭据缺失，SSH未修改信任记录，推送未完成。凭据阻塞不阻止已授权的公开文献与源码准备，但不据此宣称远端交付。

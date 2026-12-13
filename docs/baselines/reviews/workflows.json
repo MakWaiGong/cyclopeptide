@@ -1,0 +1,1243 @@
+[
+  {
+    "method_id": "rfpeptides",
+    "name": "RFpeptides",
+    "review_date": "2026-12-13",
+    "review_run": 1,
+    "paper": {
+      "title": "Accurate de novo design of high-affinity protein-binding macrocycles using deep learning",
+      "id": "10.1038/s41589-025-01929-w",
+      "url": "https://doi.org/10.1038/s41589-025-01929-w",
+      "year": 2025,
+      "publication_status": "published_journal_article",
+      "venue": "Nature Chemical Biology 21(12), 1948–1956",
+      "read_scope": {
+        "version": "期刊正式版；PMC12643943",
+        "read": [
+          "Extending RF2 and RFdiffusion for macrocycles（全文）",
+          "Methods / Computational methods for cyclic peptide binder design（全文）",
+          "Discussion（全文）",
+          "Code availability（全文XML）"
+        ],
+        "not_read": [
+          "Supplementary Section 2.2 的完整脚本包和全部SI"
+        ],
+        "source_url": "https://europepmc.org/article/PMC/PMC12643943"
+      }
+    },
+    "repository": {
+      "url": "https://github.com/RosettaCommons/RFdiffusion",
+      "default_branch": "main",
+      "head_commit": "86507b6538f51fce57b5a72477165f03999ed7ae",
+      "license": {
+        "code": {
+          "declared": "BSD License（3条件条款）",
+          "spdx": "BSD-3-Clause",
+          "api_spdx": "NOASSERTION",
+          "file": "LICENSE",
+          "source": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/LICENSE#L1-L31"
+        },
+        "weights": {
+          "declared": "同一LICENSE明确覆盖README引用下载的RFdiffusion模型权重",
+          "source": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/LICENSE#L3-L6",
+          "other_pipeline_dependencies": "ProteinMPNN、AlphaFold/AfCycDesign、Rosetta等另按各自条款；不由此覆盖"
+        }
+      },
+      "official_evidence": {
+        "confirmed": true,
+        "sources": [
+          {
+            "url": "https://europepmc.org/article/PMC/PMC12643943",
+            "locator": "Code availability，唯一段落",
+            "statement": "论文直接链接 RosettaCommons/RFdiffusion；另给 Zenodo 10.5281/zenodo.15264344。"
+          },
+          {
+            "url": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/README.md#L475-L514",
+            "locator": "README.md:475-514",
+            "statement": "RFpeptides macrocycle design 专节与binder/monomer示例。"
+          }
+        ]
+      },
+      "entrypoints": [
+        {
+          "path": "examples/design_macrocyclic_binder.sh",
+          "role": "靶点PDB、长度区间、hotspot、cyclic及cyc_chains条件的骨架生成示例",
+          "lines": "7-16",
+          "url": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/examples/design_macrocyclic_binder.sh#L7-L16",
+          "executed": false
+        },
+        {
+          "path": "scripts/run_inference.py",
+          "role": "示例调用的Hydra推理入口；本轮未执行",
+          "lines": null,
+          "url": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/scripts/run_inference.py",
+          "executed": false
+        },
+        {
+          "path": "examples/design_macrocyclic_monomer.sh",
+          "role": "无靶点monomer对照入口；不是指定界面binder任务",
+          "lines": "7-15",
+          "url": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/examples/design_macrocyclic_monomer.sh#L7-L15",
+          "executed": false
+        }
+      ],
+      "embedded_assets": [
+        {
+          "path": "examples/input_pdbs/7zkr_GABARAP.pdb",
+          "kind": "ordinary_git_structure",
+          "size_bytes": 211935,
+          "recommendation": "排除整个 examples/input_pdbs/，只保留示例脚本"
+        },
+        {
+          "path": "examples/input_pdbs/5TPN.pdb",
+          "kind": "ordinary_git_structure",
+          "size_bytes": 573009,
+          "recommendation": "排除"
+        },
+        {
+          "path": "examples/input_pdbs/5an7.pdb",
+          "kind": "ordinary_git_structure",
+          "size_bytes": 542730,
+          "recommendation": "排除"
+        },
+        {
+          "path": "examples/ppi_scaffolds_subset.tar.gz",
+          "kind": "ordinary_git_data_archive",
+          "size_bytes": 294841,
+          "recommendation": "排除，不解包"
+        },
+        {
+          "path": "examples/target_folds/**",
+          "kind": "tensor_data",
+          "size_bytes": null,
+          "recommendation": "排除"
+        },
+        {
+          "path": "examples/tim_barrel_scaffold/**",
+          "kind": "tensor_data",
+          "size_bytes": null,
+          "recommendation": "排除"
+        },
+        {
+          "path": "helper_scripts/2KL8.pdb",
+          "kind": "structure",
+          "size_bytes": null,
+          "recommendation": "排除"
+        },
+        {
+          "path": "tutorials/protein_binder_design/**/outputs-test/**",
+          "kind": "example_outputs",
+          "size_bytes": null,
+          "recommendation": "排除；tutorials下PDB及运行产物不属于源码"
+        },
+        {
+          "path": "tutorials/protein_binder_design/Part1-Diffusion/channel-toxin.pdb",
+          "kind": "ordinary_git_structure",
+          "size_bytes": 577652,
+          "recommendation": "排除"
+        },
+        {
+          "path": "rfdiffusion/inference/*.npz",
+          "kind": "binary_support_asset",
+          "size_bytes": null,
+          "recommendation": "树有一个npz；本轮不获取，功能/许可及是否必需的数值常量待单独核查，不笼统当模型权重"
+        },
+        {
+          "path": "env/SE3Transformer/images/se3-transformer.png",
+          "kind": "documentation_image",
+          "size_bytes": 1190831,
+          "recommendation": "源码准备可排除"
+        },
+        {
+          "path": "models/**",
+          "kind": "external_weights_not_embedded_at_head",
+          "size_bytes": null,
+          "recommendation": "README列外部下载；不获取。完整树未见该目录"
+        }
+      ],
+      "submodules": {
+        "gitlinks": [],
+        "gitmodules_paths": [],
+        "inspection": "完整 recursive tree 未截断，未见 mode=160000/gitlink 或 .gitmodules；不递归初始化。"
+      },
+      "lfs": {
+        "gitattributes_paths": [],
+        "detected": null,
+        "inspection": "完整树未见 .gitattributes；未扫描全部 blob 的 LFS pointer 头，不能据此断言绝无 LFS。后续仍关闭 smudge。"
+      },
+      "tree_evidence": {
+        "url": "https://api.github.com/repos/RosettaCommons/RFdiffusion/git/trees/86507b6538f51fce57b5a72477165f03999ed7ae?recursive=1",
+        "entries": 224,
+        "truncated": false,
+        "weight_suffix_findings": "完整树未见.pt/.pth/.ckpt模型文件；存在少量.pt数据和.npz支持资产，不能把非权重张量也自动保留。"
+      }
+    },
+    "task": {
+      "target_conditioned": true,
+      "interface_conditioned": true,
+      "predefined_inputs": [
+        {
+          "field": "target",
+          "value": "靶蛋白PDB坐标（sequence-only情形先另行结构预测）"
+        },
+        {
+          "field": "interface",
+          "value": "可指定ppi.hotspot_res；不是自动提出靶界面"
+        },
+        {
+          "field": "peptide_length",
+          "value": "用户给contig长度/区间；示例12-18"
+        },
+        {
+          "field": "sequence",
+          "value": "骨架生成阶段无需预先给定肽序列；后续ProteinMPNN设计"
+        },
+        {
+          "field": "cyclization",
+          "value": "用户给cyclic=True及cyc_chains；头尾肽键闭环"
+        }
+      ],
+      "outputs": [
+        "RFdiffusion阶段：环肽骨架/靶点复合物模型",
+        "完整论文流程：ProteinMPNN序列、AfCycDesign/RF2复预测复合物和Rosetta过滤结果"
+      ],
+      "all_atom_scope": "全原子复合物依赖后续序列设计和结构预测；不是任意原子/键图联合扩散。",
+      "cyclization": {
+        "native": true,
+        "chemistry": [
+          "head-to-tail peptide bond"
+        ],
+        "user_specifies_cyclic_chains": true,
+        "multiple_independent_cyclic_chains": "README允许abcd等多个链分别闭环；不等于一条肽中任意多环交联",
+        "arbitrary_linker_generation": false
+      },
+      "ncaa": {
+        "native_supported": false,
+        "evidence": "Discussion末段把noncanonical amino acids/crosslinkers/cyclization chemistries列为未来扩展；不把RFdiffusion All-Atom的设想当现有RFpeptides能力。"
+      }
+    },
+    "role_suggestion": {
+      "role": "main_baseline_candidate_common_chemistry",
+      "recommendation": "建议纳入天然L残基、头尾单环和共同靶点/界面输入的主基线候选；不代表最终选择。",
+      "rationale": "有明确靶点/热点骨架生成、官方归属和可核验许可；同时代表骨架→序列→预测过滤路线。",
+      "not_for": "任意非天然残基/连接子/环数联合生成的完整任务覆盖"
+    },
+    "source_readiness": {
+      "status": "source_ready_with_asset_exclusions",
+      "code_access": "public",
+      "acquisition_performed": false,
+      "environment_installed": false,
+      "model_run": false,
+      "full_workflow_reproduced": false,
+      "version_caveat": "固定的是本轮main HEAD，不是论文归档复现版本；若做精确论文复现需另核Zenodo脚本与外部依赖/检查点。",
+      "acquisition_advice": {
+        "unique_repository": true,
+        "do_not_create_repository": "不得另造RFpeptides仓库；使用RFdiffusion同一固定提交",
+        "keep_source_suggestions": [
+          "LICENSE",
+          "README.md",
+          "setup.py",
+          "rfdiffusion/**/*.py",
+          "scripts/**/*.py",
+          "config/**",
+          "examples/design_macrocyclic_binder.sh",
+          "examples/design_macrocyclic_monomer.sh",
+          "env/SE3Transformer/**/*.py",
+          "env/SE3Transformer/LICENSE"
+        ],
+        "exclude": [
+          "models/**",
+          "examples/input_pdbs/**",
+          "examples/**/*.pt",
+          "examples/*.tar.gz",
+          "helper_scripts/*.pdb",
+          "tutorials/**/*.pdb",
+          "tutorials/**/outputs-test/**",
+          "img/**",
+          "rfdiffusion/inference/*.npz"
+        ],
+        "execution": "仅建议；由主代理在独立验收后统一partial clone+sparse-checkout，不自动下载或安装。"
+      }
+    },
+    "limitations": [
+      "用户预设长度范围和闭环链；不能声称自主选择连接化学或环数。",
+      "骨架扩散不等于全原子化学图联合生成。",
+      "论文完整流程还需ProteinMPNN、循环偏移预测器和Rosetta；只取RFdiffusion源码不等于已取得完整流水线。",
+      "SI 2.2尚未逐脚本审计。",
+      "不将不同靶点和实验亲和力跨协议排名；本轮未运行。"
+    ],
+    "evidence": [
+      {
+        "id": "RF-P1",
+        "url": "https://europepmc.org/article/PMC/PMC12643943",
+        "locator": "Extending RF2 and RFdiffusion for macrocycles，第1段、Fig.1a/e与末段",
+        "finding": "头尾肽键闭环；骨架扩散+MPNN+预测过滤；热点条件。"
+      },
+      {
+        "id": "RF-P2",
+        "url": "https://europepmc.org/article/PMC/PMC12643943",
+        "locator": "Methods / Computational methods for cyclic peptide binder design，唯一段",
+        "finding": "三阶段与Rosetta过滤；详细参数在SI2.2。"
+      },
+      {
+        "id": "RF-P3",
+        "url": "https://europepmc.org/article/PMC/PMC12643943",
+        "locator": "Discussion，末段",
+        "finding": "NCAA、交联子与新成环化学为未来方向。"
+      },
+      {
+        "id": "RF-P4",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12643943/fullTextXML",
+        "locator": "Code availability，唯一段",
+        "finding": "论文直接指定RFdiffusion官方库及Zenodo。"
+      },
+      {
+        "id": "RF-R1",
+        "url": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/README.md#L475-L514",
+        "locator": "README.md:475-514",
+        "finding": "内置RFpeptides模块，不另建库。"
+      },
+      {
+        "id": "RF-R2",
+        "url": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/examples/design_macrocyclic_binder.sh#L7-L16",
+        "locator": "examples/design_macrocyclic_binder.sh:7-16",
+        "finding": "PDB、长度区间、循环链与热点输入。"
+      },
+      {
+        "id": "RF-L",
+        "url": "https://github.com/RosettaCommons/RFdiffusion/blob/86507b6538f51fce57b5a72477165f03999ed7ae/LICENSE#L1-L31",
+        "locator": "LICENSE:1-31（特别是3-6）",
+        "finding": "源码与README模型权重均在BSD条款范围。"
+      },
+      {
+        "id": "RF-T",
+        "url": "https://api.github.com/repos/RosettaCommons/RFdiffusion/git/trees/86507b6538f51fce57b5a72477165f03999ed7ae?recursive=1",
+        "locator": "recursive tree；224条；truncated=false",
+        "finding": "结构、压缩包、张量资产；未见gitlink、.gitmodules或.gitattributes。"
+      }
+    ]
+  },
+  {
+    "method_id": "afcycdesign",
+    "name": "AfCycDesign（原版 ColabDesign 实现）",
+    "review_date": "2026-12-13",
+    "review_run": 1,
+    "paper": {
+      "title": "Cyclic peptide structure prediction and design using AlphaFold2",
+      "id": "10.1038/s41467-025-59940-7",
+      "url": "https://doi.org/10.1038/s41467-025-59940-7",
+      "year": 2025,
+      "publication_status": "published_journal_article",
+      "venue": "Nature Communications 16(1)",
+      "read_scope": {
+        "version": "期刊正式版；PMC12095755（另查出版PDF入口）",
+        "read": [
+          "Results / Design and validation of cyclic peptide binders using hallucinated scaffolds（MDM2、Keap1流程与图5/6）",
+          "Methods / Cyclic peptide design with AfCycDesign",
+          "Methods / MDM2 peptide binder design（全文）",
+          "Discussion（全文）",
+          "Code availability（全文XML）"
+        ],
+        "not_read": [
+          "全部SI与全部binder工程脚本"
+        ],
+        "source_url": "https://europepmc.org/article/PMC/PMC12095755"
+      }
+    },
+    "repository": {
+      "url": "https://github.com/sokrypton/ColabDesign",
+      "default_branch": "main",
+      "head_commit": "8fd167defd1b0f98e29f00584ff4f3987e6935dc",
+      "license": {
+        "code": {
+          "declared": "THE BEER-WARE LICENSE (Revision 42)",
+          "spdx": "Beerware",
+          "api_spdx": "NOASSERTION",
+          "files": [
+            "LICENSE.txt",
+            "af/LICENSE.txt"
+          ],
+          "source": "https://github.com/sokrypton/ColabDesign/blob/8fd167defd1b0f98e29f00584ff4f3987e6935dc/LICENSE.txt#L1-L8",
+          "scope_caveat": "vendored AlphaFold及其他第三方源码须保留其独立通知，不把根许可证外推至全部依赖。"
+        },
+        "weights": {
+          "alphafold": "AlphaFold官方README明确参数为CC BY 4.0（代码Apache-2.0）",
+          "source": "https://github.com/google-deepmind/alphafold/blob/main/README.md#model-parameters-license",
+          "embedded_mpnn": null,
+          "embedded_template_dgram_head": null,
+          "note": "未确认ColabDesign内嵌MPNN.pkl与template_dgram_head.npy的逐资产权重许可；不自动以Beerware覆盖。均不获取。"
+        }
+      },
+      "official_evidence": {
+        "confirmed": true,
+        "sources": [
+          {
+            "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12095755/fullTextXML",
+            "locator": "Code availability，唯一段",
+            "statement": "论文指定ColabDesign及Zenodo 10.5281/zenodo.13309081。"
+          },
+          {
+            "url": "https://github.com/sokrypton/ColabDesign/blob/8fd167defd1b0f98e29f00584ff4f3987e6935dc/af/examples/af_cyc_design.ipynb#L18-L24",
+            "locator": "af/examples/af_cyc_design.ipynb:18-24",
+            "statement": "官方notebook列出论文标题与作者，与论文ColabDesign归属相符。"
+          }
+        ]
+      },
+      "entrypoints": [
+        {
+          "path": "af/examples/af_cyc_design.ipynb",
+          "role": "原版cyclic offset、fixbb和hallucination例程；offset代码含binder分支，不是完整motif grafting流水线一键入口",
+          "lines": "79-107;140-165;236-256",
+          "url": "https://github.com/sokrypton/ColabDesign/blob/8fd167defd1b0f98e29f00584ff4f3987e6935dc/af/examples/af_cyc_design.ipynb#L79-L107",
+          "executed": false
+        },
+        {
+          "path": "colabdesign/af/prep.py",
+          "role": "官方通用binder输入准备：target_chain、binder_len、hotspot等",
+          "lines": "176-230",
+          "url": "https://github.com/sokrypton/ColabDesign/blob/8fd167defd1b0f98e29f00584ff4f3987e6935dc/colabdesign/af/prep.py#L176-L230",
+          "executed": false
+        }
+      ],
+      "embedded_assets": [
+        {
+          "path": "colabdesign/mpnn/weights/v_48_002.pkl",
+          "kind": "ordinary_git_weight",
+          "size_bytes": 6650698,
+          "recommendation": "排除整个weights目录"
+        },
+        {
+          "path": "colabdesign/mpnn/weights/v_48_010.pkl",
+          "kind": "ordinary_git_weight",
+          "size_bytes": 6650698,
+          "recommendation": "排除"
+        },
+        {
+          "path": "colabdesign/mpnn/weights/v_48_020.pkl",
+          "kind": "ordinary_git_weight",
+          "size_bytes": 6650698,
+          "recommendation": "排除"
+        },
+        {
+          "path": "colabdesign/mpnn/weights/v_48_030.pkl",
+          "kind": "ordinary_git_weight",
+          "size_bytes": 6650698,
+          "recommendation": "排除"
+        },
+        {
+          "path": "colabdesign/mpnn/weights_soluble/v_48_002.pkl",
+          "kind": "ordinary_git_weight",
+          "size_bytes": 6650310,
+          "recommendation": "排除整个weights_soluble目录"
+        },
+        {
+          "path": "colabdesign/mpnn/weights_soluble/v_48_010.pkl",
+          "kind": "ordinary_git_weight",
+          "size_bytes": 6650310,
+          "recommendation": "排除"
+        },
+        {
+          "path": "colabdesign/mpnn/weights_soluble/v_48_020.pkl",
+          "kind": "ordinary_git_weight",
+          "size_bytes": 6650310,
+          "recommendation": "排除"
+        },
+        {
+          "path": "colabdesign/mpnn/weights_soluble/v_48_030.pkl",
+          "kind": "ordinary_git_weight",
+          "size_bytes": 6650310,
+          "recommendation": "排除"
+        },
+        {
+          "path": "colabdesign/af/weights/template_dgram_head.npy",
+          "kind": "embedded_parameter_asset",
+          "size_bytes": 99968,
+          "recommendation": "排除；是否为运行必需参数留待独立授权阶段"
+        },
+        {
+          "path": "esm_msa/test_msa.npy",
+          "kind": "test_data",
+          "size_bytes": 37504,
+          "recommendation": "排除"
+        },
+        {
+          "path": "mpnn/pdb/1O91.pdb",
+          "kind": "structure",
+          "size_bytes": 328617,
+          "recommendation": "排除整个mpnn/pdb"
+        },
+        {
+          "path": "mpnn/pdb/1P3J.pdb",
+          "kind": "structure",
+          "size_bytes": 188244,
+          "recommendation": "排除"
+        },
+        {
+          "path": "params/**; alphafold_params_2022-12-06.tar",
+          "kind": "external_download",
+          "size_bytes": null,
+          "recommendation": "notebook 40-49会安装和下载；仅静态阅读，不执行此cell"
+        }
+      ],
+      "submodules": {
+        "gitlinks": [],
+        "gitmodules_paths": [],
+        "inspection": "完整 recursive tree 未截断，未见 mode=160000/gitlink 或 .gitmodules；不递归初始化。"
+      },
+      "lfs": {
+        "gitattributes_paths": [],
+        "detected": null,
+        "inspection": "完整树未见 .gitattributes；未扫描全部 blob 的 LFS pointer 头，不能据此断言绝无 LFS。后续仍关闭 smudge。"
+      },
+      "tree_evidence": {
+        "url": "https://api.github.com/repos/sokrypton/ColabDesign/git/trees/8fd167defd1b0f98e29f00584ff4f3987e6935dc?recursive=1",
+        "entries": 190,
+        "truncated": false,
+        "ordinary_git_note": "8个MPNN.pkl每个Git blob size约6.65MB，非128字节量级LFS指针；权重未被读取。"
+      }
+    },
+    "task": {
+      "target_conditioned": true,
+      "interface_conditioned": "原论文motif位置先验；通用binder代码另有hotspot参数；不是已验证无先验端到端cyclic binder hallucination",
+      "predefined_inputs": [
+        {
+          "field": "prediction",
+          "value": "给肽序列（或肽-靶点复合输入）预测结构"
+        },
+        {
+          "field": "fixed_backbone_redesign",
+          "value": "给完整环肽骨架，设计序列"
+        },
+        {
+          "field": "monomer_hallucination",
+          "value": "给长度、canonical氨基酸字母表、头尾循环偏移，联合优化序列与结构"
+        },
+        {
+          "field": "paper_binder_pipeline",
+          "value": "给靶点结构、已知结合motif坐标/序列、可移植骨架集；MDM2用p53五残基FSDLW并固定F/W，Keap1用Nrf2热环"
+        },
+        {
+          "field": "generic_binder_API",
+          "value": "target PDB/chain、binder_len、可选hotspot；cyclic offset binder分支在notebook内，但本轮未拼接成新实现"
+        }
+      ],
+      "outputs": [
+        "预测环肽或复合物结构和置信度",
+        "fixbb/hallucination设计序列与结构",
+        "论文binder流水线经motif grafting、MPNN/Rosetta再设计与复预测筛出的序列/复合物"
+      ],
+      "all_atom_scope": "AF2预测可给蛋白残基原子结构；不输出任意NCAA/连接子化学图。",
+      "cyclization": {
+        "native": true,
+        "chemistry": [
+          "head-to-tail peptide bond"
+        ],
+        "arbitrary_linker_generation": false,
+        "multicyclic_native": null
+      },
+      "ncaa": {
+        "native_supported": false,
+        "evidence": "Discussion明确当前AfCycDesign不允许NCAA；MDM2 RMG_14c的D/NCAA是后续物理方法/人工替换优化，不是原生生成能力。"
+      }
+    },
+    "role_suggestion": {
+      "role": "supplementary_baseline_and_shared_dependency",
+      "recommendation": "建议保留原版ColabDesign一次源码准备，作为motif-guided binder补充/固定骨架序列设计或结构预测子任务对照，并与RFpeptides共享该依赖。",
+      "rationale": "原论文确含MDM2/Keap1 binder；不能误删为只有无条件构象。需额外motif先验，完整binder pipeline与目标任务信息量不同。",
+      "implementation_identity": "ohuelab/ColabDesign-cyclic-binder是Kosugi/Ohue的独立扩展，README指向2023 IJMS 10.3390/ijms241713257；不是本论文官方原版，不自动替换。",
+      "not_for": "把原版论文binder流程等同于从任意靶点/界面无motif自主生成全部化学"
+    },
+    "source_readiness": {
+      "status": "source_ready_with_version_and_asset_caveats",
+      "code_access": "public",
+      "acquisition_performed": false,
+      "environment_installed": false,
+      "model_run": false,
+      "full_workflow_reproduced": false,
+      "paper_version": "Methods写ColabDesign v1.1.2",
+      "paper_version_resolved_sha": null,
+      "notebook_install_version": "固定main笔记本42行安装v1.1.1，而论文用v1.1.2；精确论文复现版本尚须协调方另核",
+      "acquisition_advice": {
+        "deduplicate": "若RFpeptides流程需要ColabDesign，不再复制一套AfCycDesign依赖",
+        "keep_source_suggestions": [
+          "LICENSE.txt",
+          "af/LICENSE.txt",
+          "README.md",
+          "setup.py",
+          "colabdesign/**/*.py",
+          "af/examples/af_cyc_design.ipynb"
+        ],
+        "exclude": [
+          "colabdesign/mpnn/weights/**",
+          "colabdesign/mpnn/weights_soluble/**",
+          "colabdesign/af/weights/**",
+          "esm_msa/test_msa.npy",
+          "mpnn/pdb/**",
+          "params/**"
+        ],
+        "execution": "仅建议partial clone+sparse-checkout；不要运行notebook安装/下载cell。"
+      }
+    },
+    "limitations": [
+      "论文binder有额外motif/骨架先验，需与目标界面条件任务分层比较。",
+      "官方notebook可见binder循环偏移分支，但现成展示以fixbb与monomer hallucination为主，不声称一键重现论文binder全流程。",
+      "论文v1.1.2与main notebook内v1.1.1安装命令不一致；本轮main HEAD不是论文版本替代品。",
+      "D/NCAA优化不等于网络原生支持。",
+      "论文未测protease/serum stability，晶体结构不排除其他溶液构象。",
+      "多阶段预测/MPNN/Rosetta成本和人工选择不能省略；无运行证据。"
+    ],
+    "evidence": [
+      {
+        "id": "AF-P1",
+        "url": "https://europepmc.org/article/PMC/PMC12095755",
+        "locator": "Results / Design and validation of cyclic peptide binders using hallucinated scaffolds；Fig.5a、Fig.6a",
+        "finding": "原版包含motif-grafting binder；MDM2/Keap1有额外先验和MPNN/Rosetta设计。"
+      },
+      {
+        "id": "AF-P2",
+        "url": "https://europepmc.org/article/PMC/PMC12095755",
+        "locator": "Methods / MDM2 peptide binder design，唯一段",
+        "finding": "FSDLW/4HFZ、固定F/W、MPNN和AfCycDesign复预测。"
+      },
+      {
+        "id": "AF-P3",
+        "url": "https://europepmc.org/article/PMC/PMC12095755",
+        "locator": "Methods / Cyclic peptide design with AfCycDesign，第1-2段",
+        "finding": "v1.1.2，长度×20序列矩阵，fixbb与hallucination损失。"
+      },
+      {
+        "id": "AF-P4",
+        "url": "https://europepmc.org/article/PMC/PMC12095755",
+        "locator": "Discussion，第2段及第4-5段",
+        "finding": "晶体局限、原生不支持NCAA、未来binder hallucination。"
+      },
+      {
+        "id": "AF-P5",
+        "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12095755/fullTextXML",
+        "locator": "Code availability，唯一段",
+        "finding": "ColabDesign/Zenodo官方代码归属。"
+      },
+      {
+        "id": "AF-R1",
+        "url": "https://github.com/sokrypton/ColabDesign/blob/8fd167defd1b0f98e29f00584ff4f3987e6935dc/af/examples/af_cyc_design.ipynb#L79-L107",
+        "locator": "af/examples/af_cyc_design.ipynb:79-107",
+        "finding": "cyclic offset支持binder/fixbb/partial/hallucination分支。"
+      },
+      {
+        "id": "AF-R2",
+        "url": "https://github.com/sokrypton/ColabDesign/blob/8fd167defd1b0f98e29f00584ff4f3987e6935dc/colabdesign/af/prep.py#L176-L230",
+        "locator": "colabdesign/af/prep.py:176-230",
+        "finding": "通用binder输入target、长度、hotspot。"
+      },
+      {
+        "id": "AF-R3",
+        "url": "https://github.com/sokrypton/ColabDesign/blob/8fd167defd1b0f98e29f00584ff4f3987e6935dc/af/examples/af_cyc_design.ipynb#L39-L49",
+        "locator": "af/examples/af_cyc_design.ipynb:39-49",
+        "finding": "安装v1.1.1并下载AF2权重；未执行。"
+      },
+      {
+        "id": "AF-L",
+        "url": "https://github.com/sokrypton/ColabDesign/blob/8fd167defd1b0f98e29f00584ff4f3987e6935dc/LICENSE.txt#L1-L8",
+        "locator": "LICENSE.txt:1-8；af/LICENSE.txt:1-8",
+        "finding": "Beer-Ware源码条款。"
+      },
+      {
+        "id": "AF-W",
+        "url": "https://github.com/google-deepmind/alphafold/blob/main/README.md#model-parameters-license",
+        "locator": "本轮读取main README:244-246、787-791（该外部依赖未固定SHA）",
+        "finding": "AF参数CC BY4.0，不等同ColabDesign源码许可。"
+      },
+      {
+        "id": "AF-T",
+        "url": "https://api.github.com/repos/sokrypton/ColabDesign/git/trees/8fd167defd1b0f98e29f00584ff4f3987e6935dc?recursive=1",
+        "locator": "recursive tree；190条；truncated=false",
+        "finding": "内嵌权重/参数、PDB、测试数组；没有gitlink或属性文件。"
+      },
+      {
+        "id": "AF-X",
+        "url": "https://github.com/ohuelab/ColabDesign-cyclic-binder/blob/cyc_binder/README.md",
+        "locator": "README.md:29-31；扩展身份对照，未获取该库",
+        "finding": "Kosugi/Ohue 2023方法，不是Rettie等2025原版；不替换。"
+      }
+    ]
+  },
+  {
+    "method_id": "cycledesigner",
+    "name": "CycleDesigner",
+    "review_date": "2026-12-13",
+    "review_run": 1,
+    "paper": {
+      "title": "CycleDesigner: Leveraging CycRFdiffusion and HighFold to Design Cyclic Peptide Binders for Specific Targets",
+      "id": "10.1021/acs.jcim.5c00227",
+      "url": "https://doi.org/10.1021/acs.jcim.5c00227",
+      "year": 2025,
+      "publication_status": "published_journal_article",
+      "venue": "Journal of Chemical Information and Modeling 65(12),6155–6165",
+      "read_scope": {
+        "version": "DOI元数据为2025正式版；方法正文实际读的是2024-12-02 bioRxiv预印本 10.1101/2024.11.27.625581",
+        "read": [
+          "预印本pp.3-8 Fig.1/2、Methods and Materials（输入、编码、MPNN、HighFold、过滤）",
+          "预印本pp.17-18 Conclusion与Code Availability"
+        ],
+        "not_read": [
+          "ACS正式全文（本轮HTTP403）",
+          "正式版SI；不能声称终版所有参数已核验"
+        ],
+        "source_url": "https://www.biorxiv.org/content/biorxiv/early/2024/12/02/2024.11.27.625581.full.pdf"
+      }
+    },
+    "repository": {
+      "url": "https://github.com/hongliangduan/CycleDesigner",
+      "default_branch": "main",
+      "head_commit": "0fa160e6def0ad4c971bdcba0ac15265b1e285ff",
+      "license": {
+        "code": {
+          "declared": null,
+          "spdx": null,
+          "file": null,
+          "inspection": "完整246条tree未见LICENSE/COPYING类许可文件；README未声明源码许可。公开可浏览不等于授予复用许可。"
+        },
+        "weights": {
+          "declared": null,
+          "source": null,
+          "note": "依赖RFdiffusion/ProteinMPNN/HighFold各自资产许可；不得从文章预印本CC-BY-NC推定代码/权重许可。"
+        }
+      },
+      "official_evidence": {
+        "confirmed": null,
+        "status": "unknown_pending_paper_or_author_link",
+        "sources": [
+          {
+            "url": "https://www.biorxiv.org/content/biorxiv/early/2024/12/02/2024.11.27.625581.full.pdf",
+            "locator": "p.18 Code Availability",
+            "statement": "只说发表后会在GitHub发布，未给精确仓库。"
+          },
+          {
+            "url": "https://github.com/hongliangduan/CycleDesigner/blob/0fa160e6def0ad4c971bdcba0ac15265b1e285ff/README.md#L1-L18",
+            "locator": "README.md:1-18",
+            "statement": "仓库自述与方法一致，但自述/同名作者账户不是独立的论文→实现证明。"
+          }
+        ],
+        "missing": "ACS终版/作者页面直接链接精确仓库尚未读到；不把搜索摘要当归属证据。"
+      },
+      "entrypoints": [
+        {
+          "path": "cycpep_design/rfd_zch_inference.sh",
+          "role": "从有原生binder的复合PDB提取链长/距离接触热点并调用外部RFdiffusion scripts/run_inference.py",
+          "lines": "38-46;73;129-186;194-200",
+          "url": "https://github.com/hongliangduan/CycleDesigner/blob/0fa160e6def0ad4c971bdcba0ac15265b1e285ff/cycpep_design/rfd_zch_inference.sh#L194-L200",
+          "executed": false
+        },
+        {
+          "path": "CycRFdiffusion/Embeddings.py",
+          "role": "论文所述RFdiffusion循环位置编码改动所在源码候选；导入rfdiffusion命名空间，README要求覆盖安装目录",
+          "lines": "7-10;16-41",
+          "url": "https://github.com/hongliangduan/CycleDesigner/blob/0fa160e6def0ad4c971bdcba0ac15265b1e285ff/CycRFdiffusion/Embeddings.py#L7-L41",
+          "executed": false
+        },
+        {
+          "path": "cycpep_design/rfd_mpnn_hf.ipynb",
+          "role": "后处理序列、日志/结构指标和筛选的实验notebook，含/home/yons硬编码路径",
+          "lines": "code cells 2,4,6,8,10",
+          "url": "https://github.com/hongliangduan/CycleDesigner/blob/0fa160e6def0ad4c971bdcba0ac15265b1e285ff/cycpep_design/rfd_mpnn_hf.ipynb",
+          "executed": false
+        }
+      ],
+      "embedded_assets": [
+        {
+          "path": "CPBH_PDB/**",
+          "kind": "ordinary_git_structure_set",
+          "size_bytes": null,
+          "recommendation": "19个PDB，排除整个目录"
+        },
+        {
+          "path": "CPBH_score.sc",
+          "kind": "derived_score_data",
+          "size_bytes": null,
+          "recommendation": "排除"
+        },
+        {
+          "path": "MD/MDdata.zip",
+          "kind": "ordinary_git_data_archive",
+          "size_bytes": 14022818,
+          "recommendation": "排除整个MD目录，不解压"
+        },
+        {
+          "path": "MD/7k2f/leap/com.pdb",
+          "kind": "structure",
+          "size_bytes": 354999,
+          "recommendation": "排除"
+        },
+        {
+          "path": "MD/Parm/7k2f_1_2/com.pdb",
+          "kind": "structure",
+          "size_bytes": 354999,
+          "recommendation": "排除"
+        },
+        {
+          "path": "MD/Parm/6d3y_2_2/6d3y_2_2.pdb",
+          "kind": "structure",
+          "size_bytes": 328703,
+          "recommendation": "排除"
+        },
+        {
+          "path": "MD/**",
+          "kind": "simulation_inputs_outputs_parameters",
+          "size_bytes": null,
+          "recommendation": "全部排除，包括MD结构、参数及模拟数据"
+        },
+        {
+          "path": "CycRFdiffusion/inference/*.npz",
+          "kind": "binary_support_asset",
+          "size_bytes": null,
+          "recommendation": "树含一个npz；不下载；后续若必需须核验用途，不能默认为纯源码"
+        },
+        {
+          "path": "https://zenodo.org/records/14955049",
+          "kind": "external_MD_trajectories",
+          "size_bytes": null,
+          "recommendation": "README:17-18指向模拟轨迹；仅记录，不下载"
+        }
+      ],
+      "submodules": {
+        "gitlinks": [],
+        "gitmodules_paths": [],
+        "inspection": "完整 recursive tree 未截断，未见 mode=160000/gitlink 或 .gitmodules；不递归初始化。"
+      },
+      "lfs": {
+        "gitattributes_paths": [],
+        "detected": null,
+        "inspection": "完整树未见 .gitattributes；未扫描全部 blob 的 LFS pointer 头，不能据此断言绝无 LFS。后续仍关闭 smudge。"
+      },
+      "tree_evidence": {
+        "url": "https://api.github.com/repos/hongliangduan/CycleDesigner/git/trees/0fa160e6def0ad4c971bdcba0ac15265b1e285ff?recursive=1",
+        "entries": 246,
+        "truncated": false
+      }
+    },
+    "task": {
+      "target_conditioned": true,
+      "interface_conditioned": true,
+      "predefined_inputs": [
+        {
+          "field": "target",
+          "value": "目标PDB；预印本分析为单链靶点，去非蛋白实体并修复缺残基"
+        },
+        {
+          "field": "interface",
+          "value": "指定hotspot；自动脚本可从已有binder的复合物距离提取热点（额外先验）"
+        },
+        {
+          "field": "peptide_length",
+          "value": "用户预先指定；自动脚本可从已有binder取长度"
+        },
+        {
+          "field": "cyclization",
+          "value": "循环相对位置编码，头尾骨架闭环；未证明任意连接化学或多环自主提案"
+        },
+        {
+          "field": "sequence",
+          "value": "ProteinMPNN按骨架生成，HighFold复预测"
+        }
+      ],
+      "outputs": [
+        "CycRFdiffusion环肽骨架PDB",
+        "ProteinMPNN序列",
+        "HighFold复合物预测与Rosetta/结构筛选指标"
+      ],
+      "all_atom_scope": "骨架→序列→预测的组合流程，不是联合生成全原子分子图。",
+      "cyclization": {
+        "native": true,
+        "chemistry": [
+          "head-to-tail cyclic backbone（预印本方法范围）"
+        ],
+        "arbitrary_linker_generation": null,
+        "multicyclic_native": null
+      },
+      "ncaa": {
+        "native_supported": null,
+        "evidence": "本轮方法/README未提供NCAA设计证据；不借HighFold对二硫约束的能力推定CycRFdiffusion能生成任意交联。"
+      }
+    },
+    "role_suggestion": {
+      "role": "defer_acquisition_potential_supplementary",
+      "recommendation": "本轮建议暂缓获取；若官方归属、许可和固定RFdiffusion兼容版本补齐，可作相近两阶段路线补充，不因自报分数替代RFpeptides。",
+      "rationale": "任务相关，源码确存在；但缺代码许可、终版直接归属链和可移植端到端封装。",
+      "not_for": "用原生配体长度/接触提取的设定冒充仅给靶点/界面的公平输入"
+    },
+    "source_readiness": {
+      "status": "defer_license_official_link_and_integration",
+      "code_access": "public_candidate_implementation",
+      "acquisition_performed": false,
+      "environment_installed": false,
+      "model_run": false,
+      "full_workflow_reproduced": false,
+      "blockers": [
+        "源码许可证未给出",
+        "精确官方归属链unknown",
+        "README要求先装RFdiffusion再覆盖源码，未固定兼容RFdiffusion commit",
+        "脚本/home/yons路径，notebook工程路径；README no-binder示例有deterministic=Ture拼写，未执行、不静默修复"
+      ],
+      "acquisition_advice": {
+        "keep_source_suggestions": [
+          "README.md",
+          "CycRFdiffusion/**/*.py",
+          "cycpep_design/**/*.py",
+          "cycpep_design/rfd_zch_inference.sh",
+          "cycpep_design/rfd_mpnn_hf.ipynb"
+        ],
+        "exclude": [
+          "CPBH_PDB/**",
+          "CPBH_score.sc",
+          "MD/**",
+          "CycRFdiffusion/inference/*.npz"
+        ],
+        "shared_dependencies": [
+          "RFdiffusion",
+          "ProteinMPNN",
+          "HighFold"
+        ],
+        "integration": "主代理若未来批准，保留上游原貌并用独立adapter处理覆盖/路径，不覆盖已固定RFpeptides树；本轮不创建adapter。"
+      }
+    },
+    "limitations": [
+      "方法细节来自预印本，不能当正式版逐项复核完毕。",
+      "原生配体派生热点与长度会增加输入信息，必须单列。",
+      "预印本结论要求后续实验验证；不将能量/预测置信度当亲和力。",
+      "高计算指标不构成跨协议性能排名。",
+      "源码、官方身份、许可和运行就绪是不同证据层级。"
+    ],
+    "evidence": [
+      {
+        "id": "CD-P1",
+        "url": "https://www.biorxiv.org/content/biorxiv/early/2024/12/02/2024.11.27.625581.full.pdf",
+        "locator": "pp.3-7 Fig.1/2，Methods and Materials / Model",
+        "finding": "PDB+hotspot+长度；循环编码、MPNN与HighFold。"
+      },
+      {
+        "id": "CD-P2",
+        "url": "https://www.biorxiv.org/content/biorxiv/early/2024/12/02/2024.11.27.625581.full.pdf",
+        "locator": "pp.17-18 Conclusion、Code Availability",
+        "finding": "待实验验证；代码未来GitHub发布但无具体URL。"
+      },
+      {
+        "id": "CD-P3",
+        "url": "https://doi.org/10.1021/acs.jcim.5c00227",
+        "locator": "Crossref / paper_get / paper_cite，2025正式元数据",
+        "finding": "发表状态已核；终版全文访问403，不能以摘要代替方法。"
+      },
+      {
+        "id": "CD-R1",
+        "url": "https://github.com/hongliangduan/CycleDesigner/blob/0fa160e6def0ad4c971bdcba0ac15265b1e285ff/README.md#L5-L18",
+        "locator": "README.md:5-18",
+        "finding": "依赖RFdiffusion覆盖安装；原生binder/无binder两个用法；轨迹外链。"
+      },
+      {
+        "id": "CD-R2",
+        "url": "https://github.com/hongliangduan/CycleDesigner/blob/0fa160e6def0ad4c971bdcba0ac15265b1e285ff/cycpep_design/rfd_zch_inference.sh#L38-L46",
+        "locator": "cycpep_design/rfd_zch_inference.sh:38-46,73,129-186,194-200",
+        "finding": "链长度、已有接触热点及/home/yons路径/外部入口。"
+      },
+      {
+        "id": "CD-R3",
+        "url": "https://github.com/hongliangduan/CycleDesigner/blob/0fa160e6def0ad4c971bdcba0ac15265b1e285ff/cycpep_design/rfd_mpnn_hf.ipynb",
+        "locator": "cycpep_design/rfd_mpnn_hf.ipynb，code cells 2/4/6/8/10",
+        "finding": "硬编码工程路径及后处理。"
+      },
+      {
+        "id": "CD-T",
+        "url": "https://api.github.com/repos/hongliangduan/CycleDesigner/git/trees/0fa160e6def0ad4c971bdcba0ac15265b1e285ff?recursive=1",
+        "locator": "recursive tree；246条；truncated=false",
+        "finding": "无LICENSE、.gitmodules、.gitattributes和gitlink；有PDB/MD资产。"
+      }
+    ]
+  },
+  {
+    "method_id": "hfguideddesign",
+    "name": "HFGuidedDesign",
+    "review_date": "2026-12-13",
+    "review_run": 1,
+    "paper": {
+      "title": "HFGuidedDesign: de novo design of cyclic peptide binders via structure-guided discrete diffusion",
+      "id": "10.1039/d6sc02631a",
+      "url": "https://doi.org/10.1039/d6sc02631a",
+      "year": 2026,
+      "publication_status": "published_journal_article",
+      "venue": "Chemical Science 17(32),15550–15565",
+      "read_scope": {
+        "version": "期刊正式版；PMC13334703",
+        "read": [
+          "Methods / Model architecture of HFGuidedDesign（全文）",
+          "Methods / External diffusion guidance generation module（全文）",
+          "Conclusions（全文，含三项限制）",
+          "Results and discussion / De novo design of macrocyclic binders to MDM2 and GABARAP（相关成环段）",
+          "Cyclic peptide synthesis and purification（相关头尾成环段）",
+          "Data availability（全文）"
+        ],
+        "not_read": [
+          "全部SI、全部训练代码和HighFold内部原子/二硫端点实现"
+        ],
+        "source_url": "https://europepmc.org/article/PMC/PMC13334703"
+      }
+    },
+    "repository": {
+      "url": "https://github.com/hongliangduan/HFGuidedDesign",
+      "default_branch": "main",
+      "head_commit": "dc0a309f7a8463508dfd758aad49ba2f612b3500",
+      "license": {
+        "code": {
+          "declared": "README声称MIT",
+          "spdx": null,
+          "file": null,
+          "source": "https://github.com/hongliangduan/HFGuidedDesign/blob/dc0a309f7a8463508dfd758aad49ba2f612b3500/README.md#L53-L55",
+          "status": "license_document_missing",
+          "inspection": "完整27条tree无LICENSE；声明和实际许可文件分开记录，不把README一句MIT当完整许可审计。"
+        },
+        "weights": {
+          "declared": null,
+          "source": "https://zenodo.org/records/18768564",
+          "status": "unknown",
+          "note": "README:31-37提供权重入口，未下载、未核验逐文件/许可。HighFold/AlphaFold依赖另核。"
+        }
+      },
+      "official_evidence": {
+        "confirmed": true,
+        "sources": [
+          {
+            "url": "https://europepmc.org/article/PMC/PMC13334703",
+            "locator": "Data availability，第一段",
+            "statement": "论文直接链接hongliangduan/HFGuidedDesign。"
+          }
+        ]
+      },
+      "entrypoints": [
+        {
+          "path": "models/hfguideddesign.py",
+          "role": "使用入口；固定seq_len=14，target_protein为空，Path为空，用户给peptide_type与checkpoint；只静态阅读",
+          "lines": "14-50",
+          "url": "https://github.com/hongliangduan/HFGuidedDesign/blob/dc0a309f7a8463508dfd758aad49ba2f612b3500/models/hfguideddesign.py#L14-L50",
+          "executed": false
+        },
+        {
+          "path": "utils/generate.py",
+          "role": "generate_d3pm离散序列采样与HighFold结构反馈；显式给seq_len及linear/cycle/disulfide",
+          "lines": "413-421;528-552;590-610",
+          "url": "https://github.com/hongliangduan/HFGuidedDesign/blob/dc0a309f7a8463508dfd758aad49ba2f612b3500/utils/generate.py#L528-L552",
+          "executed": false
+        },
+        {
+          "path": "models/discrete_diffusion_peptides.py",
+          "role": "README声明的单肽预训练入口；文件存在，本轮未执行/逐行审计",
+          "lines": null,
+          "url": "https://github.com/hongliangduan/HFGuidedDesign/blob/dc0a309f7a8463508dfd758aad49ba2f612b3500/models/discrete_diffusion_peptides.py",
+          "executed": false
+        },
+        {
+          "path": "models/discrete_diffusion_complexes.py",
+          "role": "README声明的复合物训练入口；文件存在，本轮未执行/逐行审计",
+          "lines": null,
+          "url": "https://github.com/hongliangduan/HFGuidedDesign/blob/dc0a309f7a8463508dfd758aad49ba2f612b3500/models/discrete_diffusion_complexes.py",
+          "executed": false
+        }
+      ],
+      "embedded_assets": [
+        {
+          "path": "datasets/ComplexDatasets.csv",
+          "kind": "ordinary_git_dataset",
+          "size_bytes": 3479327,
+          "recommendation": "排除整个datasets"
+        },
+        {
+          "path": "datasets/complexdataset.csv",
+          "kind": "ordinary_git_dataset",
+          "size_bytes": 6314066,
+          "recommendation": "排除；大小写近似的两个CSV都要排除"
+        },
+        {
+          "path": "HFGuidedDesign.png",
+          "kind": "ordinary_git_documentation_image",
+          "size_bytes": 11022471,
+          "recommendation": "排除；不是源码且约11MB"
+        },
+        {
+          "path": "checkpoints/**",
+          "kind": "external_weights_not_embedded_at_head",
+          "size_bytes": null,
+          "recommendation": "README指向Zenodo，不获取"
+        }
+      ],
+      "submodules": {
+        "gitlinks": [],
+        "gitmodules_paths": [],
+        "inspection": "完整 recursive tree 未截断，未见 mode=160000/gitlink 或 .gitmodules；不递归初始化。"
+      },
+      "lfs": {
+        "gitattributes_paths": [],
+        "detected": null,
+        "inspection": "完整树未见 .gitattributes；未扫描全部 blob 的 LFS pointer 头，不能据此断言绝无 LFS。后续仍关闭 smudge。"
+      },
+      "tree_evidence": {
+        "url": "https://api.github.com/repos/hongliangduan/HFGuidedDesign/git/trees/dc0a309f7a8463508dfd758aad49ba2f612b3500?recursive=1",
+        "entries": 27,
+        "truncated": false,
+        "missing_paths": [
+          "LICENSE",
+          "requirements.txt",
+          "checkpoints/"
+        ],
+        "published_source_note": "models/和utils/下.py源码存在；不能说只有README，也不能因此说打包完整。"
+      }
+    },
+    "task": {
+      "target_conditioned": true,
+      "interface_conditioned": false,
+      "predefined_inputs": [
+        {
+          "field": "target",
+          "value": "论文为target protein sequence；入口target_protein变量默认空，具体文件/序列适配语义未完全审计"
+        },
+        {
+          "field": "interface",
+          "value": "正文明确不接受hotspot或预定义口袋残基；不能保证靶向用户指定Omega"
+        },
+        {
+          "field": "peptide_length",
+          "value": "用户给seq_len；入口示例14"
+        },
+        {
+          "field": "cyclization",
+          "value": "用户给peptide_type=cycle或disulfide；不是自主提出任意连接化学"
+        },
+        {
+          "field": "initial_sequence_or_fixed_positions",
+          "value": "入口注释提供init_seqs/fixed_positions可选设置；未运行"
+        }
+      ],
+      "outputs": [
+        "离散扩散产生canonical氨基酸序列",
+        "采样中HighFold预测复合物结构与iPTM/pLDDTpeptide/iPAE分数，结构指导序列更新"
+      ],
+      "all_atom_scope": "输出主体为序列，复合物全原子坐标来自外部HighFold；不联合生成新连接图/任意NCAA原子。",
+      "cyclization": {
+        "native": true,
+        "chemistry": [
+          "head-to-tail amide cyclization",
+          "disulfide cyclization"
+        ],
+        "user_selects_type": true,
+        "disulfide_endpoint_selection": null,
+        "arbitrary_linker_generation": false,
+        "multicyclic_native": null
+      },
+      "ncaa": {
+        "native_supported": false,
+        "evidence": "Methods明确canonical amino-acid discrete space；Conclusions把更广残基/连接子与user-defined connectivity列为未来扩展。"
+      }
+    },
+    "role_suggestion": {
+      "role": "defer_acquisition_potential_sequence_guided_supplementary",
+      "recommendation": "可保留为仅靶序列条件、外部结构反馈路线补充候选；指定界面Omega主任务不宜作等输入主基线。本轮暂缓获取至许可与打包缺口补齐。",
+      "rationale": "路线有代表性且论文归属明确；不控制预指定界面，长度/成环类型仍由用户给定。",
+      "not_for": "将目标条件与指定界面条件等同；用README推荐Boltz-2/AF3替换HighFold后仍称原论文方法"
+    },
+    "source_readiness": {
+      "status": "defer_license_and_packaging",
+      "code_access": "public",
+      "acquisition_performed": false,
+      "environment_installed": false,
+      "model_run": false,
+      "full_workflow_reproduced": false,
+      "blockers": [
+        "README声明MIT但无LICENSE文件",
+        "README安装命令引用缺失requirements.txt",
+        "使用入口目标与model_runner路径为空、checkpoint外置，需本机适配；不据静态检查声称真实报错或成功"
+      ],
+      "acquisition_advice": {
+        "keep_source_suggestions": [
+          "README.md",
+          "models/*.py",
+          "utils/*.py"
+        ],
+        "exclude": [
+          "datasets/**",
+          "HFGuidedDesign.png",
+          "checkpoints/**"
+        ],
+        "shared_dependencies": [
+          "HighFold（与CycleDesigner潜在共享，版本/参数须另冻）"
+        ],
+        "execution": "仅建议；不替换预测器、不下载checkpoint、不补依赖，不运行入口。"
+      }
+    },
+    "limitations": [
+      "Conclusions明确不接受hotspot/口袋，无法保证用户预定义界面。",
+      "依赖HighFold准确性；若同一预测器用于指导与评价会有选择偏差，需独立评价。",
+      "实时结构预测调用成本高；须把中间候选突变评估与全部预测成本计入预算。",
+      "canonical序列模型；非天然残基和有机连接子为未来方向。",
+      "头尾与二硫两种策略不等于任意多环端口连接图生成；二硫端点是否自动选择unknown。",
+      "README可替换外部预测器只是一种集成主张；不能当原论文结果。"
+    ],
+    "evidence": [
+      {
+        "id": "HF-P1",
+        "url": "https://europepmc.org/article/PMC/PMC13334703",
+        "locator": "Methods / Model architecture of HFGuidedDesign，第1段",
+        "finding": "canonical序列空间D3PM，target protein sequence条件。"
+      },
+      {
+        "id": "HF-P2",
+        "url": "https://europepmc.org/article/PMC/PMC13334703",
+        "locator": "Methods / External diffusion guidance generation module，第3-7段",
+        "finding": "HighFold逐步评价与候选突变分数指导；非直接坐标生成。"
+      },
+      {
+        "id": "HF-P3",
+        "url": "https://europepmc.org/article/PMC/PMC13334703",
+        "locator": "Conclusions，Despite the achievements...段，第2项限制",
+        "finding": "不显式接收hotspot/口袋，不能保证指定功能界面。"
+      },
+      {
+        "id": "HF-P4",
+        "url": "https://europepmc.org/article/PMC/PMC13334703",
+        "locator": "Conclusions，第4段及限制第1/3项",
+        "finding": "NCAA/连接子为未来；预测器依赖、计算成本。"
+      },
+      {
+        "id": "HF-P5",
+        "url": "https://europepmc.org/article/PMC/PMC13334703",
+        "locator": "Data availability，第1段",
+        "finding": "精确官方仓库。"
+      },
+      {
+        "id": "HF-P6",
+        "url": "https://europepmc.org/article/PMC/PMC13334703",
+        "locator": "Results / De novo design...，MDM2合成与disulfide实验段；Methods / Cyclic peptide synthesis",
+        "finding": "实际考察头尾酰胺闭环与二硫闭环，不据此推断自主选择连接子。"
+      },
+      {
+        "id": "HF-R1",
+        "url": "https://github.com/hongliangduan/HFGuidedDesign/blob/dc0a309f7a8463508dfd758aad49ba2f612b3500/README.md#L10-L55",
+        "locator": "README.md:10-55",
+        "finding": "HighFold依赖、requirements、Zenodo、使用入口与MIT声明。"
+      },
+      {
+        "id": "HF-R2",
+        "url": "https://github.com/hongliangduan/HFGuidedDesign/blob/dc0a309f7a8463508dfd758aad49ba2f612b3500/models/hfguideddesign.py#L14-L50",
+        "locator": "models/hfguideddesign.py:14-50",
+        "finding": "外部checkpoint、空target/path、长度14和用户选cycle/disulfide。"
+      },
+      {
+        "id": "HF-R3",
+        "url": "https://github.com/hongliangduan/HFGuidedDesign/blob/dc0a309f7a8463508dfd758aad49ba2f612b3500/utils/generate.py#L528-L552",
+        "locator": "utils/generate.py:413-421,528-552,590-610",
+        "finding": "结构预测函数分派、固定长度序列采样和类型列表。"
+      },
+      {
+        "id": "HF-T",
+        "url": "https://api.github.com/repos/hongliangduan/HFGuidedDesign/git/trees/dc0a309f7a8463508dfd758aad49ba2f612b3500?recursive=1",
+        "locator": "recursive tree；27条；truncated=false",
+        "finding": "models/utils源码、两个CSV、11MB图片；缺LICENSE/requirements，无gitlink。"
+      }
+    ]
+  }
+]

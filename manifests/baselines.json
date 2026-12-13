@@ -1,6 +1,1040 @@
 {
   "schema_version": 1,
-  "status": "selection_pending",
+  "status": "sources_acquired_and_independently_audited_not_run",
   "scope": "source_only_no_install_no_weights_no_data_no_model_runs",
-  "entries": []
+  "selection_date": "2026-12-13",
+  "review_verdict": "accepted_with_explicit_task_and_execution_limits",
+  "repositories": [
+    {
+      "repo_id": "rfdiffusion",
+      "url": "https://github.com/RosettaCommons/RFdiffusion",
+      "commit": "86507b6538f51fce57b5a72477165f03999ed7ae",
+      "methods": [
+        "rfpeptides"
+      ],
+      "source_license": "BSD-3-Clause",
+      "acquisition": {
+        "status": "source_acquired_not_run",
+        "path": "third_party/rfdiffusion",
+        "commit": "86507b6538f51fce57b5a72477165f03999ed7ae",
+        "source_file_count": 113,
+        "excluded_file_count": 76,
+        "source_bytes": 765448,
+        "audit": "manifests/source_checkouts/rfdiffusion.json"
+      }
+    },
+    {
+      "repo_id": "cp_composer",
+      "url": "https://github.com/jdp22/CP-Composer_final",
+      "commit": "e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a",
+      "methods": [
+        "cp-composer"
+      ],
+      "source_license": "MIT",
+      "acquisition": {
+        "status": "source_acquired_not_run",
+        "path": "third_party/cp_composer",
+        "commit": "e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a",
+        "source_file_count": 100,
+        "excluded_file_count": 20,
+        "source_bytes": 574719,
+        "audit": "manifests/source_checkouts/cp_composer.json"
+      },
+      "reviewed_source_inventory": {
+        "commit": "e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a",
+        "paths": [
+          ".gitignore",
+          "LICENSE",
+          "PepGLAD.yaml",
+          "README_old.md",
+          "Readme.md",
+          "api/detect_pocket.py",
+          "api/run.py",
+          "c33_openmm_relaxer.py",
+          "c3_openmm_relaxer.py",
+          "cal_metrics.py",
+          "configs/pepbench/autoencoder/train_codesign.yaml",
+          "configs/pepbench/autoencoder/train_fixseq.yaml",
+          "configs/pepbench/autoencoder/train_prompt_codesign.yaml",
+          "configs/pepbench/ldm/setup_latent_guidance.yaml",
+          "configs/pepbench/ldm/train_codesign.yaml",
+          "configs/pepbench/ldm/train_fixseq.yaml",
+          "configs/pepbench/prompt_finetune/setup_prompt_latent_guidance.yaml",
+          "configs/pepbench/prompt_finetune/train_codesign.yaml",
+          "configs/pepbench/test_codesign.yaml",
+          "configs/pepbench/test_fixseq.yaml",
+          "configs/pepbench/test_prompt_codesign.yaml",
+          "data/__init__.py",
+          "data/codesign.py",
+          "data/converter/blocks_interface.py",
+          "data/converter/blocks_to_data.py",
+          "data/converter/list_blocks_to_pdb.py",
+          "data/converter/pdb_to_list_blocks.py",
+          "data/dataset_wrapper.py",
+          "data/format.py",
+          "data/mmap_dataset.py",
+          "data/resample.py",
+          "debug.py",
+          "debug_gpu.py",
+          "env.yaml",
+          "evaluation/__init__.py",
+          "evaluation/dG/base.py",
+          "evaluation/dG/energy.py",
+          "evaluation/dG/openmm_relaxer.py",
+          "evaluation/dG/run.py",
+          "evaluation/diversity.py",
+          "evaluation/diversity_condition.py",
+          "evaluation/dockq.py",
+          "evaluation/rmsd.py",
+          "evaluation/seq_metric.py",
+          "finetune.py",
+          "finetune/pairwise_preprocess.py",
+          "finetune/prompt_augument.py",
+          "finetune/split_prompt.py",
+          "generate.py",
+          "globals.py",
+          "low_dim_emb.py",
+          "models/LDM/diffusion/dpm_full.py",
+          "models/LDM/diffusion/transition.py",
+          "models/LDM/energies/dist.py",
+          "models/LDM/ldm.py",
+          "models/LDM/prompt_ldm.py",
+          "models/__init__.py",
+          "models/autoencoder/backbone/api.py",
+          "models/autoencoder/backbone/backbone.py",
+          "models/autoencoder/model.py",
+          "models/autoencoder/sidechain/api.py",
+          "models/autoencoder/sidechain/constants/__init__.py",
+          "models/autoencoder/sidechain/constants/geometry.py",
+          "models/autoencoder/sidechain/constants/sequence.py",
+          "models/autoencoder/sidechain/sidechain.py",
+          "models/autoencoder/sidechain/structure/geometry.py",
+          "models/dyMEAN/model.py",
+          "models/dyMEAN/modules/am_egnn.py",
+          "models/dyMEAN/modules/am_enc.py",
+          "models/dyMEAN/modules/radial_basis.py",
+          "models/dyMEAN/nn_utils.py",
+          "openmm_relaxer.py",
+          "relaxer/base.py",
+          "relaxer/bicycle.py",
+          "relaxer/cys_to_cys.py",
+          "relaxer/head_tail.py",
+          "relaxer/k_to_de.py",
+          "scripts/data_process/pepbdb.py",
+          "scripts/data_process/process.py",
+          "scripts/data_process/split.py",
+          "scripts/inference_forw.sh",
+          "scripts/run_exp_pipe.sh",
+          "scripts/train.sh",
+          "setup_latent_guidance.py",
+          "setup_latent_guidance_type.py",
+          "train.py",
+          "trainer/__init__.py",
+          "trainer/abs_trainer.py",
+          "trainer/autoencoder_trainer.py",
+          "trainer/ldm_trainer.py",
+          "utils/config_utils.py",
+          "utils/const.py",
+          "utils/decorators.py",
+          "utils/file_utils.py",
+          "utils/logger.py",
+          "utils/network.py",
+          "utils/nn_utils.py",
+          "utils/oom_decorator.py",
+          "utils/random_seed.py",
+          "utils/register.py"
+        ],
+        "source_bytes": 574719,
+        "evidence": "docs/baselines/reviews/generators.json",
+        "lead_verified_metadata_additions": [
+          {
+            "path": ".gitignore",
+            "git_blob_sha": "6d32cf531afcf826c0eef03e5e818aa9cb563795",
+            "bytes": 228,
+            "reason": "Git status reads repository ignore metadata; explicitly part of source view, not model/data payload"
+          }
+        ]
+      }
+    },
+    {
+      "repo_id": "dcflow",
+      "url": "https://github.com/mianqiu00/DCFlow",
+      "commit": "db79a55d59bbf3b2133c794ba34287b901749a9d",
+      "methods": [
+        "dc-flow"
+      ],
+      "source_license": "MIT",
+      "acquisition": {
+        "status": "source_acquired_not_run",
+        "path": "third_party/dcflow",
+        "commit": "db79a55d59bbf3b2133c794ba34287b901749a9d",
+        "source_file_count": 55,
+        "excluded_file_count": 10,
+        "source_bytes": 336961,
+        "audit": "manifests/source_checkouts/dcflow.json"
+      },
+      "reviewed_source_inventory": {
+        "commit": "db79a55d59bbf3b2133c794ba34287b901749a9d",
+        "paths": [
+          ".gitignore",
+          "EXTERNAL_MODELS.md",
+          "LICENSE",
+          "PROTOCOL.md",
+          "README.md",
+          "SMOKE_TEST.md",
+          "THIRD_PARTY_NOTICES.md",
+          "config/inference.json",
+          "config/model.json",
+          "dcflow/__init__.py",
+          "dcflow/adapters/__init__.py",
+          "dcflow/adapters/afcyc_worker.py",
+          "dcflow/adapters/client.py",
+          "dcflow/adapters/multichain_binder.py",
+          "dcflow/adapters/receptor_msa.py",
+          "dcflow/collate.py",
+          "dcflow/geometry/__init__.py",
+          "dcflow/geometry/common/__init__.py",
+          "dcflow/geometry/common/geometry.py",
+          "dcflow/geometry/common/layers.py",
+          "dcflow/geometry/common/topology.py",
+          "dcflow/geometry/protein/__init__.py",
+          "dcflow/geometry/protein/constants.py",
+          "dcflow/geometry/protein/parsers.py",
+          "dcflow/geometry/protein/writers.py",
+          "dcflow/geometry/rigid.py",
+          "dcflow/geometry/so3_utils.py",
+          "dcflow/guidance.py",
+          "dcflow/inputs.py",
+          "dcflow/model/__init__.py",
+          "dcflow/model/cyclic.py",
+          "dcflow/model/edge.py",
+          "dcflow/model/ga.py",
+          "dcflow/model/ipa_pytorch.py",
+          "dcflow/model/mpnn_prior.py",
+          "dcflow/model/network.py",
+          "dcflow/model/node.py",
+          "dcflow/model/torsion.py",
+          "dcflow/model/torus.py",
+          "dcflow/model/utils.py",
+          "dcflow/runtime.py",
+          "dcflow/sampling.py",
+          "dcflow/steering.py",
+          "dcflow/vendor/__init__.py",
+          "dcflow/vendor/openfold/__init__.py",
+          "dcflow/vendor/openfold/utils/__init__.py",
+          "dcflow/vendor/openfold/utils/rigid_utils.py",
+          "dcflow/vendor/openfold/utils/tensor_utils.py",
+          "environment-afcyc.yaml",
+          "environment.yaml",
+          "evaluate.py",
+          "inference.py",
+          "pyproject.toml",
+          "smoke_test.py",
+          "tests/test_inference.py"
+        ],
+        "source_bytes": 336961,
+        "evidence": "docs/baselines/reviews/generators.json",
+        "lead_verified_metadata_additions": [
+          {
+            "path": ".gitignore",
+            "git_blob_sha": "192d450579d93d7d21877773266d46e0200faba9",
+            "bytes": 78,
+            "reason": "Git status reads repository ignore metadata; explicitly part of source view, not model/data payload"
+          }
+        ]
+      }
+    },
+    {
+      "repo_id": "colabdesign",
+      "url": "https://github.com/sokrypton/ColabDesign",
+      "commit": "8fd167defd1b0f98e29f00584ff4f3987e6935dc",
+      "methods": [
+        "afcycdesign"
+      ],
+      "source_license": "Beerware",
+      "acquisition": {
+        "status": "source_acquired_not_run",
+        "path": "third_party/colabdesign",
+        "commit": "8fd167defd1b0f98e29f00584ff4f3987e6935dc",
+        "source_file_count": 138,
+        "excluded_file_count": 17,
+        "source_bytes": 1546971,
+        "audit": "manifests/source_checkouts/colabdesign.json"
+      }
+    },
+    {
+      "repo_id": "ringer",
+      "url": "https://github.com/Genentech/ringer",
+      "commit": "33c1223563c0c2177da2f11a229a22a6b3a53fea",
+      "methods": [
+        "ringer"
+      ],
+      "source_license": "MIT",
+      "acquisition": {
+        "status": "source_acquired_not_run",
+        "path": "third_party/ringer",
+        "commit": "33c1223563c0c2177da2f11a229a22a6b3a53fea",
+        "source_file_count": 45,
+        "excluded_file_count": 73,
+        "source_bytes": 323815,
+        "audit": "manifests/source_checkouts/ringer.json"
+      },
+      "reviewed_source_inventory": {
+        "commit": "33c1223563c0c2177da2f11a229a22a6b3a53fea",
+        "paths": [
+          ".gitignore",
+          ".pre-commit-config.yaml",
+          "LICENSE",
+          "README.md",
+          "configs/conditional.json",
+          "configs/minimal_conditional.json",
+          "configs/minimal_unconditional.json",
+          "configs/wandb/wandb.json",
+          "environment.yaml",
+          "pyproject.toml",
+          "ringer/__init__.py",
+          "ringer/compute_metrics.py",
+          "ringer/data/__init__.py",
+          "ringer/data/macrocycle.py",
+          "ringer/data/noised.py",
+          "ringer/eval.py",
+          "ringer/models/__init__.py",
+          "ringer/models/bert_for_diffusion.py",
+          "ringer/models/components/__init__.py",
+          "ringer/models/components/attention.py",
+          "ringer/models/components/embeddings.py",
+          "ringer/models/components/output.py",
+          "ringer/reconstruct.py",
+          "ringer/sidechain_reconstruction/__init__.py",
+          "ringer/sidechain_reconstruction/reconstruction.py",
+          "ringer/sidechain_reconstruction/transforms.py",
+          "ringer/train.py",
+          "ringer/utils/__init__.py",
+          "ringer/utils/chem.py",
+          "ringer/utils/data_loading.py",
+          "ringer/utils/evaluation.py",
+          "ringer/utils/featurization.py",
+          "ringer/utils/internal_coords.py",
+          "ringer/utils/losses.py",
+          "ringer/utils/peptides.py",
+          "ringer/utils/plotting.py",
+          "ringer/utils/reconstruction.py",
+          "ringer/utils/sampling.py",
+          "ringer/utils/utils.py",
+          "ringer/utils/variance_schedules.py",
+          "scripts/aggregate_metrics.py",
+          "scripts/compute_metrics_single.py",
+          "scripts/reconstruct_single.py",
+          "scripts/reject_samples.py",
+          "setup.py"
+        ],
+        "source_bytes": 323815,
+        "evidence": "docs/baselines/reviews/generators.json",
+        "lead_verified_metadata_additions": [
+          {
+            "path": ".gitignore",
+            "git_blob_sha": "b7510dc465c78f8f5a6a36007f5a60e30005bfe7",
+            "bytes": 2134,
+            "reason": "Git status reads repository ignore metadata; explicitly part of source view, not model/data payload"
+          }
+        ]
+      }
+    },
+    {
+      "repo_id": "pepflow_multimodal",
+      "url": "https://github.com/Ced3-han/PepFlowww",
+      "commit": "16e0d267c2dbd96cdacbe5ac07c4dada0d61169b",
+      "methods": [
+        "pepflow-multimodal"
+      ],
+      "source_license": "MIT",
+      "acquisition": {
+        "status": "source_acquired_not_run",
+        "path": "third_party/pepflow_multimodal",
+        "commit": "16e0d267c2dbd96cdacbe5ac07c4dada0d61169b",
+        "source_file_count": 106,
+        "excluded_file_count": 4,
+        "source_bytes": 1022586,
+        "audit": "manifests/source_checkouts/pepflow_multimodal.json"
+      },
+      "reviewed_source_inventory": {
+        "commit": "16e0d267c2dbd96cdacbe5ac07c4dada0d61169b",
+        "paths": [
+          ".gitignore",
+          "LICENSE",
+          "README.md",
+          "configs/learn_angle.yaml",
+          "data/all_atom.py",
+          "data/protein.py",
+          "data/residue_constants.py",
+          "data/so3_utils.py",
+          "data/utils.py",
+          "environment.yml",
+          "eval/align.py",
+          "eval/energy.py",
+          "eval/foldx.py",
+          "eval/geometry.py",
+          "eval/run_esmfold.py",
+          "eval/run_esmif.py",
+          "eval/run_mpnn.py",
+          "eval/run_rfdiffusion.py",
+          "eval/run_scwrl4.py",
+          "eval/utils.py",
+          "models_con/edge.py",
+          "models_con/flow_model.py",
+          "models_con/ga.py",
+          "models_con/inference.py",
+          "models_con/ipa_pytorch.py",
+          "models_con/node.py",
+          "models_con/pep_dataloader.py",
+          "models_con/sample.py",
+          "models_con/torsion.py",
+          "models_con/torus.py",
+          "models_con/utils.py",
+          "openfold/config.py",
+          "openfold/data/__init__.py",
+          "openfold/data/data_modules.py",
+          "openfold/data/data_pipeline.py",
+          "openfold/data/data_transforms.py",
+          "openfold/data/errors.py",
+          "openfold/data/feature_pipeline.py",
+          "openfold/data/input_pipeline.py",
+          "openfold/data/mmcif_parsing.py",
+          "openfold/data/parsers.py",
+          "openfold/data/templates.py",
+          "openfold/data/tools/__init__.py",
+          "openfold/data/tools/hhblits.py",
+          "openfold/data/tools/hhsearch.py",
+          "openfold/data/tools/jackhmmer.py",
+          "openfold/data/tools/kalign.py",
+          "openfold/data/tools/utils.py",
+          "openfold/model/__init__.py",
+          "openfold/model/dropout.py",
+          "openfold/model/embedders.py",
+          "openfold/model/evoformer.py",
+          "openfold/model/heads.py",
+          "openfold/model/model.py",
+          "openfold/model/msa.py",
+          "openfold/model/outer_product_mean.py",
+          "openfold/model/pair_transition.py",
+          "openfold/model/primitives.py",
+          "openfold/model/structure_module.py",
+          "openfold/model/template.py",
+          "openfold/model/torchscript.py",
+          "openfold/model/triangular_attention.py",
+          "openfold/model/triangular_multiplicative_update.py",
+          "openfold/np/__init__.py",
+          "openfold/np/protein.py",
+          "openfold/np/relax/__init__.py",
+          "openfold/np/relax/amber_minimize.py",
+          "openfold/np/relax/cleanup.py",
+          "openfold/np/relax/relax.py",
+          "openfold/np/relax/utils.py",
+          "openfold/np/residue_constants.py",
+          "openfold/resources/__init__.py",
+          "openfold/utils/argparse.py",
+          "openfold/utils/callbacks.py",
+          "openfold/utils/checkpointing.py",
+          "openfold/utils/exponential_moving_average.py",
+          "openfold/utils/feats.py",
+          "openfold/utils/import_weights.py",
+          "openfold/utils/logger.py",
+          "openfold/utils/loss.py",
+          "openfold/utils/lr_schedulers.py",
+          "openfold/utils/precision_utils.py",
+          "openfold/utils/rigid_utils.py",
+          "openfold/utils/seed.py",
+          "openfold/utils/superimposition.py",
+          "openfold/utils/suppress_output.py",
+          "openfold/utils/tensor_utils.py",
+          "openfold/utils/validation_metrics.py",
+          "pepflow/modules/common/geometry.py",
+          "pepflow/modules/common/layers.py",
+          "pepflow/modules/common/so3.py",
+          "pepflow/modules/common/structure.py",
+          "pepflow/modules/common/topology.py",
+          "pepflow/modules/protein/constants.py",
+          "pepflow/modules/protein/dssp.py",
+          "pepflow/modules/protein/parsers.py",
+          "pepflow/modules/protein/writers.py",
+          "pepflow/modules/so3/dist.py",
+          "pepflow/modules/so3/utils.py",
+          "pepflow/utils/data.py",
+          "pepflow/utils/misc.py",
+          "pepflow/utils/train.py",
+          "pepflow/utils/vc.py",
+          "setup.py",
+          "train.py",
+          "train_ddp.py"
+        ],
+        "source_bytes": 1022586,
+        "evidence": "docs/baselines/reviews/generators.json",
+        "lead_verified_metadata_additions": [
+          {
+            "path": ".gitignore",
+            "git_blob_sha": "b77910457e1b166a73f06a739fbdf9bdd2c3e612",
+            "bytes": 3282,
+            "reason": "Required Git repository metadata; explicitly selected source"
+          }
+        ]
+      }
+    }
+  ],
+  "entries": [
+    {
+      "method_id": "rfpeptides",
+      "name": "RFpeptides",
+      "decision_role": "main_common_task",
+      "selected_for_source": true,
+      "decision_reason": "纳入主比较：共同天然残基、头尾单环与指定靶点/界面任务；完整流水线依赖另行准备。",
+      "paper": {
+        "title": "Accurate de novo design of high-affinity protein-binding macrocycles using deep learning",
+        "id": "10.1038/s41589-025-01929-w",
+        "url": "https://doi.org/10.1038/s41589-025-01929-w",
+        "year": 2025,
+        "publication_status": "published_journal_article",
+        "venue": "Nature Chemical Biology 21(12), 1948–1956"
+      },
+      "repo_id": "rfdiffusion",
+      "upstream_url": "https://github.com/RosettaCommons/RFdiffusion",
+      "reviewed_commit": "86507b6538f51fce57b5a72477165f03999ed7ae",
+      "source_license": "BSD-3-Clause",
+      "task": {
+        "target_conditioned": true,
+        "interface_conditioned": true,
+        "predefined_inputs": [
+          {
+            "field": "target",
+            "value": "靶蛋白PDB坐标（sequence-only情形先另行结构预测）"
+          },
+          {
+            "field": "interface",
+            "value": "可指定ppi.hotspot_res；不是自动提出靶界面"
+          },
+          {
+            "field": "peptide_length",
+            "value": "用户给contig长度/区间；示例12-18"
+          },
+          {
+            "field": "sequence",
+            "value": "骨架生成阶段无需预先给定肽序列；后续ProteinMPNN设计"
+          },
+          {
+            "field": "cyclization",
+            "value": "用户给cyclic=True及cyc_chains；头尾肽键闭环"
+          }
+        ],
+        "outputs": [
+          "RFdiffusion阶段：环肽骨架/靶点复合物模型",
+          "完整论文流程：ProteinMPNN序列、AfCycDesign/RF2复预测复合物和Rosetta过滤结果"
+        ],
+        "all_atom_scope": "全原子复合物依赖后续序列设计和结构预测；不是任意原子/键图联合扩散。",
+        "cyclization": {
+          "native": true,
+          "chemistry": [
+            "head-to-tail peptide bond"
+          ],
+          "user_specifies_cyclic_chains": true,
+          "multiple_independent_cyclic_chains": "README允许abcd等多个链分别闭环；不等于一条肽中任意多环交联",
+          "arbitrary_linker_generation": false
+        },
+        "ncaa": {
+          "native_supported": false,
+          "evidence": "Discussion末段把noncanonical amino acids/crosslinkers/cyclization chemistries列为未来扩展；不把RFdiffusion All-Atom的设想当现有RFpeptides能力。"
+        }
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "ProteinMPNN, predictor, Rosetta and matching checkpoints are separate dependencies; this is not a complete executable paper pipeline"
+      ],
+      "evidence_report": "docs/baselines/reviews/workflows.md",
+      "structured_evidence": "docs/baselines/reviews/workflows.json"
+    },
+    {
+      "method_id": "cp-composer",
+      "name": "CP-Composer",
+      "decision_role": "main_common_task",
+      "selected_for_source": true,
+      "decision_reason": "纳入主比较：几何约束与后处理成环路线；给定长度和成环条件，不代表自主化学选择。",
+      "paper": {
+        "title": "Zero-Shot Cyclic Peptide Design via Composable Geometric Constraints",
+        "id": "arXiv:2507.04225",
+        "url": "https://arxiv.org/abs/2507.04225",
+        "year": 2025,
+        "publication_status": "ICML 2025 / PMLR 267；正文标题以论文为准，README用with/Conditions旧别名。",
+        "publication_url": "https://proceedings.mlr.press/v267/jiang25d.html"
+      },
+      "repo_id": "cp_composer",
+      "upstream_url": "https://github.com/jdp22/CP-Composer_final",
+      "reviewed_commit": "e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a",
+      "source_license": "MIT",
+      "task": {
+        "target_conditioned": true,
+        "predefined_inputs": [
+          "目标结合位点/处理后的受体数据",
+          "数据条目给定肽长或固定latent节点数N",
+          "成环策略及残基身份/位置对的几何约束",
+          "后处理连接的氨基酸索引"
+        ],
+        "outputs": [
+          "20AA序列与全原子几何",
+          "先几何约束线性肽，再后处理成环"
+        ],
+        "cyclization": {
+          "topology_is_given": true,
+          "length_is_given": true,
+          "mode": "composable_type_and_distance_constraints_plus_postprocessing",
+          "supported": [
+            "K-D/K-E lactam staple",
+            "head-to-tail",
+            "Cys-Cys disulfide",
+            "three-Cys/TMB bicycle",
+            "论文高阶约束组合"
+          ],
+          "autonomous_connection_chemistry_selection": false,
+          "arbitrary_linker_graph_generation": null
+        },
+        "ncaa": {
+          "scope": "生成词汇20种canonical残基；双环连接子由固定模板/后处理引入，不是任意NCAA或连接子身份生成。",
+          "arbitrary_ncaa_generation": false
+        },
+        "fixed_molecular_graph_only": false
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "Upstream README checkpoint path inconsistency and private absolute path in evaluation config must be separately adapted before running",
+        "Structural linker templates, data and checkpoints excluded from this source-only view"
+      ],
+      "evidence_report": "docs/baselines/reviews/generators.md",
+      "structured_evidence": "docs/baselines/reviews/generators.json"
+    },
+    {
+      "method_id": "dc-flow",
+      "name": "DC-Flow",
+      "decision_role": "main_common_task",
+      "selected_for_source": true,
+      "decision_reason": "纳入主比较：固定长度/拓扑的流匹配；direct与predictor-assisted分开计预算，共折叠仅HT。",
+      "paper": {
+        "title": "DC-Flow: Target-Conditioned Cyclic Peptide Design via Delayed-Coupling Flow Matching",
+        "id": "arXiv:2610.15391",
+        "url": "https://arxiv.org/abs/2610.15391",
+        "year": 2026,
+        "publication_status": "arXiv preprint v1；本轮无已接收会议/期刊证据。"
+      },
+      "repo_id": "dcflow",
+      "upstream_url": "https://github.com/mianqiu00/DCFlow",
+      "reviewed_commit": "db79a55d59bbf3b2133c794ba34287b901749a9d",
+      "source_license": "MIT",
+      "task": {
+        "target_conditioned": true,
+        "predefined_inputs": [
+          "受体pocket结构",
+          "肽长L",
+          "生成center（或从peptide_reference提取L和Cα中心）",
+          "Gamma: HT或terminal SS",
+          "cofolding另需全受体、receptor MSA和hotspots"
+        ],
+        "outputs": [
+          "序列",
+          "backbone与side-chain全原子复合物结构",
+          "guided/refine/cascade模式的预测器辅助候选"
+        ],
+        "cyclization": {
+          "topology_is_given": true,
+          "length_is_given": true,
+          "supported": [
+            "head-to-tail direct",
+            "terminal Cys-Cys disulfide direct"
+          ],
+          "cofolding_scope": "本发布cofolding只用HT；论文§5说明SS不被cofolding约束，不能外推SS能力至该工作流。",
+          "autonomous_connection_chemistry_selection": false,
+          "sidechain_lactam": "excluded_dataset_scope",
+          "arbitrary_multicycle_or_linker": null
+        },
+        "ncaa": {
+          "scope": "20AA+UNK及固定重原子重建；modified residue映射不等于其原始化学被生成。任意NCAA和连接子未获支持证据。",
+          "arbitrary_ncaa_generation": null
+        },
+        "fixed_molecular_graph_only": false
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "External ProteinMPNN/AlphaFold assets not acquired; direct and cofolding scopes are distinct",
+        "Do not use peptide_reference-derived information unless equally available to all compared methods"
+      ],
+      "evidence_report": "docs/baselines/reviews/generators.md",
+      "structured_evidence": "docs/baselines/reviews/generators.json"
+    },
+    {
+      "method_id": "afcycdesign",
+      "name": "AfCycDesign（原版 ColabDesign 实现）",
+      "decision_role": "supplementary_motif_or_shared_dependency",
+      "selected_for_source": true,
+      "decision_reason": "补充/共享依赖：原论文binder依赖已知motif移植；不与无motif主任务混排。",
+      "paper": {
+        "title": "Cyclic peptide structure prediction and design using AlphaFold2",
+        "id": "10.1038/s41467-025-59940-7",
+        "url": "https://doi.org/10.1038/s41467-025-59940-7",
+        "year": 2025,
+        "publication_status": "published_journal_article",
+        "venue": "Nature Communications 16(1)"
+      },
+      "repo_id": "colabdesign",
+      "upstream_url": "https://github.com/sokrypton/ColabDesign",
+      "reviewed_commit": "8fd167defd1b0f98e29f00584ff4f3987e6935dc",
+      "source_license": "Beerware",
+      "task": {
+        "target_conditioned": true,
+        "interface_conditioned": "原论文motif位置先验；通用binder代码另有hotspot参数；不是已验证无先验端到端cyclic binder hallucination",
+        "predefined_inputs": [
+          {
+            "field": "prediction",
+            "value": "给肽序列（或肽-靶点复合输入）预测结构"
+          },
+          {
+            "field": "fixed_backbone_redesign",
+            "value": "给完整环肽骨架，设计序列"
+          },
+          {
+            "field": "monomer_hallucination",
+            "value": "给长度、canonical氨基酸字母表、头尾循环偏移，联合优化序列与结构"
+          },
+          {
+            "field": "paper_binder_pipeline",
+            "value": "给靶点结构、已知结合motif坐标/序列、可移植骨架集；MDM2用p53五残基FSDLW并固定F/W，Keap1用Nrf2热环"
+          },
+          {
+            "field": "generic_binder_API",
+            "value": "target PDB/chain、binder_len、可选hotspot；cyclic offset binder分支在notebook内，但本轮未拼接成新实现"
+          }
+        ],
+        "outputs": [
+          "预测环肽或复合物结构和置信度",
+          "fixbb/hallucination设计序列与结构",
+          "论文binder流水线经motif grafting、MPNN/Rosetta再设计与复预测筛出的序列/复合物"
+        ],
+        "all_atom_scope": "AF2预测可给蛋白残基原子结构；不输出任意NCAA/连接子化学图。",
+        "cyclization": {
+          "native": true,
+          "chemistry": [
+            "head-to-tail peptide bond"
+          ],
+          "arbitrary_linker_generation": false,
+          "multicyclic_native": null
+        },
+        "ncaa": {
+          "native_supported": false,
+          "evidence": "Discussion明确当前AfCycDesign不允许NCAA；MDM2 RMG_14c的D/NCAA是后续物理方法/人工替换优化，不是原生生成能力。"
+        }
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "Motif-grafting prior and external MPNN/Rosetta steps must be matched or evaluated separately",
+        "Embedded weights and structure examples intentionally excluded"
+      ],
+      "evidence_report": "docs/baselines/reviews/workflows.md",
+      "structured_evidence": "docs/baselines/reviews/workflows.json"
+    },
+    {
+      "method_id": "ringer",
+      "name": "RINGER",
+      "decision_role": "auxiliary_fixed_graph",
+      "selected_for_source": true,
+      "decision_reason": "固定图构象子任务：限已核实4–6mer共享化学空间，不进入靶点导向主排行榜。",
+      "paper": {
+        "title": "Accurate and Efficient Structural Ensemble Generation of Macrocyclic Peptides using Internal Coordinate Diffusion",
+        "id": "arXiv:2305.19800",
+        "url": "https://arxiv.org/abs/2305.19800",
+        "year": 2023,
+        "publication_status": "所读为arXiv v2 (2024-08-13)；初始ID年份2023。README沿用Rapid Conformer Generation旧标题，不把版本别名当另一篇。"
+      },
+      "repo_id": "ringer",
+      "upstream_url": "https://github.com/Genentech/ringer",
+      "reviewed_commit": "33c1223563c0c2177da2f11a229a22a6b3a53fea",
+      "source_license": "MIT",
+      "task": {
+        "target_conditioned": false,
+        "predefined_inputs": [
+          "完整宏环分子图G（原子、键、序列、立体化学）",
+          "因此长度、成环位置/化学和环数已固定"
+        ],
+        "outputs": [
+          "固定图的构象ensemble（internal coordinates→闭合优化→Cartesian/侧链重建）"
+        ],
+        "cyclization": {
+          "topology_is_given": true,
+          "length_is_given": true,
+          "scope": "所验为homodetic 4-6 residue macrocycles；大环、非canonical侧链、复杂拓扑扩展列为未来工作。",
+          "autonomous_connection_chemistry_selection": false
+        },
+        "ncaa": {
+          "scope": "验证覆盖L/D对映体及N-methylated版本，但侧链为canonical；不能外推任意非天然侧链或桥连化学。",
+          "supported_modifications": [
+            "L/D stereochemistry",
+            "N-methylation"
+          ],
+          "arbitrary_ncaa_generation": false
+        },
+        "fixed_molecular_graph_only": true
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "Fixed input graph and 4–6mer domain; checkpoints and data excluded"
+      ],
+      "evidence_report": "docs/baselines/reviews/generators.md",
+      "structured_evidence": "docs/baselines/reviews/generators.json"
+    },
+    {
+      "method_id": "pepflow-multimodal",
+      "name": "PepFlow — target-conditioned multi-modal (Li et al., ICML 2024)",
+      "decision_role": "auxiliary_execution_blocked",
+      "selected_for_source": true,
+      "decision_reason": "仅线性/多模态源码参考；重复参数与划分冲突未解除，不进入首批可执行主基线。",
+      "paper": {
+        "title": "Full-Atom Peptide Design based on Multi-modal Flow Matching",
+        "id": "arXiv:2406.00735",
+        "url": "https://arxiv.org/abs/2406.00735",
+        "year": 2024,
+        "publication_status": "ICML 2024 / PMLR 235:27615-27640",
+        "publication_url": "https://proceedings.mlr.press/v235/li24o.html"
+      },
+      "repo_id": "pepflow_multimodal",
+      "upstream_url": "https://github.com/Ced3-han/PepFlowww",
+      "reviewed_commit": "16e0d267c2dbd96cdacbe5ac07c4dada0d61169b",
+      "source_license": "MIT",
+      "task": {
+        "target_conditioned": true,
+        "predefined_inputs": [
+          "受体或binding pocket结构",
+          "给定n残基设计槽位/数据条目长度",
+          "fix-backbone/packing任务按模式另给骨架/序列"
+        ],
+        "outputs": [
+          "20AA序列",
+          "backbone frames与side-chain torsion重建的全原子肽",
+          "部分模态采样的序列或侧链"
+        ],
+        "cyclization": {
+          "length_is_given": true,
+          "topology_is_given": null,
+          "native_cyclic_support": null,
+          "scope": "所读论文/入口未证实原生闭环约束或新连接图生成；本轮仅作线性/模态辅助，不将未知写成已支持。",
+          "autonomous_connection_chemistry_selection": null
+        },
+        "ncaa": {
+          "scope": "论文20种残基，README:87将chemical modifications/NCAA列未来工作。",
+          "arbitrary_ncaa_generation": false
+        },
+        "fixed_molecular_graph_only": false
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "models_con/inference.py:48,52-53 duplicate --num_samples declarations; future execution blocked until a separately authorized fix",
+        "paper B.1 peptide-sequence clustering vs README.md:55 receptor-sequence clustering; resolve split provenance before evaluation"
+      ],
+      "evidence_report": "docs/baselines/reviews/generators.md",
+      "structured_evidence": "docs/baselines/reviews/generators.json"
+    },
+    {
+      "method_id": "cpsde",
+      "name": "CpSDE",
+      "decision_role": "deferred",
+      "selected_for_source": false,
+      "decision_reason": "暂缓：未确认官方源码、许可证和权重入口；不猜仓库或替代实现。",
+      "paper": {
+        "title": "Designing Cyclic Peptides via Harmonic SDE with Atom-Bond Modeling",
+        "id": "arXiv:2505.21452",
+        "url": "https://arxiv.org/abs/2505.21452",
+        "year": 2025,
+        "publication_status": "ICML 2025, PMLR 267:78827-78858；不是仅凭arXiv推断发表。",
+        "publication_url": "https://proceedings.mlr.press/v267/zhou25i.html"
+      },
+      "repo_id": null,
+      "upstream_url": null,
+      "reviewed_commit": null,
+      "source_license": null,
+      "task": {
+        "target_conditioned": true,
+        "predefined_inputs": [
+          "受体三维结构T",
+          "肽残基数L",
+          "成环部分的显式原子-键图C，包括成环位点与连接化学"
+        ],
+        "outputs": [
+          "自由位置的canonical残基序列",
+          "给定成环化学下的全原子坐标"
+        ],
+        "cyclization": {
+          "mode": "conditioned_cyclization_graph",
+          "topology_is_given": true,
+          "length_is_given": true,
+          "autonomous_connection_chemistry_selection": false,
+          "scope": "§3.4给定长度与cyclization information；Appendix J明确未研究为受体自动选择最佳成环类型。"
+        },
+        "ncaa": {
+          "scope": "非天然成环部分由已知化学图固定；自由残基部分在canonical amino acids中路由。不是任意NCAA身份/键图联合生成。",
+          "free_residue_alphabet": "20 canonical",
+          "arbitrary_ncaa_generation": null
+        },
+        "fixed_molecular_graph_only": false
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "暂缓：未确认官方源码、许可证和权重入口；不猜仓库或替代实现。"
+      ],
+      "evidence_report": "docs/baselines/reviews/generators.md",
+      "structured_evidence": "docs/baselines/reviews/generators.json"
+    },
+    {
+      "method_id": "cycledesigner",
+      "name": "CycleDesigner",
+      "decision_role": "deferred",
+      "selected_for_source": false,
+      "decision_reason": "暂缓：无源码LICENSE，精确论文至实现归属链待补齐；不以公开可浏览等同复用许可。",
+      "paper": {
+        "title": "CycleDesigner: Leveraging CycRFdiffusion and HighFold to Design Cyclic Peptide Binders for Specific Targets",
+        "id": "10.1021/acs.jcim.5c00227",
+        "url": "https://doi.org/10.1021/acs.jcim.5c00227",
+        "year": 2025,
+        "publication_status": "published_journal_article",
+        "venue": "Journal of Chemical Information and Modeling 65(12),6155–6165"
+      },
+      "repo_id": null,
+      "upstream_url": "https://github.com/hongliangduan/CycleDesigner",
+      "reviewed_commit": "0fa160e6def0ad4c971bdcba0ac15265b1e285ff",
+      "source_license": null,
+      "task": {
+        "target_conditioned": true,
+        "interface_conditioned": true,
+        "predefined_inputs": [
+          {
+            "field": "target",
+            "value": "目标PDB；预印本分析为单链靶点，去非蛋白实体并修复缺残基"
+          },
+          {
+            "field": "interface",
+            "value": "指定hotspot；自动脚本可从已有binder的复合物距离提取热点（额外先验）"
+          },
+          {
+            "field": "peptide_length",
+            "value": "用户预先指定；自动脚本可从已有binder取长度"
+          },
+          {
+            "field": "cyclization",
+            "value": "循环相对位置编码，头尾骨架闭环；未证明任意连接化学或多环自主提案"
+          },
+          {
+            "field": "sequence",
+            "value": "ProteinMPNN按骨架生成，HighFold复预测"
+          }
+        ],
+        "outputs": [
+          "CycRFdiffusion环肽骨架PDB",
+          "ProteinMPNN序列",
+          "HighFold复合物预测与Rosetta/结构筛选指标"
+        ],
+        "all_atom_scope": "骨架→序列→预测的组合流程，不是联合生成全原子分子图。",
+        "cyclization": {
+          "native": true,
+          "chemistry": [
+            "head-to-tail cyclic backbone（预印本方法范围）"
+          ],
+          "arbitrary_linker_generation": null,
+          "multicyclic_native": null
+        },
+        "ncaa": {
+          "native_supported": null,
+          "evidence": "本轮方法/README未提供NCAA设计证据；不借HighFold对二硫约束的能力推定CycRFdiffusion能生成任意交联。"
+        }
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "暂缓：无源码LICENSE，精确论文至实现归属链待补齐；不以公开可浏览等同复用许可。"
+      ],
+      "evidence_report": "docs/baselines/reviews/workflows.md",
+      "structured_evidence": "docs/baselines/reviews/workflows.json"
+    },
+    {
+      "method_id": "hfguideddesign",
+      "name": "HFGuidedDesign",
+      "decision_role": "deferred",
+      "selected_for_source": false,
+      "decision_reason": "暂缓：不接受用户指定hotspot/口袋，且LICENSE与requirements.txt缺项；不作为等输入指定界面主基线。",
+      "paper": {
+        "title": "HFGuidedDesign: de novo design of cyclic peptide binders via structure-guided discrete diffusion",
+        "id": "10.1039/d6sc02631a",
+        "url": "https://doi.org/10.1039/d6sc02631a",
+        "year": 2026,
+        "publication_status": "published_journal_article",
+        "venue": "Chemical Science 17(32),15550–15565"
+      },
+      "repo_id": null,
+      "upstream_url": "https://github.com/hongliangduan/HFGuidedDesign",
+      "reviewed_commit": "dc0a309f7a8463508dfd758aad49ba2f612b3500",
+      "source_license": null,
+      "task": {
+        "target_conditioned": true,
+        "interface_conditioned": false,
+        "predefined_inputs": [
+          {
+            "field": "target",
+            "value": "论文为target protein sequence；入口target_protein变量默认空，具体文件/序列适配语义未完全审计"
+          },
+          {
+            "field": "interface",
+            "value": "正文明确不接受hotspot或预定义口袋残基；不能保证靶向用户指定Omega"
+          },
+          {
+            "field": "peptide_length",
+            "value": "用户给seq_len；入口示例14"
+          },
+          {
+            "field": "cyclization",
+            "value": "用户给peptide_type=cycle或disulfide；不是自主提出任意连接化学"
+          },
+          {
+            "field": "initial_sequence_or_fixed_positions",
+            "value": "入口注释提供init_seqs/fixed_positions可选设置；未运行"
+          }
+        ],
+        "outputs": [
+          "离散扩散产生canonical氨基酸序列",
+          "采样中HighFold预测复合物结构与iPTM/pLDDTpeptide/iPAE分数，结构指导序列更新"
+        ],
+        "all_atom_scope": "输出主体为序列，复合物全原子坐标来自外部HighFold；不联合生成新连接图/任意NCAA原子。",
+        "cyclization": {
+          "native": true,
+          "chemistry": [
+            "head-to-tail amide cyclization",
+            "disulfide cyclization"
+          ],
+          "user_selects_type": true,
+          "disulfide_endpoint_selection": null,
+          "arbitrary_linker_generation": false,
+          "multicyclic_native": null
+        },
+        "ncaa": {
+          "native_supported": false,
+          "evidence": "Methods明确canonical amino-acid discrete space；Conclusions把更广残基/连接子与user-defined connectivity列为未来扩展。"
+        }
+      },
+      "execution_status": "blocked_not_run",
+      "execution_blockers": [
+        "暂缓：不接受用户指定hotspot/口袋，且LICENSE与requirements.txt缺项；不作为等输入指定界面主基线。"
+      ],
+      "evidence_report": "docs/baselines/reviews/workflows.md",
+      "structured_evidence": "docs/baselines/reviews/workflows.json"
+    }
+  ],
+  "acquisition_audit": {
+    "repository_count": 6,
+    "source_file_count": 557,
+    "source_bytes": 4570500,
+    "excluded_entry_count": 200,
+    "unselected_blobs_downloaded": false,
+    "model_environment_installed": false,
+    "weights_downloaded": false,
+    "data_downloaded": false,
+    "models_run": false
+  }
 }

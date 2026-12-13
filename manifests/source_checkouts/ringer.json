@@ -1,0 +1,726 @@
+{
+  "schema_version": 1,
+  "repo_id": "ringer",
+  "url": "https://github.com/Genentech/ringer",
+  "commit": "33c1223563c0c2177da2f11a229a22a6b3a53fea",
+  "mode": "blobless_sparse_source_only",
+  "lfs_smudge": false,
+  "upstream_submodules_initialized": false,
+  "source_files": [
+    {
+      "path": ".gitignore",
+      "sha": "b7510dc465c78f8f5a6a36007f5a60e30005bfe7",
+      "size": 2134,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "sha": "91379797eefe8f3adbd84a489bf87b7779e9484f",
+      "size": 2619,
+      "reason": "configuration"
+    },
+    {
+      "path": "LICENSE",
+      "sha": "29f91ff446253e65881903ed21d5cec4fab6a534",
+      "size": 1061,
+      "reason": "license_or_citation"
+    },
+    {
+      "path": "README.md",
+      "sha": "ae52dd81deca2586f9c0907e95134301b1ad8f99",
+      "size": 7192,
+      "reason": "documentation"
+    },
+    {
+      "path": "configs/conditional.json",
+      "sha": "e45ab79851a03c84dd63ba8cf9936d42090653cf",
+      "size": 946,
+      "reason": "configuration"
+    },
+    {
+      "path": "configs/minimal_conditional.json",
+      "sha": "b5613771ecaef7ad5d32dc7e6c279930d6a963c6",
+      "size": 942,
+      "reason": "configuration"
+    },
+    {
+      "path": "configs/minimal_unconditional.json",
+      "sha": "1618476b61d9e55e981581380845d032d3305ec3",
+      "size": 786,
+      "reason": "configuration"
+    },
+    {
+      "path": "configs/wandb/wandb.json",
+      "sha": "effaa198b4135b3966d59702155e5f77109a7e5f",
+      "size": 83,
+      "reason": "configuration"
+    },
+    {
+      "path": "environment.yaml",
+      "sha": "d5bc80b0fc3bf99a3d10847c56f2dbe032923a73",
+      "size": 558,
+      "reason": "configuration"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha": "300ebf04f0594f1c517e7017d3697490009b203f",
+      "size": 461,
+      "reason": "configuration"
+    },
+    {
+      "path": "ringer/__init__.py",
+      "sha": "a9060d71b7cc7a6e5213957c7bc4fc09913e2adb",
+      "size": 149,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/compute_metrics.py",
+      "sha": "336fad6610fc0974a8e89d5e3f440d01ef1ad967",
+      "size": 2180,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/data/__init__.py",
+      "sha": "79c1fc219e1976c4d8ad91de4056d308b2d331d7",
+      "size": 301,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/data/macrocycle.py",
+      "sha": "e35ac848393976cb913dcfef074843d11596a05d",
+      "size": 32899,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/data/noised.py",
+      "sha": "a65d0730c042064db479b800992c00acd190a4d6",
+      "size": 9114,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/eval.py",
+      "sha": "0690579a337a96f803e026f1674912b683e24600",
+      "size": 34127,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/models/__init__.py",
+      "sha": "b363f8b42b9d6199372562b98e0a95f81fde6c6a",
+      "size": 113,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/models/bert_for_diffusion.py",
+      "sha": "c98169bbc3a65fe4afaa90cb9ff0657e850b3d6a",
+      "size": 23136,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/models/components/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/models/components/attention.py",
+      "sha": "4d65206bb7862f74abcbf7eddc51f74d10ff3f10",
+      "size": 9828,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/models/components/embeddings.py",
+      "sha": "182038503aad0cba7c657a78ab46380f8997244a",
+      "size": 5377,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/models/components/output.py",
+      "sha": "1eae1e7264be46d0ff6800a0c5976edf821b4875",
+      "size": 1283,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/reconstruct.py",
+      "sha": "0196bd4718d136144faaa6d72056070ae219aef9",
+      "size": 5367,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/sidechain_reconstruction/__init__.py",
+      "sha": "df4a089347bd598fe3a05e2d131e96e5daff946f",
+      "size": 76,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/sidechain_reconstruction/reconstruction.py",
+      "sha": "50996f6d4cc5bd70aaf9bc78a11a6d2a8f6e6297",
+      "size": 22107,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/sidechain_reconstruction/transforms.py",
+      "sha": "cd6495041659937655f69a92fe3dfae14e32b1db",
+      "size": 20285,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/train.py",
+      "sha": "fe8f9e0b9b4eb89a0f3dc2565f851e336ff1e4f4",
+      "size": 14321,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/chem.py",
+      "sha": "e13d81a4cc159dd1be44a3012b51ec40427559a2",
+      "size": 6542,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/data_loading.py",
+      "sha": "19393ed14cd1ed813e8c3d759966691fd9fccb81",
+      "size": 3606,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/evaluation.py",
+      "sha": "5b36ebbcbed4f28141dab8b7b988b884d625d4a7",
+      "size": 11338,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/featurization.py",
+      "sha": "8d58ef27f3858d496071edaf5fe07f28f4e22fe5",
+      "size": 7851,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/internal_coords.py",
+      "sha": "b5e20b5c11500a3009026f092d8a813fbe0167e8",
+      "size": 34474,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/losses.py",
+      "sha": "34bbc091d90d7438ae533eed85aba3f4ef13c033",
+      "size": 1774,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/peptides.py",
+      "sha": "0dfb908fe7cb827c9be0381e83dc654ef8bb8048",
+      "size": 7153,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/plotting.py",
+      "sha": "d3dc9598f643b19d57e3c2910de5edd5c39989e3",
+      "size": 14437,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/reconstruction.py",
+      "sha": "5236c2d309179f3184e9e9dc298e32e54f2ed65c",
+      "size": 5113,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/sampling.py",
+      "sha": "de6a170ea6631ed15edde8f5ad3c3bd446a30f39",
+      "size": 13073,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/utils.py",
+      "sha": "ff6ec0f4946879204c69e260c3e18c2f990bf6d7",
+      "size": 4821,
+      "reason": "code"
+    },
+    {
+      "path": "ringer/utils/variance_schedules.py",
+      "sha": "44786039d5fb8d7bbfe6d13bdec6e5269eb2a7f8",
+      "size": 2344,
+      "reason": "code"
+    },
+    {
+      "path": "scripts/aggregate_metrics.py",
+      "sha": "f32c274e88544d437a4e50586021d784b07fd629",
+      "size": 1221,
+      "reason": "code"
+    },
+    {
+      "path": "scripts/compute_metrics_single.py",
+      "sha": "03530b1fa8b2727020afa90276b5a0ba7d7ef82a",
+      "size": 1965,
+      "reason": "code"
+    },
+    {
+      "path": "scripts/reconstruct_single.py",
+      "sha": "d9b52953c272dd7775f6e08afc018ff4dc12c233",
+      "size": 5300,
+      "reason": "code"
+    },
+    {
+      "path": "scripts/reject_samples.py",
+      "sha": "ca796cb490e019638f1238553d4458f2fa135928",
+      "size": 4721,
+      "reason": "code"
+    },
+    {
+      "path": "setup.py",
+      "sha": "31b192b3d19e9a402e9bc7404c5cb09a75e7e899",
+      "size": 637,
+      "reason": "code"
+    }
+  ],
+  "excluded_files": [
+    {
+      "path": "assets/models/conditional/config.json",
+      "sha": "4702969893c23a1d9c4597ebeaf67483e6637f7e",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional/logs/lightning_logs/version_0/hparams.yaml",
+      "sha": "0967ef424bce6791893e9a57bb952f80fd536e93",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional/logs/lightning_logs/version_0/metrics.csv",
+      "sha": "53f949e0b22153d116e2024e2e4e8ac5ae69c387",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional/models/best_by_valid/epoch=805-step=93496.ckpt",
+      "sha": "32c9fa2654b789b572449d87356533704799dfa9",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional/training_args.json",
+      "sha": "85527277b5d7d7fb688ac42a94987941db7bb404",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional/training_mean_angles.json",
+      "sha": "2bca774199dcd4b1867180fa4b5710a3bab6cb4d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional/training_mean_distances.json",
+      "sha": "45bb9ea898174a7bfe7e7f40598c007560c2bc4e",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional/training_mean_offset.json",
+      "sha": "5ca34519a2e0b89e62f8e33ac884b61892832748",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional/training_std_angles.json",
+      "sha": "75210735297208b5b0e4ab0b8a6d71472e3f8d6b",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional_paper/config.json",
+      "sha": "4702969893c23a1d9c4597ebeaf67483e6637f7e",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional_paper/models/best_by_valid/epoch=293-step=34104.ckpt",
+      "sha": "0a5a98cd6e8d1ab65cb05e309ea2fc6b9ad05498",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional_paper/training_args.json",
+      "sha": "85527277b5d7d7fb688ac42a94987941db7bb404",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional_paper/training_mean_angles.json",
+      "sha": "2bca774199dcd4b1867180fa4b5710a3bab6cb4d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional_paper/training_mean_distances.json",
+      "sha": "45bb9ea898174a7bfe7e7f40598c007560c2bc4e",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional_paper/training_mean_offset.json",
+      "sha": "5ca34519a2e0b89e62f8e33ac884b61892832748",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/models/conditional_paper/training_std_angles.json",
+      "sha": "75210735297208b5b0e4ab0b8a6d71472e3f8d6b",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "assets/overview.png",
+      "sha": "eeb11b06a5f03b2c172b0746dfc70b081532d8d4",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/cremp/test.csv",
+      "sha": "959a4333fce2bb6ced94ca4c3bdc499a99fb1b4e",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/cremp/test/.gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/cremp/train.csv",
+      "sha": "a8f89ed75ffe99e4f3d27243dc7d26faf288f32d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/cremp/train/.gitkeep",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/E.C.T.S.pickle",
+      "sha": "824f7bed9c8de526313c0212133cabce6edd0d68",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/E.V.E.D.pickle",
+      "sha": "33466d86ce8098bfaa233f93285bc92d1e93f398",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/E.V.S.S.pickle",
+      "sha": "ed7710061bfc6c817a6506a16419bc1e5b6a3a49",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/E.V.T.C.pickle",
+      "sha": "1c690cedbbf5f1319684821b4ba3112bbae31b16",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/F.A.S.T.pickle",
+      "sha": "a919c324bcf731dd08d504a432030510f08f132e",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/F.C.C.T.pickle",
+      "sha": "f7468858532c7e0afae492218b4854400640a6ab",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/F.F.C.K.pickle",
+      "sha": "cda2bfdfac095938dc3c5eded31dfa48846d49d3",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/F.F.F.F.pickle",
+      "sha": "2776a3c89251d94964f94f138a4378ed178dabe1",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/F.G.A.T.pickle",
+      "sha": "365c1c700dade18bb450f6c4470bda69a7c24f29",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/F.K.T.L.pickle",
+      "sha": "ae30f874b2ce3bf04b9e42db7d4edee6652d78e5",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/F.T.K.E.pickle",
+      "sha": "83226451ed37806224b3e4a394155fe87d147fca",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/F.V.T.T.pickle",
+      "sha": "30da2ebdec277160079d6a83cf99aac7e164fe57",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/H.A.K.S.pickle",
+      "sha": "3c4e771dd702b7737009c27657de887b8083ef68",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/H.H.K.G.pickle",
+      "sha": "9656fd743af37242c6503b940e662aa62ee41744",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/H.H.L.H.pickle",
+      "sha": "76b5d85b37b38632b75a3bb96bfff39bf86f98cc",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/H.K.K.S.pickle",
+      "sha": "97196bffdd8ddd2e6235c056de4c60032cc5a577",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/H.L.D.T.pickle",
+      "sha": "129978577d13620ca4e478829db7b78b48ba9c21",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/H.L.K.S.pickle",
+      "sha": "81b0e5d6ad48b26ea683ad485ec779eee06a4c2f",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/H.S.G.A.pickle",
+      "sha": "02e502d8f78664b7556fc33c859734ffe7bd41e5",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/H.T.G.S.pickle",
+      "sha": "67a81f02f9ad47973c7a429aba4f49a2279854fe",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/K.E.E.V.pickle",
+      "sha": "bf45675e9fd5cb8c749fce7d2ea4f8dcd8ddcf00",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/K.K.S.A.pickle",
+      "sha": "0237704b5cb78f5d591d688b143c29f846fa4638",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/K.T.T.E.pickle",
+      "sha": "a4e30a0f14e0cd1a9cd534c46f98db075c85ec8a",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/K.V.G.G.pickle",
+      "sha": "f2d0906723586e4561abec2b58bfd4b55c29f322",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/L.D.C.E.pickle",
+      "sha": "ef0fb58ab93501fd4a8259c88a8cd480ea16d44a",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/L.V.E.D.pickle",
+      "sha": "d63e216fa963da54251b0d5ec3336585cec69c56",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/T.C.T.A.pickle",
+      "sha": "523c86778b673b7eb2705ebbd68fdd9925e8fcfc",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/T.S.V.C.pickle",
+      "sha": "e44d77127bba6f57e5e54b53a6787ecd4419fb09",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/T.V.S.D.pickle",
+      "sha": "2fbef6dfedf841ce5e54b5eb5dfaa1faf82bcb86",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/V.G.D.C.pickle",
+      "sha": "e7f15062c57d14f8f97d30f349eee93c805a40e2",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/W.A.E.L.pickle",
+      "sha": "92f098ced1fe1dce78cd102305a9db30132fa1f1",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/W.F.V.E.pickle",
+      "sha": "4fbdecf0dd062376cdddd51e9d6313b5d85c91d1",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/W.G.T.Y.pickle",
+      "sha": "ffe96f9e6ade4a30bc1d9bcdaf51fd51fd35b373",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/W.S.F.H.pickle",
+      "sha": "4a08fd1bc27ad54265ea48dc6e7cb01f408ed780",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/W.V.E.E.pickle",
+      "sha": "b6ca520ed9eebdffd133a803415bf35820e3c1a1",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/W.V.V.C.pickle",
+      "sha": "4756405981fbd9cd3350e412af4e1434e49951bb",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.A.K.V.pickle",
+      "sha": "ca1ebf094679f7288dc3518aeed209ccd90198ab",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.D.S.Y.pickle",
+      "sha": "4aed865888e04d68ab56e7ccfeefc8a91d791267",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.E.A.D.pickle",
+      "sha": "aac0c23648195766a5422effd29cd67e9b4fb826",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.E.E.D.pickle",
+      "sha": "ead8ea593a1e2b059f86159d017905e452c308e4",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.E.T.D.pickle",
+      "sha": "7bcad7abda8f670b73c55b2cd9dd3cb56a20fc74",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.G.H.Y.pickle",
+      "sha": "405ac5102164a0667cb87ab19ff6168565eeff2c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.G.S.K.pickle",
+      "sha": "dc1ac3a23184fe6cfbfe59bd6419f5718ecefd48",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.K.A.D.pickle",
+      "sha": "d40903efee296d3ea323644e07241acdd9771acc",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.K.F.E.pickle",
+      "sha": "172a1d8d6701897ce1797a5eeb195c5b3c589769",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.S.C.A.pickle",
+      "sha": "a365e394fdeac5babde6a745923e8c8fc2b66db3",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.T.D.T.pickle",
+      "sha": "8f5f2a1141c7e6e34bda3db01a17f28fbb999b41",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.T.V.K.pickle",
+      "sha": "f50442aa4c8cb9931c535b7c1b683b6964988f4d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.Y.F.E.pickle",
+      "sha": "2c32775d638dd05d2bc35ca2a11a0e6b6b767a5c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "data/tetrapeptides/Y.Y.S.Y.pickle",
+      "sha": "4239d75c784d1e7af8c347bee56d92cb35478787",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "ringer/sidechain_reconstruction/data/reconstruction_data.pickle",
+      "sha": "fbcf4b7a4998451c102b7a52d494a429448f949f",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "ringer/utils/data/amino_acids.csv",
+      "sha": "0757a5b825cfc27677a1a294705edafb7029a641",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    }
+  ],
+  "source_bytes": 323815,
+  "local_blob_audit": "selected_source_blobs_only",
+  "metadata_source": "git_tree_plus_reviewed_aggregate",
+  "model_environment_installed": false,
+  "models_run": false
+}

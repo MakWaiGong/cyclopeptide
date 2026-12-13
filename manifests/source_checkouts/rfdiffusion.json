@@ -1,0 +1,1152 @@
+{
+  "schema_version": 1,
+  "repo_id": "rfdiffusion",
+  "url": "https://github.com/RosettaCommons/RFdiffusion",
+  "commit": "86507b6538f51fce57b5a72477165f03999ed7ae",
+  "mode": "blobless_sparse_source_only",
+  "lfs_smudge": false,
+  "upstream_submodules_initialized": false,
+  "source_files": [
+    {
+      "path": ".github/workflows/main.yml",
+      "sha": "703fc4986bd530d6cc08641d7f362fd6ee08b0ed",
+      "size": 4872,
+      "reason": "configuration"
+    },
+    {
+      "path": ".gitignore",
+      "sha": "95d26ec78e18b5e4fb8448b5045b3146a8291180",
+      "size": 231,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": ".rosetta-ci/.gitignore",
+      "sha": "cbf5f71ef5463717f9c3dcb0de2ae713eadfe78e",
+      "size": 36,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": ".rosetta-ci/benchmark.py",
+      "sha": "9dcbd68be34ea7dee2f741907c7d24a058cf0d0d",
+      "size": 20039,
+      "reason": "code"
+    },
+    {
+      "path": ".rosetta-ci/benchmark.template.ini",
+      "sha": "93fb6333382a8cda5794695c9dbe406a910b2d9b",
+      "size": 1348,
+      "reason": "configuration"
+    },
+    {
+      "path": ".rosetta-ci/hpc_drivers/__init__.py",
+      "sha": "5ff7e16817343c489cd641c2bf8603db9291aa41",
+      "size": 125,
+      "reason": "code"
+    },
+    {
+      "path": ".rosetta-ci/hpc_drivers/base.py",
+      "sha": "4dfb3cb94563179af5a28ec8ddad243b8d7d4e1c",
+      "size": 8787,
+      "reason": "code"
+    },
+    {
+      "path": ".rosetta-ci/hpc_drivers/multicore.py",
+      "sha": "dba910e94847b20595ca8325df32e3fc1605ec0e",
+      "size": 7390,
+      "reason": "code"
+    },
+    {
+      "path": ".rosetta-ci/hpc_drivers/slurm.py",
+      "sha": "d462e104513489aea53b34748859b82d2ccaee35",
+      "size": 7235,
+      "reason": "code"
+    },
+    {
+      "path": ".rosetta-ci/test-sets.yaml",
+      "sha": "95169fcd737cdb894f5ced3a7426caab99c93d1c",
+      "size": 1486,
+      "reason": "configuration"
+    },
+    {
+      "path": ".rosetta-ci/tests/__init__.py",
+      "sha": "e7f6bef701e3009c598ec9cb7fe96752b9ab5421",
+      "size": 33128,
+      "reason": "code"
+    },
+    {
+      "path": ".rosetta-ci/tests/rfd.py",
+      "sha": "40d3804f071a52c161cf7975094696778ada495b",
+      "size": 5360,
+      "reason": "code"
+    },
+    {
+      "path": ".rosetta-ci/tests/self.md",
+      "sha": "55d71cf0ecdc147abd27ae1efc3659eb6e901ecd",
+      "size": 233,
+      "reason": "documentation"
+    },
+    {
+      "path": ".rosetta-ci/tests/self.py",
+      "sha": "b75f9a43327e0cf1194e383ee50603836c40c343",
+      "size": 9188,
+      "reason": "code"
+    },
+    {
+      "path": "LICENSE",
+      "sha": "cebb39ffdfc627fc3cfd5bd4d9d34967040805cf",
+      "size": 1749,
+      "reason": "license_or_citation"
+    },
+    {
+      "path": "README.md",
+      "sha": "297e10dabb624f047afe99e358dd89bcc266cb03",
+      "size": 48907,
+      "reason": "documentation"
+    },
+    {
+      "path": "config/inference/base.yaml",
+      "sha": "686e71bff27913134ec25412535d00629708eb00",
+      "size": 2648,
+      "reason": "configuration"
+    },
+    {
+      "path": "config/inference/symmetry.yaml",
+      "sha": "6d1d22a11294a09a003d8948114629924aabe059",
+      "size": 726,
+      "reason": "configuration"
+    },
+    {
+      "path": "docker/Dockerfile",
+      "sha": "8364cb10907c13ca521ed329d40dc94adfe7a1fa",
+      "size": 1634,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": "env/SE3Transformer/.gitignore",
+      "sha": "773e77520fb210dd8ba59129ee67afe54d5e560c",
+      "size": 1326,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": "env/SE3Transformer/Dockerfile",
+      "sha": "fcc163ba9ac70319efa9163527ee476201e89f9e",
+      "size": 2276,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": "env/SE3Transformer/LICENSE",
+      "sha": "2193d1457cf439782158fa5770a26b435e95f8d3",
+      "size": 1071,
+      "reason": "license_or_citation"
+    },
+    {
+      "path": "env/SE3Transformer/NOTICE",
+      "sha": "70c56df88bbc7f30c94eedabb67d5384fc9ec696",
+      "size": 280,
+      "reason": "license_or_citation"
+    },
+    {
+      "path": "env/SE3Transformer/README.md",
+      "sha": "a4afc585a36b00fc5d5ae8181578f1b22c1ee0a4",
+      "size": 35388,
+      "reason": "documentation"
+    },
+    {
+      "path": "env/SE3Transformer/requirements.txt",
+      "sha": "3e5ce68eda93f7fb15317d9d03e3c756adb31990",
+      "size": 110,
+      "reason": "dependency_definition"
+    },
+    {
+      "path": "env/SE3Transformer/scripts/benchmark_inference.sh",
+      "sha": "8e252c67f974ff80b66c0955c2489ebb25efd4d9",
+      "size": 350,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/scripts/benchmark_train.sh",
+      "sha": "5bcd707a996c3929bb84415d232a2c5d54ce5cae",
+      "size": 429,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/scripts/benchmark_train_multi_gpu.sh",
+      "sha": "fc371490b3ff3f389cf134641250041a308c95a6",
+      "size": 489,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/scripts/predict.sh",
+      "sha": "ec99501ab547ede4ddcdf085f5878a41d6fd85f8",
+      "size": 513,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/scripts/train.sh",
+      "sha": "ea30925824954c0acfc29a2f59cf9b44cc7fab8d",
+      "size": 621,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/scripts/train_multi_gpu.sh",
+      "sha": "a1344444c98714e83624b838daad37883263a8ee",
+      "size": 725,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/data_loading/__init__.py",
+      "sha": "67a9e0ed7b9c787830f1b99cc0132a14bbcaee43",
+      "size": 31,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/data_loading/data_module.py",
+      "sha": "1047d41d16b81c05e2f14130311b42ab5b36eb36",
+      "size": 2884,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/data_loading/qm9.py",
+      "sha": "4cbc753e6e677cb83b9f43ee720940fb8d42d76a",
+      "size": 7998,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/__init__.py",
+      "sha": "628d01e98d45d360187fb7fcce63f33ebf05d3b7",
+      "size": 87,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/basis.py",
+      "sha": "74f04a0fada04ad63f9d9fc17f4fe7bb038d806b",
+      "size": 7812,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/fiber.py",
+      "sha": "38db33b0d27d70116c92650176170e9b3cf9a9c7",
+      "size": 5918,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/layers/__init__.py",
+      "sha": "9eb9e3ced5ef94e9a5c5be5883cc14ebaabe31f1",
+      "size": 159,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/layers/attention.py",
+      "sha": "091525e976bb287e9ee9da8c6e387720ed2bc024",
+      "size": 8609,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/layers/convolution.py",
+      "sha": "c3de01534433674d26f67e8954b2f5e22869a122",
+      "size": 16100,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/layers/linear.py",
+      "sha": "f720d77ecc540423a6a6545f9e50c117ad1c08db",
+      "size": 2627,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/layers/norm.py",
+      "sha": "acbe23d774d50c26e22a60336a3d05b66a164eb3",
+      "size": 3761,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/layers/pooling.py",
+      "sha": "e42c5383ba3239e3d93c928fa83a61a9e19b9437",
+      "size": 2430,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/model/transformer.py",
+      "sha": "ab89f77a12b8b40b16c402647059260606c98c60",
+      "size": 10706,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/arguments.py",
+      "sha": "d35d5ee1d05a150ea40c411ec47c633213ca9d9f",
+      "size": 4059,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/callbacks.py",
+      "sha": "b49d670c8305b3c4dea53ebf5c428cac628f2cf7",
+      "size": 5392,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/gpu_affinity.py",
+      "sha": "9d46215bbbcb04f87e4c8250e08b575f8e529693",
+      "size": 12815,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/inference.py",
+      "sha": "21e9125b24f9865b89cff29063ad997e77297d21",
+      "size": 5325,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/loggers.py",
+      "sha": "591486d8814c5dff43b8652823900e05add06c83",
+      "size": 4664,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/metrics.py",
+      "sha": "63026a71989441603df6abd447555524f2fd1e85",
+      "size": 2914,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/training.py",
+      "sha": "531227791679835906164f7f750bc36866ab8bfb",
+      "size": 9832,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/se3_transformer/runtime/utils.py",
+      "sha": "b6248fa6e5d94a14df6726eb73274a4727281a63",
+      "size": 4608,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/setup.py",
+      "sha": "8271489792a4d47d107bb9fc3f3b5c5aedd878d0",
+      "size": 307,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/tests/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/tests/test_equivariance.py",
+      "sha": "a0a29b7f0f038564721c38b95b6076c4b38ddb56",
+      "size": 3645,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3Transformer/tests/utils.py",
+      "sha": "195f0aef86315f38b280efa522fbe75bbe90594f",
+      "size": 2080,
+      "reason": "code"
+    },
+    {
+      "path": "env/SE3nv.yml",
+      "sha": "a51bcce6d9ddbf09a0959a7d447d2b867c01003b",
+      "size": 251,
+      "reason": "configuration"
+    },
+    {
+      "path": "examples/design_cyclic_oligos.sh",
+      "sha": "db9a089639d61fb1e1ead1cf6cf9249bda5ed4cb",
+      "size": 1053,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_dihedral_oligos.sh",
+      "sha": "0d64a6fe297eb5efb4a70c58aabe752dc6b2892e",
+      "size": 1053,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_enzyme.sh",
+      "sha": "081ccb82cd505bd0999791e68e4176fa8ed478c2",
+      "size": 1384,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_macrocyclic_binder.sh",
+      "sha": "1067a01ead7238828a7f046116d62efd9d23fa29",
+      "size": 532,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_macrocyclic_monomer.sh",
+      "sha": "3aa1ac3d2d4d64367854f98067060024d009159f",
+      "size": 443,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_motifscaffolding.sh",
+      "sha": "f5a80ddf87cb296145bd294112786ca1af2d6269",
+      "size": 640,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_motifscaffolding_inpaintseq.sh",
+      "sha": "8a06444b3b7add506e050479e2ffef95780c429f",
+      "size": 1252,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_motifscaffolding_with_target.sh",
+      "sha": "b52d74027317d986f3e0b656d32dca8a5f3a4c1d",
+      "size": 1066,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_nickel.sh",
+      "sha": "8239680f984b5d56ce24e2a3d37c7eec2c68d23b",
+      "size": 1987,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_partialdiffusion.sh",
+      "sha": "1e1fdc24a68fc30f59ec323a1ca18942c2740ce7",
+      "size": 833,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_partialdiffusion_multipleseq.sh",
+      "sha": "1962ff0359b8d94ce3629b2a51f508dfbe02650a",
+      "size": 892,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_partialdiffusion_withseq.sh",
+      "sha": "ab585c7435e97ce02e2d8b5200589033ee1af13e",
+      "size": 1375,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_ppi.sh",
+      "sha": "5e217b21b120de36b860a0573391c8c632e03ad3",
+      "size": 1012,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_ppi_flexible_peptide.sh",
+      "sha": "1af54c71c4fb3c87b42a717fef8301b9b5ba33fc",
+      "size": 1195,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_ppi_flexible_peptide_with_secondarystructure_specification.sh",
+      "sha": "6e0dfc8884ce2d0bd29eadbe5b52fa80f27d0a6a",
+      "size": 1284,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_ppi_scaffolded.sh",
+      "sha": "63ca165e7842dbfe959142fa1e8a74d18bb1c074",
+      "size": 1391,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_tetrahedral_oligos.sh",
+      "sha": "5aab788759f6391e6706883de94743f360310a3c",
+      "size": 1168,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_timbarrel.sh",
+      "sha": "410254ed0056212dc7673bc7aea2dd95ec88e703",
+      "size": 1172,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_unconditional.sh",
+      "sha": "3ece16f7313c390d698f1f8459ab7b3a42017341",
+      "size": 376,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_unconditional_w_contact_potential.sh",
+      "sha": "999a9c046a42fd8f45027f115e23d7071bb485e2",
+      "size": 534,
+      "reason": "code"
+    },
+    {
+      "path": "examples/design_unconditional_w_monomer_ROG.sh",
+      "sha": "b34a0a72c1881bc9300cc6e94a8e6ecdf66df1e6",
+      "size": 802,
+      "reason": "code"
+    },
+    {
+      "path": "helper_scripts/make_secstruc_adj.py",
+      "sha": "62494d87e6c41a680e328721774c54fda15c332c",
+      "size": 21500,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/Attention_module.py",
+      "sha": "f8868fc27d9cbe0afb134d6d3a0c5b9cba0b1de2",
+      "size": 15438,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/AuxiliaryPredictor.py",
+      "sha": "dd246e193cbe54bdec383aa46c575f6e2de3d1d7",
+      "size": 2777,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/Embeddings.py",
+      "sha": "be359480eace3875e85178dd1a8b1ec7e78a558a",
+      "size": 13585,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/RoseTTAFoldModel.py",
+      "sha": "dcf1a106f85564c60d52f2a4b9b8b31ed503acf3",
+      "size": 6563,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/SE3_network.py",
+      "sha": "394f85bb49a07d259ba405a87243ca365f2ae21b",
+      "size": 3768,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/Track_module.py",
+      "sha": "27511e5d046fc4f73e844313e8e605887698e1fc",
+      "size": 22026,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/chemical.py",
+      "sha": "dc36d156a0aa3d81c101add49604f4208ca269ce",
+      "size": 39645,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/contigs.py",
+      "sha": "8eb55f66b660fa9c8e48bdab220c7578e9a22d17",
+      "size": 19475,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/coords6d.py",
+      "sha": "d32245439f97a2b4f1b266f47900355b25cfbee1",
+      "size": 1803,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/diffusion.py",
+      "sha": "a67e5794ff6e32c594d0b0abfa789c27bc907193",
+      "size": 23949,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/igso3.py",
+      "sha": "6d90bdb21bbef0cfa443f2b6641031fef076cb22",
+      "size": 4781,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/inference/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/inference/model_runners.py",
+      "sha": "2bd0d530053f715389a1edeedb0c8ce01ac403f4",
+      "size": 47630,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/inference/symmetry.py",
+      "sha": "864a5abe73aed33a4d68545d571bf48aa3bf606b",
+      "size": 8947,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/inference/utils.py",
+      "sha": "3fb14112706d69d909e22393d0b98d302a52bacc",
+      "size": 35554,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/kinematics.py",
+      "sha": "8d548394ce6f3819297812c622646aa02e4252d6",
+      "size": 10491,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/model_input_logger.py",
+      "sha": "bb41433252913c7cc6e7f289d18453fbc665be6e",
+      "size": 2209,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/potentials/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/potentials/manager.py",
+      "sha": "98b0d5eb7dc8f17298edc0a869e1694558019e55",
+      "size": 7541,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/potentials/potentials.py",
+      "sha": "b43a2a6b5425e51f0da8c5e233216412ad32ab8d",
+      "size": 18252,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/scoring.py",
+      "sha": "21377f66cec15b7b01c23031f9b5b5357cf38e38",
+      "size": 22749,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/util.py",
+      "sha": "19c30f5f27532f7da592df723111f4bcf99c802f",
+      "size": 24800,
+      "reason": "code"
+    },
+    {
+      "path": "rfdiffusion/util_module.py",
+      "sha": "839b7614342ed5ed925979641777bb5f020a8386",
+      "size": 11054,
+      "reason": "code"
+    },
+    {
+      "path": "scripts/download_models.sh",
+      "sha": "2d9c4f32c5b4ab92f160c142abf2bce01c6d7478",
+      "size": 1108,
+      "reason": "code"
+    },
+    {
+      "path": "scripts/run_inference.py",
+      "sha": "3ebb5e3ffcee0023097a16f7e2e33fe70f6a29ce",
+      "size": 6469,
+      "reason": "code"
+    },
+    {
+      "path": "setup.py",
+      "sha": "6eb62b6bc4753fbd9cd4e7f57fcf3ad2ae8d70f1",
+      "size": 406,
+      "reason": "code"
+    },
+    {
+      "path": "tests/test_diffusion.py",
+      "sha": "8de5c03ecf2a17c26b138aa8ec5e8c6f6464c0cb",
+      "size": 14878,
+      "reason": "code"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/run_diffusion-binders.sh",
+      "sha": "37aa5157739fa92542ffd6d7edf62123be518ca2",
+      "size": 547,
+      "reason": "code"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/analyze_backbones.py",
+      "sha": "162c0a52d18dc53f9fcd0ae8a82e50a3f42ab3dc",
+      "size": 17235,
+      "reason": "code"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/filter_backbones.py",
+      "sha": "e3bc268a1fbe55ba6a2841ead9800d7574030c47",
+      "size": 8158,
+      "reason": "code"
+    },
+    {
+      "path": "tutorials/protein_binder_design/README.md",
+      "sha": "bbe4b26cbaa165b4dfd0046545ed8300417ac9fa",
+      "size": 6952,
+      "reason": "documentation"
+    }
+  ],
+  "excluded_files": [
+    {
+      "path": ".github/CODEOWNERS",
+      "sha": "74c87fc18e1c797cf4b3fb87770c3b862a074a6e",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "env/SE3Transformer/.dockerignore",
+      "sha": "0c2dd9df490f1bcc65de2f9a4fb1f117ea3848da",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "env/SE3Transformer/images/se3-transformer.png",
+      "sha": "1173ac96d9b3cb5dae689ef29906cc23a7e9abc9",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/1YCR.pdb",
+      "sha": "6f03102293e2caf3a6118fea18176ca2384d4ca2",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/1qys.pdb",
+      "sha": "df20712588e1d25243439dc755aaca950681d55f",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/2KL8.pdb",
+      "sha": "84c566859c41ca5825b65ef91eeddf152c322101",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/3IOL.pdb",
+      "sha": "105327edcc82d48e033e21fb085be14160dc606e",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/5TPN.pdb",
+      "sha": "1826005aa9ad7558219441c040babe1a218ba9e7",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/5an7.pdb",
+      "sha": "9c032d6384d48223a1edcf4ce509defaa78b465c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/7zkr_GABARAP.pdb",
+      "sha": "a53143abdc7638ba11d2cec252d42063c4cb6aaf",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/insulin_target.pdb",
+      "sha": "e05df98a307b13521ed2c4e0493f40baa3b2e074",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/nickel_symmetric_motif.pdb",
+      "sha": "b17a2db9cd2365ccd15aff620bbd776500f20c98",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/peptide_complex_ideal_helix.pdb",
+      "sha": "a4206c837b4fe7a1cc107fc83668095c1f6f7bc0",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/input_pdbs/tau_peptide.pdb",
+      "sha": "40a2ef94b244f454102965aa9d0eec0b46c67967",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/ppi_scaffolds_subset.tar.gz",
+      "sha": "ec558d4427faab712cc3ce4f5682f5b0edf2a926",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/target_folds/insulin_target_adj.pt",
+      "sha": "8187c5e1f2822b67d42f61569612ae9e7499475c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/target_folds/insulin_target_ss.pt",
+      "sha": "4fc33a9add6a6c977b7cfc6ccdad187ff9afe20c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/tim_barrel_scaffold/6WVS_adj.pt",
+      "sha": "fa144e8b88d86b6876d2be68cfc88093698e0019",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/tim_barrel_scaffold/6WVS_ss.pt",
+      "sha": "46adbd2a666b10a12357aaf4ab21f9ffde9d684f",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "helper_scripts/2KL8.pdb",
+      "sha": "47c1f85c556a2cfcb449b4fd4c00795fd098fcfa",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/binder.png",
+      "sha": "43898492eaf265898ebf0963d620bc9d384893a0",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/cropped_uncond.png",
+      "sha": "1701af19c46d66cb1bfaa28f3fdb39d9eeabf2a4",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/diffusion_protein_gradient_2.jpg",
+      "sha": "a7e1f4fdcbda68dac357c26622e903d2cbe4e8b0",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/fold_cond.png",
+      "sha": "dae2c9bc92ff3e56e714c41d19aba918363df25d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/main.png",
+      "sha": "d585d4624ed5bf18d85f1b7e80617e66730952fd",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/motif.png",
+      "sha": "01c4c4238d3187fc51512b6b25b1597907384a50",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/olig.png",
+      "sha": "9a841b05a7073bc1162ea6d910214022f708a1d7",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/olig2.png",
+      "sha": "f7ce6b4183c5bd2b14b3001a4682b848d30d2893",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/partial.png",
+      "sha": "818c9edf30309f0e781492b89c3ca70a792c6d1f",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/rfpeptides_binder.png",
+      "sha": "aaf11ff1fabd7fc9f4228333b2a639e3559180ca",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/rfpeptides_fig1.png",
+      "sha": "b632f5c0cbab8b717c5bb012b00e7153d8703bf0",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/sym_motif.png",
+      "sha": "2f66caa163f9ab4f09e4eedff638760e83000be3",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "img/uncond.png",
+      "sha": "bfc7bfe5c80b3559411d85f270d6ccad2f6d6fbd",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "rfdiffusion/inference/sym_rots.npz",
+      "sha": "8e6b38011a547d085099c0be682733f3aa573b1b",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/channel-toxin.pdb",
+      "sha": "b7d5d16719c15f6dacd171b002ce41a6323f7eee",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__0.pdb",
+      "sha": "44f38d25ff0600c919f2b527e7f39c09bf912e02",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__0.trb",
+      "sha": "e57486213146f962f04957cf32e36a98d8360c3d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__1.pdb",
+      "sha": "23bb3339e800a9f48566d87b9f9bd9ab7f8a0b5c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__1.trb",
+      "sha": "6aa419574a1903e9f713ed1790bca5ac75d392f4",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__2.pdb",
+      "sha": "e2b9161bb1fcfa5537797eb7205e2ab28e2a9971",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__2.trb",
+      "sha": "7bda38ab8679dfb67db30bde241899ffcc50d885",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__3.pdb",
+      "sha": "9596554160c4095cdd6e3c1e44dda01025228285",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__3.trb",
+      "sha": "46d2edf94638a2df63008c8892e63d436da384e3",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__4.pdb",
+      "sha": "ee27ac6465e225c941dc2b8befd3cbee2c62c73b",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__4.trb",
+      "sha": "3e86be6a2a9c002567b55b041e813e64920db9c2",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__5.pdb",
+      "sha": "82fe8cf2f71bec41461cf81202afe875d63d6b17",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__5.trb",
+      "sha": "52b9799ce36688f65396b84d891025f68c78ab05",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__6.pdb",
+      "sha": "16e2dd5b0c159d2b21084bc0d2d647fa5260c580",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__6.trb",
+      "sha": "a3fea4d5beb89aa4ef6e10aac770bd6f2bc33958",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__7.pdb",
+      "sha": "f05f11c9a4e85327408dbad26cd2d385dce37591",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__7.trb",
+      "sha": "6b1bf5ac927830dbb3aef008003eb541c22f3889",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__8.pdb",
+      "sha": "39a3c2693a5b6613dafa8e68814a546d62d0381c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__8.trb",
+      "sha": "cd5fa4672d9aa31ddca91e34432116ede39fb1bf",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__9.pdb",
+      "sha": "38a2345b779c04338f61dc201da3671cc336a948",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part1-Diffusion/outputs-test/binder__9.trb",
+      "sha": "2c4cd74bf1c6d56041ebe346b795576aa5f460c4",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/metrics.csv",
+      "sha": "46b25f2dc0688b32b878a0f31ce15a5d8ab0e9e2",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__0.pdb",
+      "sha": "44f38d25ff0600c919f2b527e7f39c09bf912e02",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__0.trb",
+      "sha": "e57486213146f962f04957cf32e36a98d8360c3d",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__1.pdb",
+      "sha": "23bb3339e800a9f48566d87b9f9bd9ab7f8a0b5c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__1.trb",
+      "sha": "6aa419574a1903e9f713ed1790bca5ac75d392f4",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__2.pdb",
+      "sha": "e2b9161bb1fcfa5537797eb7205e2ab28e2a9971",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__2.trb",
+      "sha": "7bda38ab8679dfb67db30bde241899ffcc50d885",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__3.pdb",
+      "sha": "9596554160c4095cdd6e3c1e44dda01025228285",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__3.trb",
+      "sha": "46d2edf94638a2df63008c8892e63d436da384e3",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__4.pdb",
+      "sha": "ee27ac6465e225c941dc2b8befd3cbee2c62c73b",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__4.trb",
+      "sha": "3e86be6a2a9c002567b55b041e813e64920db9c2",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__5.pdb",
+      "sha": "82fe8cf2f71bec41461cf81202afe875d63d6b17",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__5.trb",
+      "sha": "52b9799ce36688f65396b84d891025f68c78ab05",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__6.pdb",
+      "sha": "16e2dd5b0c159d2b21084bc0d2d647fa5260c580",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__6.trb",
+      "sha": "a3fea4d5beb89aa4ef6e10aac770bd6f2bc33958",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__7.pdb",
+      "sha": "f05f11c9a4e85327408dbad26cd2d385dce37591",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__7.trb",
+      "sha": "6b1bf5ac927830dbb3aef008003eb541c22f3889",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__8.pdb",
+      "sha": "39a3c2693a5b6613dafa8e68814a546d62d0381c",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__8.trb",
+      "sha": "cd5fa4672d9aa31ddca91e34432116ede39fb1bf",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__9.pdb",
+      "sha": "38a2345b779c04338f61dc201da3671cc336a948",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "tutorials/protein_binder_design/Part2-Backbone-assessment/outputs-test/binder__9.trb",
+      "sha": "2c4cd74bf1c6d56041ebe346b795576aa5f460c4",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    }
+  ],
+  "source_bytes": 765448,
+  "local_blob_audit": "selected_source_blobs_only",
+  "metadata_source": "git_tree_plus_http_head",
+  "model_environment_installed": false,
+  "models_run": false
+}

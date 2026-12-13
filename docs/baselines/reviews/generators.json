@@ -1,0 +1,2464 @@
+[
+  {
+    "method_id": "cpsde",
+    "name": "CpSDE",
+    "review_run": 1,
+    "reviewed_at_utc": "2026-12-13T14:28:05.047Z",
+    "paper": {
+      "title": "Designing Cyclic Peptides via Harmonic SDE with Atom-Bond Modeling",
+      "id": "arXiv:2505.21452",
+      "url": "https://arxiv.org/abs/2505.21452",
+      "year": 2025,
+      "publication_status": "ICML 2025, PMLR 267:78827-78858；不是仅凭arXiv推断发表。",
+      "publication_url": "https://proceedings.mlr.press/v267/zhou25i.html",
+      "read_scope": [
+        "arXiv HTML目录与摘要",
+        "§3.1 Preliminaries全文",
+        "§3.4 Routed Sampling全文",
+        "Appendix J Limitations全文",
+        "全文code/implementation关键词定位；非逐段全篇审稿"
+      ]
+    },
+    "repository": {
+      "url": null,
+      "default_branch": null,
+      "head_commit": null,
+      "license": {
+        "source_spdx": null,
+        "weight_license": null,
+        "status": "unknown"
+      },
+      "official_evidence": [],
+      "entrypoints": [],
+      "embedded_assets": null,
+      "submodules": null,
+      "search_scope": {
+        "status": "official_implementation_unconfirmed",
+        "date": "2026-12-13",
+        "queries": [
+          "CpSDE \"2505.21452\" github",
+          "\"Designing Cyclic Peptides via Harmonic SDE\" code Zhou",
+          "\"CpSDE\" \"github.com\"",
+          "\"Xiangxin Zhou\" \"CpSDE\" code"
+        ],
+        "inspected_pages": [
+          "https://arxiv.org/html/2505.21452",
+          "https://proceedings.mlr.press/v267/zhou25i.html",
+          "https://zhouxiangxin1998.github.io",
+          "https://seed.bytedance.com/en/public_papers/designing-cyclic-peptides-via-harmonic-sde-with-atom-bond-modeling"
+        ],
+        "finding": "PMLR页面标准Github链接属于PMLR出版仓库，不是CpSDE代码；作者主页CpSDE条目pub-links仅PDF。限定检索未核实官方实现，不表示世界上不存在仓库。",
+        "not_used": "不采用第三方汇总、搜索摘要或猜测URL作为官方代码证据。"
+      }
+    },
+    "task": {
+      "target_conditioned": true,
+      "predefined_inputs": [
+        "受体三维结构T",
+        "肽残基数L",
+        "成环部分的显式原子-键图C，包括成环位点与连接化学"
+      ],
+      "outputs": [
+        "自由位置的canonical残基序列",
+        "给定成环化学下的全原子坐标"
+      ],
+      "cyclization": {
+        "mode": "conditioned_cyclization_graph",
+        "topology_is_given": true,
+        "length_is_given": true,
+        "autonomous_connection_chemistry_selection": false,
+        "scope": "§3.4给定长度与cyclization information；Appendix J明确未研究为受体自动选择最佳成环类型。"
+      },
+      "ncaa": {
+        "scope": "非天然成环部分由已知化学图固定；自由残基部分在canonical amino acids中路由。不是任意NCAA身份/键图联合生成。",
+        "free_residue_alphabet": "20 canonical",
+        "arbitrary_ncaa_generation": null
+      },
+      "fixed_molecular_graph_only": false
+    },
+    "role_suggestion": {
+      "decision": "defer",
+      "reason": "科学上相关的广化学条件生成候选；官方实现、许可与资产风险未核实，不能源码checkout或替代。"
+    },
+    "source_readiness": {
+      "status": "deferred_official_repository_unknown",
+      "ready_to_run": false,
+      "runtime_status": "not_tested",
+      "future_unblock": [
+        "由论文/作者主页提供可核验官方实现链接",
+        "读取官方固定提交、许可证、入口和资产树后再评审"
+      ]
+    },
+    "limitations": [
+      "给定长度与成环图，不覆盖本项目自主图提案。",
+      "作者明确存在无效键长、受体碰撞，Rosetta松弛昂贵；当前研究并非湿实验亲和力验证。",
+      "没有官方源码证据，不能把相关架构或第三方实现冒充CpSDE。"
+    ],
+    "evidence": [
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2505.21452",
+        "locator": "§3.1 ¶1-2",
+        "claim": "P(P|T,C)；已知成环化学图。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2505.21452",
+        "locator": "§3.4 ¶2及末段",
+        "claim": "给定长度和成环信息；free-residue为canonical。",
+        "quote": "Given the number of residues within the peptide and the cyclization information"
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2505.21452",
+        "locator": "Appendix J，末正文段",
+        "claim": "不自动选择最佳cyclization type。",
+        "quote": null
+      },
+      {
+        "kind": "author_page",
+        "url": "https://zhouxiangxin1998.github.io",
+        "locator": "Publications中该论文条目的pub-links",
+        "claim": "本轮仅发现 https://arxiv.org/pdf/2505.21452，未核实官方代码。"
+      },
+      {
+        "kind": "publication",
+        "url": "https://proceedings.mlr.press/v267/zhou25i.html",
+        "locator": "title/metadata与完整a href列表",
+        "claim": "ICML/PMLR发表；mlresearch链接不是实现。"
+      }
+    ],
+    "project_constraints": [
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/algorithm.md",
+        "lines": "3,15-30,122-175,206-210",
+        "claim": "项目自主选择长度、完整残基和连接规则；固定图坐标流与子图编辑分离；配对图/噪声/预算做消融。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/baselines/README.md",
+        "lines": "5-7,11-25",
+        "claim": "只准备源码；区分正文/实现/实测；固定提交且不获取权重/数据。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/experiment_protocol.md",
+        "lines": "7-9,14-24",
+        "claim": "共同任务、覆盖率、固定图子任务分开；全部成本、失败和条件信息对齐。"
+      }
+    ],
+    "audit_boundary": {
+      "files": [
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.md",
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.json"
+      ],
+      "cloned": false,
+      "installed": false,
+      "weights_or_data_downloaded": false,
+      "model_executed": false,
+      "git_mutated": false
+    }
+  },
+  {
+    "method_id": "cp-composer",
+    "name": "CP-Composer",
+    "review_run": 1,
+    "reviewed_at_utc": "2026-12-13T14:28:05.047Z",
+    "paper": {
+      "title": "Zero-Shot Cyclic Peptide Design via Composable Geometric Constraints",
+      "id": "arXiv:2507.04225",
+      "url": "https://arxiv.org/abs/2507.04225",
+      "year": 2025,
+      "publication_status": "ICML 2025 / PMLR 267；正文标题以论文为准，README用with/Conditions旧别名。",
+      "publication_url": "https://proceedings.mlr.press/v267/jiang25d.html",
+      "read_scope": [
+        "摘要与全文目录",
+        "§3.1全文",
+        "§3.5全文（含Algorithm 1/2、Table 1）",
+        "Appendix B/F全文"
+      ]
+    },
+    "repository": {
+      "url": "https://github.com/jdp22/CP-Composer_final",
+      "default_branch": "master",
+      "head_commit": "e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a",
+      "observed_at_utc": "2026-12-13T14:28:05.047Z",
+      "license": {
+        "source_spdx": "MIT",
+        "source_evidence": "LICENSE",
+        "weight_license": null,
+        "weight_license_status": "unknown: 未发现单独、明确覆盖模型权重的授权；根目录软件MIT不自动外推至权重或外部模型。",
+        "third_party_scope": "utils/const.py:3-15另含Apache-2.0头部；保留各文件声明。"
+      },
+      "official_evidence": [
+        {
+          "kind": "paper_body",
+          "url": "https://arxiv.org/html/2507.04225",
+          "locator": "Appendix F Code Availability",
+          "claim": "论文直接指向官方实现 https://github.com/jdp22/CP-Composer_final。",
+          "quote": null
+        }
+      ],
+      "entrypoints": [
+        {
+          "path": "generate.py",
+          "role": "加载测试数据并生成几何约束的全原子肽",
+          "evidence": "generate.py:155-176,235-246",
+          "executed": false
+        },
+        {
+          "path": "relaxer/head_tail.py",
+          "role": "对应拓扑的后处理成环/松弛；由Readme.md:48-57定位，未执行",
+          "evidence": "Readme.md:48-57",
+          "executed": false
+        },
+        {
+          "path": "relaxer/cys_to_cys.py",
+          "role": "对应拓扑的后处理成环/松弛；由Readme.md:48-57定位，未执行",
+          "evidence": "Readme.md:48-57",
+          "executed": false
+        },
+        {
+          "path": "relaxer/k_to_de.py",
+          "role": "对应拓扑的后处理成环/松弛；由Readme.md:48-57定位，未执行",
+          "evidence": "Readme.md:48-57",
+          "executed": false
+        },
+        {
+          "path": "relaxer/bicycle.py",
+          "role": "对应拓扑的后处理成环/松弛；由Readme.md:48-57定位，未执行",
+          "evidence": "Readme.md:48-57",
+          "executed": false
+        }
+      ],
+      "embedded_assets": [
+        {
+          "path": "angel_calculate.ipynb",
+          "size_bytes": 0,
+          "git_blob_sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/1ssc_A_pocket.json",
+          "size_bytes": 868,
+          "git_blob_sha": "ebe5c8536b862b8a6ebf978b72f8711d237f0b3e",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "checkpoints/autoencoder.pth",
+          "size_bytes": 14457501,
+          "git_blob_sha": "86704c1346c3d98622efd5139b19762a72403d94",
+          "storage": "ordinary_git_blob",
+          "classification": "model_weights",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "checkpoints/version_325/checkpoint/epoch37_step85234.ckpt",
+          "size_bytes": 22283429,
+          "git_blob_sha": "8b7a28fbb1346cec5f2ed3f762bc947fa05f4e0e",
+          "storage": "ordinary_git_blob",
+          "classification": "model_weights",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "evaluate_utils/AA-KL_util.ipynb",
+          "size_bytes": 46316,
+          "git_blob_sha": "38ec49f80e504cd40cde6bedc4faacbeb1defe2a",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "evaluate_utils/B-KL_util.ipynb",
+          "size_bytes": 133876,
+          "git_blob_sha": "a0865c18954b65f8ea638b1f0a41710c27e05b2a",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "evaluate_utils/S-KL_util.ipynb",
+          "size_bytes": 179696,
+          "git_blob_sha": "9d613e9d9245f042f36f58448e804f5baa0a662c",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "evaluate_utils/com_success_utils.ipynb",
+          "size_bytes": 29415,
+          "git_blob_sha": "7fec099198771e5edb09dbf387c7639b02ca13b7",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "evaluate_utils/gt_success_utils.ipynb",
+          "size_bytes": 23272,
+          "git_blob_sha": "b0b3b0ff64da1ec8e111412f9c65b464bc06dd08",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "evaluate_utils/success_utils.ipynb",
+          "size_bytes": 17247,
+          "git_blob_sha": "278f097191f28d2650f8121247ced1f3885c378b",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "peptide_embed.ipynb",
+          "size_bytes": 123571,
+          "git_blob_sha": "284b8cd30c63bd7f92801857a01c11498be0bdcb",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "relaxer/custom/1_3_5_TMB_with_H.pdb",
+          "size_bytes": 1933,
+          "git_blob_sha": "fb0c96a98a800f1c8ab8917670ddc2c511b52de3",
+          "storage": "ordinary_git_blob",
+          "classification": "structure_or_alignment",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "utils.ipynb",
+          "size_bytes": 536290,
+          "git_blob_sha": "7cc99fa955e4df0a69158cb7253c42ad57399c98",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        }
+      ],
+      "tree_audit": {
+        "url": "https://api.github.com/repos/jdp22/CP-Composer_final/git/trees/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a?recursive=1",
+        "truncated": false,
+        "blob_count": 120,
+        "total_current_blob_bytes": 38510730,
+        "scope": "仅固定提交当前tree；非完整Git历史/发布包/外部下载审计。",
+        "gitattributes_paths": [],
+        "gitmodules_paths": [],
+        "lfs_status": "当前tree无.gitattributes；已列大权重和结构资产为实际blob大小而非LFS指针大小。未逐一读取所有小blob或审计历史LFS。",
+        "lfs_pointer_scan": null
+      },
+      "submodules": {
+        "status": "none_at_pinned_tree",
+        "entries": [],
+        "recursive_initialization": "do_not_run"
+      },
+      "source_checkout": {
+        "status": "recommendation_only_not_executed",
+        "strategy": "blobless partial clone + no-checkout + exact-file sparse whitelist；LFS smudge关闭；不递归子模块；固定完整SHA。不能先完整checkout再删除资产。",
+        "max_single_file_bytes": 2097152,
+        "max_repository_source_bytes": 52428800,
+        "include_files": [
+          "LICENSE",
+          "PepGLAD.yaml",
+          "README_old.md",
+          "Readme.md",
+          "api/detect_pocket.py",
+          "api/run.py",
+          "c33_openmm_relaxer.py",
+          "c3_openmm_relaxer.py",
+          "cal_metrics.py",
+          "configs/pepbench/autoencoder/train_codesign.yaml",
+          "configs/pepbench/autoencoder/train_fixseq.yaml",
+          "configs/pepbench/autoencoder/train_prompt_codesign.yaml",
+          "configs/pepbench/ldm/setup_latent_guidance.yaml",
+          "configs/pepbench/ldm/train_codesign.yaml",
+          "configs/pepbench/ldm/train_fixseq.yaml",
+          "configs/pepbench/prompt_finetune/setup_prompt_latent_guidance.yaml",
+          "configs/pepbench/prompt_finetune/train_codesign.yaml",
+          "configs/pepbench/test_codesign.yaml",
+          "configs/pepbench/test_fixseq.yaml",
+          "configs/pepbench/test_prompt_codesign.yaml",
+          "data/__init__.py",
+          "data/codesign.py",
+          "data/converter/blocks_interface.py",
+          "data/converter/blocks_to_data.py",
+          "data/converter/list_blocks_to_pdb.py",
+          "data/converter/pdb_to_list_blocks.py",
+          "data/dataset_wrapper.py",
+          "data/format.py",
+          "data/mmap_dataset.py",
+          "data/resample.py",
+          "debug.py",
+          "debug_gpu.py",
+          "env.yaml",
+          "evaluation/__init__.py",
+          "evaluation/dG/base.py",
+          "evaluation/dG/energy.py",
+          "evaluation/dG/openmm_relaxer.py",
+          "evaluation/dG/run.py",
+          "evaluation/diversity.py",
+          "evaluation/diversity_condition.py",
+          "evaluation/dockq.py",
+          "evaluation/rmsd.py",
+          "evaluation/seq_metric.py",
+          "finetune.py",
+          "finetune/pairwise_preprocess.py",
+          "finetune/prompt_augument.py",
+          "finetune/split_prompt.py",
+          "generate.py",
+          "globals.py",
+          "low_dim_emb.py",
+          "models/LDM/diffusion/dpm_full.py",
+          "models/LDM/diffusion/transition.py",
+          "models/LDM/energies/dist.py",
+          "models/LDM/ldm.py",
+          "models/LDM/prompt_ldm.py",
+          "models/__init__.py",
+          "models/autoencoder/backbone/api.py",
+          "models/autoencoder/backbone/backbone.py",
+          "models/autoencoder/model.py",
+          "models/autoencoder/sidechain/api.py",
+          "models/autoencoder/sidechain/constants/__init__.py",
+          "models/autoencoder/sidechain/constants/geometry.py",
+          "models/autoencoder/sidechain/constants/sequence.py",
+          "models/autoencoder/sidechain/sidechain.py",
+          "models/autoencoder/sidechain/structure/geometry.py",
+          "models/dyMEAN/model.py",
+          "models/dyMEAN/modules/am_egnn.py",
+          "models/dyMEAN/modules/am_enc.py",
+          "models/dyMEAN/modules/radial_basis.py",
+          "models/dyMEAN/nn_utils.py",
+          "openmm_relaxer.py",
+          "relaxer/base.py",
+          "relaxer/bicycle.py",
+          "relaxer/cys_to_cys.py",
+          "relaxer/head_tail.py",
+          "relaxer/k_to_de.py",
+          "scripts/data_process/pepbdb.py",
+          "scripts/data_process/process.py",
+          "scripts/data_process/split.py",
+          "scripts/inference_forw.sh",
+          "scripts/run_exp_pipe.sh",
+          "scripts/train.sh",
+          "setup_latent_guidance.py",
+          "setup_latent_guidance_type.py",
+          "train.py",
+          "trainer/__init__.py",
+          "trainer/abs_trainer.py",
+          "trainer/autoencoder_trainer.py",
+          "trainer/ldm_trainer.py",
+          "utils/config_utils.py",
+          "utils/const.py",
+          "utils/decorators.py",
+          "utils/file_utils.py",
+          "utils/logger.py",
+          "utils/network.py",
+          "utils/nn_utils.py",
+          "utils/oom_decorator.py",
+          "utils/random_seed.py",
+          "utils/register.py"
+        ],
+        "include_file_count": 99,
+        "include_bytes": 574491,
+        "exclude_asset_paths": [
+          "angel_calculate.ipynb",
+          "assets/1ssc_A_pocket.json",
+          "checkpoints/autoencoder.pth",
+          "checkpoints/version_325/checkpoint/epoch37_step85234.ckpt",
+          "evaluate_utils/AA-KL_util.ipynb",
+          "evaluate_utils/B-KL_util.ipynb",
+          "evaluate_utils/S-KL_util.ipynb",
+          "evaluate_utils/com_success_utils.ipynb",
+          "evaluate_utils/gt_success_utils.ipynb",
+          "evaluate_utils/success_utils.ipynb",
+          "peptide_embed.ipynb",
+          "relaxer/custom/1_3_5_TMB_with_H.pdb",
+          "utils.ipynb"
+        ],
+        "special_note": "data/为源码包，不按目录名排除；relaxer/custom/1_3_5_TMB_with_H.pdb为化学模板，首轮严格源码排除会使双环后处理缺该模板。"
+      }
+    },
+    "task": {
+      "target_conditioned": true,
+      "predefined_inputs": [
+        "目标结合位点/处理后的受体数据",
+        "数据条目给定肽长或固定latent节点数N",
+        "成环策略及残基身份/位置对的几何约束",
+        "后处理连接的氨基酸索引"
+      ],
+      "outputs": [
+        "20AA序列与全原子几何",
+        "先几何约束线性肽，再后处理成环"
+      ],
+      "cyclization": {
+        "topology_is_given": true,
+        "length_is_given": true,
+        "mode": "composable_type_and_distance_constraints_plus_postprocessing",
+        "supported": [
+          "K-D/K-E lactam staple",
+          "head-to-tail",
+          "Cys-Cys disulfide",
+          "three-Cys/TMB bicycle",
+          "论文高阶约束组合"
+        ],
+        "autonomous_connection_chemistry_selection": false,
+        "arbitrary_linker_graph_generation": null
+      },
+      "ncaa": {
+        "scope": "生成词汇20种canonical残基；双环连接子由固定模板/后处理引入，不是任意NCAA或连接子身份生成。",
+        "arbitrary_ncaa_generation": false
+      },
+      "fixed_molecular_graph_only": false
+    },
+    "role_suggestion": {
+      "decision": "include_source_only",
+      "role": "受条件的环肽设计主候选，代表几何约束/后处理路线",
+      "reason": "与DC-Flow并列覆盖不同机制；不据论文自报成功率跨协议排序。"
+    },
+    "source_readiness": {
+      "status": "source_only_ready",
+      "ready_to_run": false,
+      "runtime_status": "not_tested",
+      "future_unblock": [
+        "不修改上游原件；在独立适配层修正README ckpt路径与私有mmap_dir",
+        "另行授权并核查权重/数据许可",
+        "验证relaxer所需化学模板与完整成本后再谈运行"
+      ]
+    },
+    "limitations": [
+      "README:3声明readme仍在建设；Quick Start的./checkpoint、./ckpts路径与实际checkpoints不一致。",
+      "configs/pepbench/test_prompt_codesign.yaml:6含作者私有绝对路径，不能直接照跑。",
+      "约束命中率/几何成环不是实测结合，也不是自主选择长度、连接化学。",
+      "双环固定PDB模板属于结构资产，本轮严格只取源码会排除，故不构成可运行交付。"
+    ],
+    "evidence": [
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2507.04225",
+        "locator": "§3.1；§3.5 Algorithm 2与Inference段",
+        "claim": "给定目标类型/距离约束，latent数固定；不是自主拓扑选择。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2507.04225",
+        "locator": "Appendix B Eq.11-15",
+        "claim": "K-D/K-E staple、HT、Cys二硫、三Cys/TMB双环。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2507.04225",
+        "locator": "Appendix F Code Availability",
+        "claim": "论文直接指向官方实现 https://github.com/jdp22/CP-Composer_final。",
+        "quote": null
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/Readme.md#L23-L48",
+        "file": "Readme.md",
+        "line_start": 23,
+        "line_end": 48,
+        "claim": "condition 1-4；先产几何合格线性肽、筛选后指定残基索引成环；示例ckpt路径与tree不同。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/generate.py#L155-L176",
+        "file": "generate.py",
+        "line_start": 155,
+        "line_end": 176,
+        "claim": "读取检查点并建立测试dataset。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/generate.py#L235-L246",
+        "file": "generate.py",
+        "line_start": 235,
+        "line_end": 246,
+        "claim": "生成CLI参数入口。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/configs/pepbench/test_prompt_codesign.yaml#L1-L20",
+        "file": "configs/pepbench/test_prompt_codesign.yaml",
+        "line_start": 1,
+        "line_end": 20,
+        "claim": "processed LNR数据输入及私有绝对路径；并非直接可复现配置。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/data/codesign.py#L196-L236",
+        "file": "data/codesign.py",
+        "line_start": 196,
+        "line_end": 236,
+        "claim": "PromptDataset继承数据定义的长度；非文本prompt。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/utils/const.py#L591-L598",
+        "file": "utils/const.py",
+        "line_start": 591,
+        "line_end": 598,
+        "claim": "20种canonical残基字母表。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/data/format.py#L21-L36",
+        "file": "data/format.py",
+        "line_start": 21,
+        "line_end": 36,
+        "claim": "const.aas；小分子词汇禁用。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/LICENSE#L1-L21",
+        "file": "LICENSE",
+        "line_start": 1,
+        "line_end": 21,
+        "claim": "根目录MIT。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/utils/const.py#L3-L15",
+        "file": "utils/const.py",
+        "line_start": 3,
+        "line_end": 15,
+        "claim": "部分继承源文件Apache-2.0头部。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/jdp22/CP-Composer_final/blob/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/Readme.md#L132-L133",
+        "file": "Readme.md",
+        "line_start": 132,
+        "line_end": 133,
+        "claim": "autoencoder权重借自PepGLAD，需单独核对权重授权。"
+      }
+    ],
+    "project_constraints": [
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/algorithm.md",
+        "lines": "3,15-30,122-175,206-210",
+        "claim": "项目自主选择长度、完整残基和连接规则；固定图坐标流与子图编辑分离；配对图/噪声/预算做消融。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/baselines/README.md",
+        "lines": "5-7,11-25",
+        "claim": "只准备源码；区分正文/实现/实测；固定提交且不获取权重/数据。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/experiment_protocol.md",
+        "lines": "7-9,14-24",
+        "claim": "共同任务、覆盖率、固定图子任务分开；全部成本、失败和条件信息对齐。"
+      }
+    ],
+    "audit_boundary": {
+      "files": [
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.md",
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.json"
+      ],
+      "cloned": false,
+      "installed": false,
+      "weights_or_data_downloaded": false,
+      "model_executed": false,
+      "git_mutated": false
+    }
+  },
+  {
+    "method_id": "dc-flow",
+    "name": "DC-Flow",
+    "review_run": 1,
+    "reviewed_at_utc": "2026-12-13T14:28:05.047Z",
+    "paper": {
+      "title": "DC-Flow: Target-Conditioned Cyclic Peptide Design via Delayed-Coupling Flow Matching",
+      "id": "arXiv:2610.15391",
+      "url": "https://arxiv.org/abs/2610.15391",
+      "year": 2026,
+      "publication_status": "arXiv preprint v1；本轮无已接收会议/期刊证据。",
+      "read_scope": [
+        "摘要与全文目录",
+        "§3.1全文",
+        "Appendix C.2、D.5、E.2全文",
+        "§5全文含Limitations/Reproducibility"
+      ]
+    },
+    "repository": {
+      "url": "https://github.com/mianqiu00/DCFlow",
+      "default_branch": "main",
+      "head_commit": "db79a55d59bbf3b2133c794ba34287b901749a9d",
+      "observed_at_utc": "2026-12-13T14:28:05.047Z",
+      "license": {
+        "source_spdx": "MIT",
+        "source_evidence": "LICENSE",
+        "weight_license": null,
+        "weight_license_status": "unknown: 未发现单独、明确覆盖模型权重的授权；根目录软件MIT不自动外推至权重或外部模型。",
+        "third_party_scope": "THIRD_PARTY_NOTICES.md:9-18记录MIT与Apache-2.0组件；保留licenses/。"
+      },
+      "official_evidence": [
+        {
+          "kind": "paper_body",
+          "url": "https://arxiv.org/html/2610.15391",
+          "locator": "Abstract末句",
+          "claim": "论文指向 https://github.com/mianqiu00/DCFlow。",
+          "quote": null
+        }
+      ],
+      "entrypoints": [
+        {
+          "path": "inference.py",
+          "role": "四种模式CLI；direct只需generator+ProteinMPNN，其他模式调用外部cofolding worker",
+          "evidence": "inference.py:20-39；README.md:32-51,53-124",
+          "executed": false
+        },
+        {
+          "path": "evaluate.py",
+          "role": "独立最终评价；入口由README.md:163-170指向，非模型实测证据",
+          "evidence": "README.md:163-170",
+          "executed": false
+        }
+      ],
+      "embedded_assets": [
+        {
+          "path": "checkpoints/dcflow.pt",
+          "size_bytes": 27792656,
+          "git_blob_sha": "ad47c5c8eb66df4a6d61381952965e20c26f4fa2",
+          "storage": "ordinary_git_blob",
+          "classification": "model_weights",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "examples/5LSO.json",
+          "size_bytes": 259,
+          "git_blob_sha": "c26450ab2e4ce5989c9ae7b96f21c8af3501c9af",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "examples/5LSO/peptide.pdb",
+          "size_bytes": 2025,
+          "git_blob_sha": "4fc6e4465824b5b0bf0ba3bb8e8e537467cec58a",
+          "storage": "ordinary_git_blob",
+          "classification": "structure_or_alignment",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "examples/5LSO/pocket.pdb",
+          "size_bytes": 30375,
+          "git_blob_sha": "2ce134e22ec9fd08d639639f039413a3690d07bd",
+          "storage": "ordinary_git_blob",
+          "classification": "structure_or_alignment",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "examples/5LSO/receptor.a3m",
+          "size_bytes": 14994,
+          "git_blob_sha": "3f9c53eeac40f12dfd553b9b28f280a957b7c435",
+          "storage": "ordinary_git_blob",
+          "classification": "structure_or_alignment",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "examples/5LSO/receptor.pdb",
+          "size_bytes": 70146,
+          "git_blob_sha": "00554510cfc6a8954d41fd989de8757759c308b6",
+          "storage": "ordinary_git_blob",
+          "classification": "structure_or_alignment",
+          "action": "exclude_from_initial_source_checkout"
+        }
+      ],
+      "tree_audit": {
+        "url": "https://api.github.com/repos/mianqiu00/DCFlow/git/trees/db79a55d59bbf3b2133c794ba34287b901749a9d?recursive=1",
+        "truncated": false,
+        "blob_count": 65,
+        "total_current_blob_bytes": 28261271,
+        "scope": "仅固定提交当前tree；非完整Git历史/发布包/外部下载审计。",
+        "gitattributes_paths": [],
+        "gitmodules_paths": [],
+        "lfs_status": "当前tree无.gitattributes；已列大权重和结构资产为实际blob大小而非LFS指针大小。未逐一读取所有小blob或审计历史LFS。",
+        "lfs_pointer_scan": null
+      },
+      "submodules": {
+        "status": "none_at_pinned_tree",
+        "entries": [],
+        "recursive_initialization": "do_not_run"
+      },
+      "source_checkout": {
+        "status": "recommendation_only_not_executed",
+        "strategy": "blobless partial clone + no-checkout + exact-file sparse whitelist；LFS smudge关闭；不递归子模块；固定完整SHA。不能先完整checkout再删除资产。",
+        "max_single_file_bytes": 2097152,
+        "max_repository_source_bytes": 52428800,
+        "include_files": [
+          "EXTERNAL_MODELS.md",
+          "LICENSE",
+          "PROTOCOL.md",
+          "README.md",
+          "SMOKE_TEST.md",
+          "THIRD_PARTY_NOTICES.md",
+          "config/inference.json",
+          "config/model.json",
+          "dcflow/__init__.py",
+          "dcflow/adapters/__init__.py",
+          "dcflow/adapters/afcyc_worker.py",
+          "dcflow/adapters/client.py",
+          "dcflow/adapters/multichain_binder.py",
+          "dcflow/adapters/receptor_msa.py",
+          "dcflow/collate.py",
+          "dcflow/geometry/__init__.py",
+          "dcflow/geometry/common/__init__.py",
+          "dcflow/geometry/common/geometry.py",
+          "dcflow/geometry/common/layers.py",
+          "dcflow/geometry/common/topology.py",
+          "dcflow/geometry/protein/__init__.py",
+          "dcflow/geometry/protein/constants.py",
+          "dcflow/geometry/protein/parsers.py",
+          "dcflow/geometry/protein/writers.py",
+          "dcflow/geometry/rigid.py",
+          "dcflow/geometry/so3_utils.py",
+          "dcflow/guidance.py",
+          "dcflow/inputs.py",
+          "dcflow/model/__init__.py",
+          "dcflow/model/cyclic.py",
+          "dcflow/model/edge.py",
+          "dcflow/model/ga.py",
+          "dcflow/model/ipa_pytorch.py",
+          "dcflow/model/mpnn_prior.py",
+          "dcflow/model/network.py",
+          "dcflow/model/node.py",
+          "dcflow/model/torsion.py",
+          "dcflow/model/torus.py",
+          "dcflow/model/utils.py",
+          "dcflow/runtime.py",
+          "dcflow/sampling.py",
+          "dcflow/steering.py",
+          "dcflow/vendor/__init__.py",
+          "dcflow/vendor/openfold/__init__.py",
+          "dcflow/vendor/openfold/utils/__init__.py",
+          "dcflow/vendor/openfold/utils/rigid_utils.py",
+          "dcflow/vendor/openfold/utils/tensor_utils.py",
+          "environment-afcyc.yaml",
+          "environment.yaml",
+          "evaluate.py",
+          "inference.py",
+          "pyproject.toml",
+          "smoke_test.py",
+          "tests/test_inference.py"
+        ],
+        "include_file_count": 54,
+        "include_bytes": 336883,
+        "exclude_asset_paths": [
+          "checkpoints/dcflow.pt",
+          "examples/5LSO.json",
+          "examples/5LSO/peptide.pdb",
+          "examples/5LSO/pocket.pdb",
+          "examples/5LSO/receptor.a3m",
+          "examples/5LSO/receptor.pdb"
+        ],
+        "special_note": "首轮排除checkpoints/dcflow.pt与examples/5LSO/，保留权重manifest可通过单独文本白名单选择。"
+      },
+      "upstream_checkpoint_manifest": {
+        "path": "checkpoints/manifest.json",
+        "size_bytes": 27792656,
+        "dtype": "float32",
+        "sha256": "b6ed76cd0a700ea8b17a326d57ef5ec40873976d3337f85218d2880e75c43f61",
+        "hash_verification": "仅抄录上游manifest，未下载或计算权重内容。"
+      },
+      "external_dependencies": [
+        {
+          "name": "ProteinMPNN",
+          "role": "direct亦必需的冻结序列先验",
+          "weight_path": "vanilla_model_weights/v_48_020.pt",
+          "license_scope": "上游源码MIT；本轮未独立获取/审计权重",
+          "evidence": "EXTERNAL_MODELS.md:8-27"
+        },
+        {
+          "name": "ColabDesign/AfCycDesign + AlphaFold-Multimer-v3",
+          "role": "guided/refine/cascade与最终共折叠评价",
+          "license_scope": "分离源码与AF参数上游条款",
+          "evidence": "EXTERNAL_MODELS.md:33-79"
+        }
+      ]
+    },
+    "task": {
+      "target_conditioned": true,
+      "predefined_inputs": [
+        "受体pocket结构",
+        "肽长L",
+        "生成center（或从peptide_reference提取L和Cα中心）",
+        "Gamma: HT或terminal SS",
+        "cofolding另需全受体、receptor MSA和hotspots"
+      ],
+      "outputs": [
+        "序列",
+        "backbone与side-chain全原子复合物结构",
+        "guided/refine/cascade模式的预测器辅助候选"
+      ],
+      "cyclization": {
+        "topology_is_given": true,
+        "length_is_given": true,
+        "supported": [
+          "head-to-tail direct",
+          "terminal Cys-Cys disulfide direct"
+        ],
+        "cofolding_scope": "本发布cofolding只用HT；论文§5说明SS不被cofolding约束，不能外推SS能力至该工作流。",
+        "autonomous_connection_chemistry_selection": false,
+        "sidechain_lactam": "excluded_dataset_scope",
+        "arbitrary_multicycle_or_linker": null
+      },
+      "ncaa": {
+        "scope": "20AA+UNK及固定重原子重建；modified residue映射不等于其原始化学被生成。任意NCAA和连接子未获支持证据。",
+        "arbitrary_ncaa_generation": null
+      },
+      "fixed_molecular_graph_only": false
+    },
+    "role_suggestion": {
+      "decision": "include_source_only",
+      "role": "目标条件、固定L/Gamma的流匹配主候选",
+      "reason": "direct与predictor-assisted分成不同基线配置；不是本项目自主图提案的等价实现。"
+    },
+    "source_readiness": {
+      "status": "source_only_ready",
+      "ready_to_run": false,
+      "runtime_status": "not_tested",
+      "future_unblock": [
+        "外部模型源码/参数另行许可审查与授权",
+        "冻结direct/HT/SS及guided/refine/cascade的输入、预算和拓扑评价",
+        "模型运行与数值精度核验另设验收；README/smoke文档不当成本轮运行通过"
+      ]
+    },
+    "limitations": [
+      "预印本、推理发布；不据作者AI-use/自检声明当独立复现。",
+      "CPSea监督偏合成；AF置信度指导/评价可能有predictor-specific偏差。",
+      "最终候选预算相同不代表flow、分叉、oracle与refinement成本相同。",
+      "只支持已核实的HT/terminal-SS；侧链lactam被排除，不能声称任意NCAA、多环或连接化学。"
+    ],
+    "evidence": [
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2610.15391",
+        "locator": "Abstract末句",
+        "claim": "论文指向 https://github.com/mianqiu00/DCFlow。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2610.15391",
+        "locator": "§3.1 ¶1",
+        "claim": "输入R和xi=(L,Gamma)，输出backbone/sequence/side-chain。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2610.15391",
+        "locator": "Appendix C.2 Cyclic graph residuals",
+        "claim": "预设HT或SG-SG闭合边，SS位点残基限Cys。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2610.15391",
+        "locator": "Appendix D.5",
+        "claim": "侧链lactam从数据范围排除。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2610.15391",
+        "locator": "Appendix E.2",
+        "claim": "同目标给定长度，HT和SS独立配置；32最终候选不代表等oracle成本。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2610.15391",
+        "locator": "§5 Limitations and Future Work",
+        "claim": "合成监督/predictor偏差；cofolding不强制SS闭合。",
+        "quote": null
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/mianqiu00/DCFlow/blob/db79a55d59bbf3b2133c794ba34287b901749a9d/README.md#L5-L17",
+        "file": "README.md",
+        "line_start": 5,
+        "line_end": 17,
+        "claim": "inference release，内置原始FP32 tensors；外部MPNN/AF另取。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/mianqiu00/DCFlow/blob/db79a55d59bbf3b2133c794ba34287b901749a9d/README.md#L53-L94",
+        "file": "README.md",
+        "line_start": 53,
+        "line_end": 94,
+        "claim": "输入length/center/topology或参考肽长度与中心；cofolding用HT。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/mianqiu00/DCFlow/blob/db79a55d59bbf3b2133c794ba34287b901749a9d/inference.py#L20-L39",
+        "file": "inference.py",
+        "line_start": 20,
+        "line_end": 39,
+        "claim": "direct/guided/refine/cascade CLI及外部模型参数。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/mianqiu00/DCFlow/blob/db79a55d59bbf3b2133c794ba34287b901749a9d/dcflow/geometry/protein/constants.py#L205-L226",
+        "file": "dcflow/geometry/protein/constants.py",
+        "line_start": 205,
+        "line_end": 226,
+        "claim": "20AA与UNK字母表；前部modified->canonical映射不是非天然生成能力。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/mianqiu00/DCFlow/blob/db79a55d59bbf3b2133c794ba34287b901749a9d/checkpoints/manifest.json#L2-L9",
+        "file": "checkpoints/manifest.json",
+        "line_start": 2,
+        "line_end": 9,
+        "claim": "27792656 bytes，float32，419 tensors；sha256为上游声明而非本轮计算权重哈希。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/mianqiu00/DCFlow/blob/db79a55d59bbf3b2133c794ba34287b901749a9d/THIRD_PARTY_NOTICES.md#L9-L18",
+        "file": "THIRD_PARTY_NOTICES.md",
+        "line_start": 9,
+        "line_end": 18,
+        "claim": "组件许可和external模型边界。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/mianqiu00/DCFlow/blob/db79a55d59bbf3b2133c794ba34287b901749a9d/EXTERNAL_MODELS.md#L60-L79",
+        "file": "EXTERNAL_MODELS.md",
+        "line_start": 60,
+        "line_end": 79,
+        "claim": "AF参数外部来源与独立上游条款。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/mianqiu00/DCFlow/blob/db79a55d59bbf3b2133c794ba34287b901749a9d/LICENSE#L1-L21",
+        "file": "LICENSE",
+        "line_start": 1,
+        "line_end": 21,
+        "claim": "根目录MIT软件许可。"
+      }
+    ],
+    "project_constraints": [
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/algorithm.md",
+        "lines": "3,15-30,122-175,206-210",
+        "claim": "项目自主选择长度、完整残基和连接规则；固定图坐标流与子图编辑分离；配对图/噪声/预算做消融。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/baselines/README.md",
+        "lines": "5-7,11-25",
+        "claim": "只准备源码；区分正文/实现/实测；固定提交且不获取权重/数据。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/experiment_protocol.md",
+        "lines": "7-9,14-24",
+        "claim": "共同任务、覆盖率、固定图子任务分开；全部成本、失败和条件信息对齐。"
+      }
+    ],
+    "audit_boundary": {
+      "files": [
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.md",
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.json"
+      ],
+      "cloned": false,
+      "installed": false,
+      "weights_or_data_downloaded": false,
+      "model_executed": false,
+      "git_mutated": false
+    }
+  },
+  {
+    "method_id": "ringer",
+    "name": "RINGER",
+    "review_run": 1,
+    "reviewed_at_utc": "2026-12-13T14:28:05.047Z",
+    "paper": {
+      "title": "Accurate and Efficient Structural Ensemble Generation of Macrocyclic Peptides using Internal Coordinate Diffusion",
+      "id": "arXiv:2305.19800",
+      "url": "https://arxiv.org/abs/2305.19800",
+      "year": 2023,
+      "publication_status": "所读为arXiv v2 (2024-08-13)；初始ID年份2023。README沿用Rapid Conformer Generation旧标题，不把版本别名当另一篇。",
+      "read_scope": [
+        "全文目录及摘要",
+        "Problem Definition全文",
+        "Limitations and Future Directions全文",
+        "Appendix S.2全文",
+        "Code and Data Availability全文"
+      ]
+    },
+    "repository": {
+      "url": "https://github.com/Genentech/ringer",
+      "default_branch": "main",
+      "head_commit": "33c1223563c0c2177da2f11a229a22a6b3a53fea",
+      "observed_at_utc": "2026-12-13T14:28:05.047Z",
+      "license": {
+        "source_spdx": "MIT",
+        "source_evidence": "LICENSE",
+        "weight_license": null,
+        "weight_license_status": "unknown: 未发现单独、明确覆盖模型权重的授权；根目录软件MIT不自动外推至权重或外部模型。",
+        "third_party_scope": "根目录MIT；未穷尽审计所有第三方文件头。"
+      },
+      "official_evidence": [
+        {
+          "kind": "paper_body",
+          "url": "https://arxiv.org/html/2305.19800",
+          "locator": "Code and Data Availability",
+          "claim": "正文直接指向Genentech/RINGER并说明含trained model与splits。",
+          "quote": null
+        }
+      ],
+      "entrypoints": [
+        {
+          "path": "ringer/eval.py",
+          "role": "setup.py注册evaluate入口；采样internal coordinate ensemble",
+          "evidence": "setup.py:17-20；ringer/eval.py:631-693,876",
+          "executed": false
+        },
+        {
+          "path": "scripts/reconstruct_single.py",
+          "role": "宏环闭合坐标优化与侧链重建；由README定位",
+          "evidence": "README.md:55-69",
+          "executed": false
+        },
+        {
+          "path": "scripts/reject_samples.py",
+          "role": "重测环二面角并拒绝不匹配构象；由README定位",
+          "evidence": "README.md:73-84",
+          "executed": false
+        }
+      ],
+      "embedded_assets": [
+        {
+          "path": "assets/models/conditional/config.json",
+          "size_bytes": 523,
+          "git_blob_sha": "4702969893c23a1d9c4597ebeaf67483e6637f7e",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional/logs/lightning_logs/version_0/hparams.yaml",
+          "size_bytes": 3,
+          "git_blob_sha": "0967ef424bce6791893e9a57bb952f80fd536e93",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional/logs/lightning_logs/version_0/metrics.csv",
+          "size_bytes": 849312,
+          "git_blob_sha": "53f949e0b22153d116e2024e2e4e8ac5ae69c387",
+          "storage": "ordinary_git_blob",
+          "classification": "training_log",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional/models/best_by_valid/epoch=805-step=93496.ckpt",
+          "size_bytes": 48238159,
+          "git_blob_sha": "32c9fa2654b789b572449d87356533704799dfa9",
+          "storage": "ordinary_git_blob",
+          "classification": "model_weights",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional/training_args.json",
+          "size_bytes": 1372,
+          "git_blob_sha": "85527277b5d7d7fb688ac42a94987941db7bb404",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional/training_mean_angles.json",
+          "size_bytes": 95,
+          "git_blob_sha": "2bca774199dcd4b1867180fa4b5710a3bab6cb4d",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional/training_mean_distances.json",
+          "size_bytes": 95,
+          "git_blob_sha": "45bb9ea898174a7bfe7e7f40598c007560c2bc4e",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional/training_mean_offset.json",
+          "size_bytes": 411,
+          "git_blob_sha": "5ca34519a2e0b89e62f8e33ac884b61892832748",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional/training_std_angles.json",
+          "size_bytes": 98,
+          "git_blob_sha": "75210735297208b5b0e4ab0b8a6d71472e3f8d6b",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional_paper/config.json",
+          "size_bytes": 523,
+          "git_blob_sha": "4702969893c23a1d9c4597ebeaf67483e6637f7e",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional_paper/models/best_by_valid/epoch=293-step=34104.ckpt",
+          "size_bytes": 48238095,
+          "git_blob_sha": "0a5a98cd6e8d1ab65cb05e309ea2fc6b9ad05498",
+          "storage": "ordinary_git_blob",
+          "classification": "model_weights",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional_paper/training_args.json",
+          "size_bytes": 1372,
+          "git_blob_sha": "85527277b5d7d7fb688ac42a94987941db7bb404",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional_paper/training_mean_angles.json",
+          "size_bytes": 95,
+          "git_blob_sha": "2bca774199dcd4b1867180fa4b5710a3bab6cb4d",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional_paper/training_mean_distances.json",
+          "size_bytes": 95,
+          "git_blob_sha": "45bb9ea898174a7bfe7e7f40598c007560c2bc4e",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional_paper/training_mean_offset.json",
+          "size_bytes": 411,
+          "git_blob_sha": "5ca34519a2e0b89e62f8e33ac884b61892832748",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/models/conditional_paper/training_std_angles.json",
+          "size_bytes": 98,
+          "git_blob_sha": "75210735297208b5b0e4ab0b8a6d71472e3f8d6b",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "assets/overview.png",
+          "size_bytes": 391591,
+          "git_blob_sha": "eeb11b06a5f03b2c172b0746dfc70b081532d8d4",
+          "storage": "ordinary_git_blob",
+          "classification": "example_or_model_metadata",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/cremp/test.csv",
+          "size_bytes": 163529,
+          "git_blob_sha": "959a4333fce2bb6ced94ca4c3bdc499a99fb1b4e",
+          "storage": "ordinary_git_blob",
+          "classification": "dataset_split",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/cremp/train.csv",
+          "size_bytes": 5797767,
+          "git_blob_sha": "a8f89ed75ffe99e4f3d27243dc7d26faf288f32d",
+          "storage": "ordinary_git_blob",
+          "classification": "dataset_split",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/E.C.T.S.pickle",
+          "size_bytes": 371441,
+          "git_blob_sha": "824f7bed9c8de526313c0212133cabce6edd0d68",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/E.V.E.D.pickle",
+          "size_bytes": 257934,
+          "git_blob_sha": "33466d86ce8098bfaa233f93285bc92d1e93f398",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/E.V.S.S.pickle",
+          "size_bytes": 178906,
+          "git_blob_sha": "ed7710061bfc6c817a6506a16419bc1e5b6a3a49",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/E.V.T.C.pickle",
+          "size_bytes": 254289,
+          "git_blob_sha": "1c690cedbbf5f1319684821b4ba3112bbae31b16",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/F.A.S.T.pickle",
+          "size_bytes": 103616,
+          "git_blob_sha": "a919c324bcf731dd08d504a432030510f08f132e",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/F.C.C.T.pickle",
+          "size_bytes": 390237,
+          "git_blob_sha": "f7468858532c7e0afae492218b4854400640a6ab",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/F.F.C.K.pickle",
+          "size_bytes": 2558194,
+          "git_blob_sha": "cda2bfdfac095938dc3c5eded31dfa48846d49d3",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/F.F.F.F.pickle",
+          "size_bytes": 264159,
+          "git_blob_sha": "2776a3c89251d94964f94f138a4378ed178dabe1",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/F.G.A.T.pickle",
+          "size_bytes": 31272,
+          "git_blob_sha": "365c1c700dade18bb450f6c4470bda69a7c24f29",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/F.K.T.L.pickle",
+          "size_bytes": 2528608,
+          "git_blob_sha": "ae30f874b2ce3bf04b9e42db7d4edee6652d78e5",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/F.T.K.E.pickle",
+          "size_bytes": 161686,
+          "git_blob_sha": "83226451ed37806224b3e4a394155fe87d147fca",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/F.V.T.T.pickle",
+          "size_bytes": 135065,
+          "git_blob_sha": "30da2ebdec277160079d6a83cf99aac7e164fe57",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/H.A.K.S.pickle",
+          "size_bytes": 268125,
+          "git_blob_sha": "3c4e771dd702b7737009c27657de887b8083ef68",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/H.H.K.G.pickle",
+          "size_bytes": 523890,
+          "git_blob_sha": "9656fd743af37242c6503b940e662aa62ee41744",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/H.H.L.H.pickle",
+          "size_bytes": 437798,
+          "git_blob_sha": "76b5d85b37b38632b75a3bb96bfff39bf86f98cc",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/H.K.K.S.pickle",
+          "size_bytes": 1868336,
+          "git_blob_sha": "97196bffdd8ddd2e6235c056de4c60032cc5a577",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/H.L.D.T.pickle",
+          "size_bytes": 336430,
+          "git_blob_sha": "129978577d13620ca4e478829db7b78b48ba9c21",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/H.L.K.S.pickle",
+          "size_bytes": 865937,
+          "git_blob_sha": "81b0e5d6ad48b26ea683ad485ec779eee06a4c2f",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/H.S.G.A.pickle",
+          "size_bytes": 63703,
+          "git_blob_sha": "02e502d8f78664b7556fc33c859734ffe7bd41e5",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/H.T.G.S.pickle",
+          "size_bytes": 109678,
+          "git_blob_sha": "67a81f02f9ad47973c7a429aba4f49a2279854fe",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/K.E.E.V.pickle",
+          "size_bytes": 362318,
+          "git_blob_sha": "bf45675e9fd5cb8c749fce7d2ea4f8dcd8ddcf00",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/K.K.S.A.pickle",
+          "size_bytes": 4993735,
+          "git_blob_sha": "0237704b5cb78f5d591d688b143c29f846fa4638",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/K.T.T.E.pickle",
+          "size_bytes": 154424,
+          "git_blob_sha": "a4e30a0f14e0cd1a9cd534c46f98db075c85ec8a",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/K.V.G.G.pickle",
+          "size_bytes": 164734,
+          "git_blob_sha": "f2d0906723586e4561abec2b58bfd4b55c29f322",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/L.D.C.E.pickle",
+          "size_bytes": 1097785,
+          "git_blob_sha": "ef0fb58ab93501fd4a8259c88a8cd480ea16d44a",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/L.V.E.D.pickle",
+          "size_bytes": 269717,
+          "git_blob_sha": "d63e216fa963da54251b0d5ec3336585cec69c56",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/T.C.T.A.pickle",
+          "size_bytes": 45507,
+          "git_blob_sha": "523c86778b673b7eb2705ebbd68fdd9925e8fcfc",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/T.S.V.C.pickle",
+          "size_bytes": 121325,
+          "git_blob_sha": "e44d77127bba6f57e5e54b53a6787ecd4419fb09",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/T.V.S.D.pickle",
+          "size_bytes": 80158,
+          "git_blob_sha": "2fbef6dfedf841ce5e54b5eb5dfaa1faf82bcb86",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/V.G.D.C.pickle",
+          "size_bytes": 98401,
+          "git_blob_sha": "e7f15062c57d14f8f97d30f349eee93c805a40e2",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/W.A.E.L.pickle",
+          "size_bytes": 896114,
+          "git_blob_sha": "92f098ced1fe1dce78cd102305a9db30132fa1f1",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/W.F.V.E.pickle",
+          "size_bytes": 721049,
+          "git_blob_sha": "4fbdecf0dd062376cdddd51e9d6313b5d85c91d1",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/W.G.T.Y.pickle",
+          "size_bytes": 555031,
+          "git_blob_sha": "ffe96f9e6ade4a30bc1d9bcdaf51fd51fd35b373",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/W.S.F.H.pickle",
+          "size_bytes": 605089,
+          "git_blob_sha": "4a08fd1bc27ad54265ea48dc6e7cb01f408ed780",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/W.V.E.E.pickle",
+          "size_bytes": 117852,
+          "git_blob_sha": "b6ca520ed9eebdffd133a803415bf35820e3c1a1",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/W.V.V.C.pickle",
+          "size_bytes": 545525,
+          "git_blob_sha": "4756405981fbd9cd3350e412af4e1434e49951bb",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.A.K.V.pickle",
+          "size_bytes": 1318863,
+          "git_blob_sha": "ca1ebf094679f7288dc3518aeed209ccd90198ab",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.D.S.Y.pickle",
+          "size_bytes": 527888,
+          "git_blob_sha": "4aed865888e04d68ab56e7ccfeefc8a91d791267",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.E.A.D.pickle",
+          "size_bytes": 330722,
+          "git_blob_sha": "aac0c23648195766a5422effd29cd67e9b4fb826",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.E.E.D.pickle",
+          "size_bytes": 142437,
+          "git_blob_sha": "ead8ea593a1e2b059f86159d017905e452c308e4",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.E.T.D.pickle",
+          "size_bytes": 567739,
+          "git_blob_sha": "7bcad7abda8f670b73c55b2cd9dd3cb56a20fc74",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.G.H.Y.pickle",
+          "size_bytes": 412987,
+          "git_blob_sha": "405ac5102164a0667cb87ab19ff6168565eeff2c",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.G.S.K.pickle",
+          "size_bytes": 1135837,
+          "git_blob_sha": "dc1ac3a23184fe6cfbfe59bd6419f5718ecefd48",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.K.A.D.pickle",
+          "size_bytes": 736866,
+          "git_blob_sha": "d40903efee296d3ea323644e07241acdd9771acc",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.K.F.E.pickle",
+          "size_bytes": 1209929,
+          "git_blob_sha": "172a1d8d6701897ce1797a5eeb195c5b3c589769",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.S.C.A.pickle",
+          "size_bytes": 210960,
+          "git_blob_sha": "a365e394fdeac5babde6a745923e8c8fc2b66db3",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.T.D.T.pickle",
+          "size_bytes": 113648,
+          "git_blob_sha": "8f5f2a1141c7e6e34bda3db01a17f28fbb999b41",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.T.V.K.pickle",
+          "size_bytes": 1202720,
+          "git_blob_sha": "f50442aa4c8cb9931c535b7c1b683b6964988f4d",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.Y.F.E.pickle",
+          "size_bytes": 921703,
+          "git_blob_sha": "2c32775d638dd05d2bc35ca2a11a0e6b6b767a5c",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "data/tetrapeptides/Y.Y.S.Y.pickle",
+          "size_bytes": 678080,
+          "git_blob_sha": "4239d75c784d1e7af8c347bee56d92cb35478787",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "ringer/sidechain_reconstruction/data/reconstruction_data.pickle",
+          "size_bytes": 25165,
+          "git_blob_sha": "fbcf4b7a4998451c102b7a52d494a429448f949f",
+          "storage": "ordinary_git_blob",
+          "classification": "molecular_conformer_data",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "ringer/utils/data/amino_acids.csv",
+          "size_bytes": 4114,
+          "git_blob_sha": "0757a5b825cfc27677a1a294705edafb7029a641",
+          "storage": "ordinary_git_blob",
+          "classification": "dataset_split",
+          "action": "exclude_from_initial_source_checkout"
+        }
+      ],
+      "tree_audit": {
+        "url": "https://api.github.com/repos/Genentech/ringer/git/trees/33c1223563c0c2177da2f11a229a22a6b3a53fea?recursive=1",
+        "truncated": false,
+        "blob_count": 118,
+        "total_current_blob_bytes": 136085185,
+        "scope": "仅固定提交当前tree；非完整Git历史/发布包/外部下载审计。",
+        "gitattributes_paths": [],
+        "gitmodules_paths": [],
+        "lfs_status": "当前tree无.gitattributes；已列大权重和结构资产为实际blob大小而非LFS指针大小。未逐一读取所有小blob或审计历史LFS。",
+        "lfs_pointer_scan": null
+      },
+      "submodules": {
+        "status": "none_at_pinned_tree",
+        "entries": [],
+        "recursive_initialization": "do_not_run"
+      },
+      "source_checkout": {
+        "status": "recommendation_only_not_executed",
+        "strategy": "blobless partial clone + no-checkout + exact-file sparse whitelist；LFS smudge关闭；不递归子模块；固定完整SHA。不能先完整checkout再删除资产。",
+        "max_single_file_bytes": 2097152,
+        "max_repository_source_bytes": 52428800,
+        "include_files": [
+          ".pre-commit-config.yaml",
+          "LICENSE",
+          "README.md",
+          "configs/conditional.json",
+          "configs/minimal_conditional.json",
+          "configs/minimal_unconditional.json",
+          "configs/wandb/wandb.json",
+          "environment.yaml",
+          "pyproject.toml",
+          "ringer/__init__.py",
+          "ringer/compute_metrics.py",
+          "ringer/data/__init__.py",
+          "ringer/data/macrocycle.py",
+          "ringer/data/noised.py",
+          "ringer/eval.py",
+          "ringer/models/__init__.py",
+          "ringer/models/bert_for_diffusion.py",
+          "ringer/models/components/__init__.py",
+          "ringer/models/components/attention.py",
+          "ringer/models/components/embeddings.py",
+          "ringer/models/components/output.py",
+          "ringer/reconstruct.py",
+          "ringer/sidechain_reconstruction/__init__.py",
+          "ringer/sidechain_reconstruction/reconstruction.py",
+          "ringer/sidechain_reconstruction/transforms.py",
+          "ringer/train.py",
+          "ringer/utils/__init__.py",
+          "ringer/utils/chem.py",
+          "ringer/utils/data_loading.py",
+          "ringer/utils/evaluation.py",
+          "ringer/utils/featurization.py",
+          "ringer/utils/internal_coords.py",
+          "ringer/utils/losses.py",
+          "ringer/utils/peptides.py",
+          "ringer/utils/plotting.py",
+          "ringer/utils/reconstruction.py",
+          "ringer/utils/sampling.py",
+          "ringer/utils/utils.py",
+          "ringer/utils/variance_schedules.py",
+          "scripts/aggregate_metrics.py",
+          "scripts/compute_metrics_single.py",
+          "scripts/reconstruct_single.py",
+          "scripts/reject_samples.py",
+          "setup.py"
+        ],
+        "include_file_count": 44,
+        "include_bytes": 321681,
+        "exclude_asset_paths": [
+          "assets/models/conditional/config.json",
+          "assets/models/conditional/logs/lightning_logs/version_0/hparams.yaml",
+          "assets/models/conditional/logs/lightning_logs/version_0/metrics.csv",
+          "assets/models/conditional/models/best_by_valid/epoch=805-step=93496.ckpt",
+          "assets/models/conditional/training_args.json",
+          "assets/models/conditional/training_mean_angles.json",
+          "assets/models/conditional/training_mean_distances.json",
+          "assets/models/conditional/training_mean_offset.json",
+          "assets/models/conditional/training_std_angles.json",
+          "assets/models/conditional_paper/config.json",
+          "assets/models/conditional_paper/models/best_by_valid/epoch=293-step=34104.ckpt",
+          "assets/models/conditional_paper/training_args.json",
+          "assets/models/conditional_paper/training_mean_angles.json",
+          "assets/models/conditional_paper/training_mean_distances.json",
+          "assets/models/conditional_paper/training_mean_offset.json",
+          "assets/models/conditional_paper/training_std_angles.json",
+          "assets/overview.png",
+          "data/cremp/test.csv",
+          "data/cremp/train.csv",
+          "data/tetrapeptides/E.C.T.S.pickle",
+          "data/tetrapeptides/E.V.E.D.pickle",
+          "data/tetrapeptides/E.V.S.S.pickle",
+          "data/tetrapeptides/E.V.T.C.pickle",
+          "data/tetrapeptides/F.A.S.T.pickle",
+          "data/tetrapeptides/F.C.C.T.pickle",
+          "data/tetrapeptides/F.F.C.K.pickle",
+          "data/tetrapeptides/F.F.F.F.pickle",
+          "data/tetrapeptides/F.G.A.T.pickle",
+          "data/tetrapeptides/F.K.T.L.pickle",
+          "data/tetrapeptides/F.T.K.E.pickle",
+          "data/tetrapeptides/F.V.T.T.pickle",
+          "data/tetrapeptides/H.A.K.S.pickle",
+          "data/tetrapeptides/H.H.K.G.pickle",
+          "data/tetrapeptides/H.H.L.H.pickle",
+          "data/tetrapeptides/H.K.K.S.pickle",
+          "data/tetrapeptides/H.L.D.T.pickle",
+          "data/tetrapeptides/H.L.K.S.pickle",
+          "data/tetrapeptides/H.S.G.A.pickle",
+          "data/tetrapeptides/H.T.G.S.pickle",
+          "data/tetrapeptides/K.E.E.V.pickle",
+          "data/tetrapeptides/K.K.S.A.pickle",
+          "data/tetrapeptides/K.T.T.E.pickle",
+          "data/tetrapeptides/K.V.G.G.pickle",
+          "data/tetrapeptides/L.D.C.E.pickle",
+          "data/tetrapeptides/L.V.E.D.pickle",
+          "data/tetrapeptides/T.C.T.A.pickle",
+          "data/tetrapeptides/T.S.V.C.pickle",
+          "data/tetrapeptides/T.V.S.D.pickle",
+          "data/tetrapeptides/V.G.D.C.pickle",
+          "data/tetrapeptides/W.A.E.L.pickle",
+          "data/tetrapeptides/W.F.V.E.pickle",
+          "data/tetrapeptides/W.G.T.Y.pickle",
+          "data/tetrapeptides/W.S.F.H.pickle",
+          "data/tetrapeptides/W.V.E.E.pickle",
+          "data/tetrapeptides/W.V.V.C.pickle",
+          "data/tetrapeptides/Y.A.K.V.pickle",
+          "data/tetrapeptides/Y.D.S.Y.pickle",
+          "data/tetrapeptides/Y.E.A.D.pickle",
+          "data/tetrapeptides/Y.E.E.D.pickle",
+          "data/tetrapeptides/Y.E.T.D.pickle",
+          "data/tetrapeptides/Y.G.H.Y.pickle",
+          "data/tetrapeptides/Y.G.S.K.pickle",
+          "data/tetrapeptides/Y.K.A.D.pickle",
+          "data/tetrapeptides/Y.K.F.E.pickle",
+          "data/tetrapeptides/Y.S.C.A.pickle",
+          "data/tetrapeptides/Y.T.D.T.pickle",
+          "data/tetrapeptides/Y.T.V.K.pickle",
+          "data/tetrapeptides/Y.Y.F.E.pickle",
+          "data/tetrapeptides/Y.Y.S.Y.pickle",
+          "ringer/sidechain_reconstruction/data/reconstruction_data.pickle",
+          "ringer/utils/data/amino_acids.csv"
+        ],
+        "special_note": "首轮排除整个data/及assets/models/；运行时所需训练均值等元数据不代表本轮允许取权重或结构。"
+      }
+    },
+    "task": {
+      "target_conditioned": false,
+      "predefined_inputs": [
+        "完整宏环分子图G（原子、键、序列、立体化学）",
+        "因此长度、成环位置/化学和环数已固定"
+      ],
+      "outputs": [
+        "固定图的构象ensemble（internal coordinates→闭合优化→Cartesian/侧链重建）"
+      ],
+      "cyclization": {
+        "topology_is_given": true,
+        "length_is_given": true,
+        "scope": "所验为homodetic 4-6 residue macrocycles；大环、非canonical侧链、复杂拓扑扩展列为未来工作。",
+        "autonomous_connection_chemistry_selection": false
+      },
+      "ncaa": {
+        "scope": "验证覆盖L/D对映体及N-methylated版本，但侧链为canonical；不能外推任意非天然侧链或桥连化学。",
+        "supported_modifications": [
+          "L/D stereochemistry",
+          "N-methylation"
+        ],
+        "arbitrary_ncaa_generation": false
+      },
+      "fixed_molecular_graph_only": true
+    },
+    "role_suggestion": {
+      "decision": "include_auxiliary_source_only",
+      "role": "仅固定图/共享4-6mer化学空间的构象采样子任务对照",
+      "excluded_role": "排除靶点导向序列/化学联合生成主排行榜",
+      "reason": "条件信息和终点不同；不能用构象覆盖率替代binder设计性能。"
+    },
+    "source_readiness": {
+      "status": "source_only_ready_auxiliary",
+      "ready_to_run": false,
+      "runtime_status": "not_tested",
+      "future_unblock": [
+        "固定可共同支持图与长度/化学范围",
+        "授权权重与结构数据并核对conditional_paper版本",
+        "把重建、拒绝、后优化和无效样本计入同一预算/分母"
+      ]
+    },
+    "limitations": [
+      "构象模型不读靶点，不生成序列/新连接图。",
+      "未验证超出4-6mer与非canonical侧链/复杂拓扑。",
+      "README:84称rejection通常移除约四分之一构象，这是作者说明，不是本轮测量；后优化与拒绝成本不可省略。",
+      "两版本权重和结构数据均为普通Git blob，不能普通全量checkout。"
+    ],
+    "evidence": [
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2305.19800",
+        "locator": "Problem Definition: Conditional Macrocycle Conformer Generation，首段",
+        "claim": "学习p(C|G)，给定宏环图/序列；非target-conditioned序列设计。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2305.19800",
+        "locator": "Limitations and Future Directions，首段",
+        "claim": "CREMP仅homodetic 4/5/6mer，canonical side chains，L/D及N-methyl；非任意NCAA/拓扑。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2305.19800",
+        "locator": "Appendix S.2",
+        "claim": "数据及参考ensemble来自CREST/GFN2-xTB，非靶点结合亲和力真值。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2305.19800",
+        "locator": "Code and Data Availability",
+        "claim": "正文直接指向Genentech/RINGER并说明含trained model与splits。",
+        "quote": null
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Genentech/ringer/blob/33c1223563c0c2177da2f11a229a22a6b3a53fea/README.md#L37-L39",
+        "file": "README.md",
+        "line_start": 37,
+        "line_end": 39,
+        "claim": "conditional与conditional_paper检查点不同；论文结果用后者。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Genentech/ringer/blob/33c1223563c0c2177da2f11a229a22a6b3a53fea/README.md#L55-L84",
+        "file": "README.md",
+        "line_start": 55,
+        "line_end": 84,
+        "claim": "全原子重建及rejection步骤；不能只计扩散网络时间或只统计保留样本。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Genentech/ringer/blob/33c1223563c0c2177da2f11a229a22a6b3a53fea/setup.py#L17-L20",
+        "file": "setup.py",
+        "line_start": 17,
+        "line_end": 20,
+        "claim": "train与evaluate命令入口。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Genentech/ringer/blob/33c1223563c0c2177da2f11a229a22a6b3a53fea/ringer/eval.py#L631-L693",
+        "file": "ringer/eval.py",
+        "line_start": 631,
+        "line_end": 693,
+        "claim": "evaluate参数含model-dir与sample-only。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Genentech/ringer/blob/33c1223563c0c2177da2f11a229a22a6b3a53fea/ringer/eval.py#L745-L749",
+        "file": "ringer/eval.py",
+        "line_start": 745,
+        "line_end": 749,
+        "claim": "运行还依赖训练统计元数据。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Genentech/ringer/blob/33c1223563c0c2177da2f11a229a22a6b3a53fea/LICENSE#L1-L7",
+        "file": "LICENSE",
+        "line_start": 1,
+        "line_end": 7,
+        "claim": "MIT软件条款。"
+      }
+    ],
+    "project_constraints": [
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/algorithm.md",
+        "lines": "3,15-30,122-175,206-210",
+        "claim": "项目自主选择长度、完整残基和连接规则；固定图坐标流与子图编辑分离；配对图/噪声/预算做消融。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/baselines/README.md",
+        "lines": "5-7,11-25",
+        "claim": "只准备源码；区分正文/实现/实测；固定提交且不获取权重/数据。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/experiment_protocol.md",
+        "lines": "7-9,14-24",
+        "claim": "共同任务、覆盖率、固定图子任务分开；全部成本、失败和条件信息对齐。"
+      }
+    ],
+    "audit_boundary": {
+      "files": [
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.md",
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.json"
+      ],
+      "cloned": false,
+      "installed": false,
+      "weights_or_data_downloaded": false,
+      "model_executed": false,
+      "git_mutated": false
+    }
+  },
+  {
+    "method_id": "pepflow-multimodal",
+    "name": "PepFlow — target-conditioned multi-modal (Li et al., ICML 2024)",
+    "review_run": 1,
+    "reviewed_at_utc": "2026-12-13T14:28:05.047Z",
+    "paper": {
+      "title": "Full-Atom Peptide Design based on Multi-modal Flow Matching",
+      "id": "arXiv:2406.00735",
+      "url": "https://arxiv.org/abs/2406.00735",
+      "year": 2024,
+      "publication_status": "ICML 2024 / PMLR 235:27615-27640",
+      "publication_url": "https://proceedings.mlr.press/v235/li24o.html",
+      "read_scope": [
+        "摘要与全文目录",
+        "§3.1全文",
+        "§3.3 Sampling Process/Algorithm 2全文",
+        "Appendix B.1全文",
+        "全文code availability定位句"
+      ]
+    },
+    "repository": {
+      "url": "https://github.com/Ced3-han/PepFlowww",
+      "default_branch": "main",
+      "head_commit": "16e0d267c2dbd96cdacbe5ac07c4dada0d61169b",
+      "observed_at_utc": "2026-12-13T14:28:05.047Z",
+      "license": {
+        "source_spdx": "MIT",
+        "source_evidence": "LICENSE",
+        "weight_license": null,
+        "weight_license_status": "unknown: 未发现单独、明确覆盖模型权重的授权；根目录软件MIT不自动外推至权重或外部模型。",
+        "third_party_scope": "根目录MIT；未穷尽审计所有第三方文件头。"
+      },
+      "official_evidence": [
+        {
+          "kind": "paper_body",
+          "url": "https://arxiv.org/html/2406.00735",
+          "locator": "References末尾，Appendix A之前的代码可用性句",
+          "claim": "正文直接指向 https://github.com/Ced3-han/PepFlowww。",
+          "quote": null
+        },
+        {
+          "kind": "source",
+          "url": "https://github.com/Ced3-han/PepFlowww/blob/16e0d267c2dbd96cdacbe5ac07c4dada0d61169b/README.md#L6-L10",
+          "file": "README.md",
+          "line_start": 6,
+          "line_end": 10,
+          "claim": "official implementation且联系方式作者对应；不是Kim组同名构象PepFlow。"
+        }
+      ],
+      "entrypoints": [
+        {
+          "path": "models_con/inference.py",
+          "role": "加载FlowModel并采样/重建，静态CLI缺陷见limitations，不能照跑",
+          "evidence": "models_con/inference.py:41-76",
+          "executed": false
+        },
+        {
+          "path": "models_con/sample.py",
+          "role": "sample_for_data_bb helper；不是README等同可用CLI保证",
+          "evidence": "models_con/sample.py:36-44",
+          "executed": false
+        },
+        {
+          "path": "models_con/flow_model.py",
+          "role": "FlowModel模型定义；由README.md:57与inference.py:30定位",
+          "evidence": "README.md:57；models_con/inference.py:30,64-65",
+          "executed": false
+        }
+      ],
+      "embedded_assets": [
+        {
+          "path": "playgrounds/cluster.ipynb",
+          "size_bytes": 32932,
+          "git_blob_sha": "f6d372fdb27ca3a1c0f384d1d1e799988f469f85",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "playgrounds/gen_dataset.ipynb",
+          "size_bytes": 5785714,
+          "git_blob_sha": "34881c3f31383f2a0a7e0b6e8d8060266118cdc3",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        },
+        {
+          "path": "playgrounds/merge.ipynb",
+          "size_bytes": 13823,
+          "git_blob_sha": "f4e2a90d70d6d1d08ddb871669f19e0605976385",
+          "storage": "ordinary_git_blob",
+          "classification": "notebook_with_possible_embedded_outputs",
+          "action": "exclude_from_initial_source_checkout"
+        }
+      ],
+      "tree_audit": {
+        "url": "https://api.github.com/repos/Ced3-han/PepFlowww/git/trees/16e0d267c2dbd96cdacbe5ac07c4dada0d61169b?recursive=1",
+        "truncated": false,
+        "blob_count": 110,
+        "total_current_blob_bytes": 7739050,
+        "scope": "仅固定提交当前tree；非完整Git历史/发布包/外部下载审计。",
+        "gitattributes_paths": [],
+        "gitmodules_paths": [],
+        "lfs_status": "当前tree无.gitattributes；已列大权重和结构资产为实际blob大小而非LFS指针大小。未逐一读取所有小blob或审计历史LFS。",
+        "lfs_pointer_scan": null
+      },
+      "submodules": {
+        "status": "none_at_pinned_tree",
+        "entries": [],
+        "recursive_initialization": "do_not_run"
+      },
+      "source_checkout": {
+        "status": "recommendation_only_not_executed",
+        "strategy": "blobless partial clone + no-checkout + exact-file sparse whitelist；LFS smudge关闭；不递归子模块；固定完整SHA。不能先完整checkout再删除资产。",
+        "max_single_file_bytes": 2097152,
+        "max_repository_source_bytes": 52428800,
+        "include_files": [
+          "LICENSE",
+          "README.md",
+          "configs/learn_angle.yaml",
+          "data/all_atom.py",
+          "data/protein.py",
+          "data/residue_constants.py",
+          "data/so3_utils.py",
+          "data/utils.py",
+          "environment.yml",
+          "eval/align.py",
+          "eval/energy.py",
+          "eval/foldx.py",
+          "eval/geometry.py",
+          "eval/run_esmfold.py",
+          "eval/run_esmif.py",
+          "eval/run_mpnn.py",
+          "eval/run_rfdiffusion.py",
+          "eval/run_scwrl4.py",
+          "eval/utils.py",
+          "models_con/edge.py",
+          "models_con/flow_model.py",
+          "models_con/ga.py",
+          "models_con/inference.py",
+          "models_con/ipa_pytorch.py",
+          "models_con/node.py",
+          "models_con/pep_dataloader.py",
+          "models_con/sample.py",
+          "models_con/torsion.py",
+          "models_con/torus.py",
+          "models_con/utils.py",
+          "openfold/config.py",
+          "openfold/data/__init__.py",
+          "openfold/data/data_modules.py",
+          "openfold/data/data_pipeline.py",
+          "openfold/data/data_transforms.py",
+          "openfold/data/errors.py",
+          "openfold/data/feature_pipeline.py",
+          "openfold/data/input_pipeline.py",
+          "openfold/data/mmcif_parsing.py",
+          "openfold/data/parsers.py",
+          "openfold/data/templates.py",
+          "openfold/data/tools/__init__.py",
+          "openfold/data/tools/hhblits.py",
+          "openfold/data/tools/hhsearch.py",
+          "openfold/data/tools/jackhmmer.py",
+          "openfold/data/tools/kalign.py",
+          "openfold/data/tools/utils.py",
+          "openfold/model/__init__.py",
+          "openfold/model/dropout.py",
+          "openfold/model/embedders.py",
+          "openfold/model/evoformer.py",
+          "openfold/model/heads.py",
+          "openfold/model/model.py",
+          "openfold/model/msa.py",
+          "openfold/model/outer_product_mean.py",
+          "openfold/model/pair_transition.py",
+          "openfold/model/primitives.py",
+          "openfold/model/structure_module.py",
+          "openfold/model/template.py",
+          "openfold/model/torchscript.py",
+          "openfold/model/triangular_attention.py",
+          "openfold/model/triangular_multiplicative_update.py",
+          "openfold/np/__init__.py",
+          "openfold/np/protein.py",
+          "openfold/np/relax/__init__.py",
+          "openfold/np/relax/amber_minimize.py",
+          "openfold/np/relax/cleanup.py",
+          "openfold/np/relax/relax.py",
+          "openfold/np/relax/utils.py",
+          "openfold/np/residue_constants.py",
+          "openfold/resources/__init__.py",
+          "openfold/utils/argparse.py",
+          "openfold/utils/callbacks.py",
+          "openfold/utils/checkpointing.py",
+          "openfold/utils/exponential_moving_average.py",
+          "openfold/utils/feats.py",
+          "openfold/utils/import_weights.py",
+          "openfold/utils/logger.py",
+          "openfold/utils/loss.py",
+          "openfold/utils/lr_schedulers.py",
+          "openfold/utils/precision_utils.py",
+          "openfold/utils/rigid_utils.py",
+          "openfold/utils/seed.py",
+          "openfold/utils/superimposition.py",
+          "openfold/utils/suppress_output.py",
+          "openfold/utils/tensor_utils.py",
+          "openfold/utils/validation_metrics.py",
+          "pepflow/modules/common/geometry.py",
+          "pepflow/modules/common/layers.py",
+          "pepflow/modules/common/so3.py",
+          "pepflow/modules/common/structure.py",
+          "pepflow/modules/common/topology.py",
+          "pepflow/modules/protein/constants.py",
+          "pepflow/modules/protein/dssp.py",
+          "pepflow/modules/protein/parsers.py",
+          "pepflow/modules/protein/writers.py",
+          "pepflow/modules/so3/dist.py",
+          "pepflow/modules/so3/utils.py",
+          "pepflow/utils/data.py",
+          "pepflow/utils/misc.py",
+          "pepflow/utils/train.py",
+          "pepflow/utils/vc.py",
+          "setup.py",
+          "train.py",
+          "train_ddp.py"
+        ],
+        "include_file_count": 105,
+        "include_bytes": 1019304,
+        "exclude_asset_paths": [
+          "playgrounds/cluster.ipynb",
+          "playgrounds/gen_dataset.ipynb",
+          "playgrounds/merge.ipynb"
+        ],
+        "special_note": "data/*.py均为源码；openfold/是已入库源码目录而非gitlink，不能假定递归子模块。playgrounds/*.ipynb首轮排除。"
+      },
+      "external_assets": [
+        {
+          "name": "PepMerge_release.zip",
+          "size_author_reported": "1.2GB",
+          "size_bytes": null,
+          "url": "https://drive.google.com/drive/folders/1bHaKDF3uCDPtfsihjZs0zmjwF6UU1uVl?usp=sharing",
+          "evidence": "README.md:46-57",
+          "downloaded": false,
+          "license": null
+        },
+        {
+          "name": "PepMerge_lmdb.zip",
+          "size_author_reported": "180MB",
+          "size_bytes": null,
+          "url": "https://drive.google.com/drive/folders/1bHaKDF3uCDPtfsihjZs0zmjwF6UU1uVl?usp=sharing",
+          "evidence": "README.md:46-57",
+          "downloaded": false,
+          "license": null
+        },
+        {
+          "name": "model1.pt",
+          "size_author_reported": "80MB",
+          "size_bytes": null,
+          "url": "https://drive.google.com/drive/folders/1bHaKDF3uCDPtfsihjZs0zmjwF6UU1uVl?usp=sharing",
+          "evidence": "README.md:46-57",
+          "downloaded": false,
+          "license": null
+        },
+        {
+          "name": "model2.pt",
+          "size_author_reported": "80MB",
+          "size_bytes": null,
+          "url": "https://drive.google.com/drive/folders/1bHaKDF3uCDPtfsihjZs0zmjwF6UU1uVl?usp=sharing",
+          "evidence": "README.md:46-57",
+          "downloaded": false,
+          "license": null
+        }
+      ]
+    },
+    "task": {
+      "target_conditioned": true,
+      "predefined_inputs": [
+        "受体或binding pocket结构",
+        "给定n残基设计槽位/数据条目长度",
+        "fix-backbone/packing任务按模式另给骨架/序列"
+      ],
+      "outputs": [
+        "20AA序列",
+        "backbone frames与side-chain torsion重建的全原子肽",
+        "部分模态采样的序列或侧链"
+      ],
+      "cyclization": {
+        "length_is_given": true,
+        "topology_is_given": null,
+        "native_cyclic_support": null,
+        "scope": "所读论文/入口未证实原生闭环约束或新连接图生成；本轮仅作线性/模态辅助，不将未知写成已支持。",
+        "autonomous_connection_chemistry_selection": null
+      },
+      "ncaa": {
+        "scope": "论文20种残基，README:87将chemical modifications/NCAA列未来工作。",
+        "arbitrary_ncaa_generation": false
+      },
+      "fixed_molecular_graph_only": false
+    },
+    "role_suggestion": {
+      "decision": "include_auxiliary_source_only_execution_blocked",
+      "role": "目标条件线性/多模态路线辅助与表示参考",
+      "excluded_role": "不列首批可执行环肽主基线",
+      "reason": "与Kim组PepFlow不同；既没有原生环化证据，且存在具体CLI及split冲突。"
+    },
+    "source_readiness": {
+      "status": "source_only_ready_with_execution_blocked",
+      "ready_to_run": false,
+      "runtime_status": "blocked_static_findings_not_executed",
+      "blocking_findings": [
+        {
+          "id": "pep-cli-duplicate",
+          "file": "models_con/inference.py",
+          "lines": [
+            48,
+            52,
+            53
+          ],
+          "finding": "重复注册--num_samples三次；相同默认argparse parser会冲突。",
+          "evidence": "inference.py:41-65静态阅读，不通过运行证明。"
+        },
+        {
+          "id": "pep-split-conflict",
+          "paper": "Appendix B.1",
+          "readme": "README.md:55",
+          "paper_text": "clustering based on 40% peptide sequence identity",
+          "readme_text": "cluster complexes based on receptor sequence identity",
+          "finding": "肽序列与受体序列聚类口径不一致，不能假定训练/测试抗泄漏边界。"
+        }
+      ],
+      "routing": "2026-12-13已报lead；lead明确不纳入首批可执行主基线，当前边界不修上游、不运行模型。",
+      "future_unblock": [
+        "由主代理另行授权适配/修复重复argparse并独立测试，不改当前固定上游原件",
+        "核对实际数据split/聚类脚本与训练检查点来源，明确peptide-vs-receptor划分口径",
+        "如比较环肽，另行设计并声明闭环适配；不得称原生支持",
+        "权重数据独立许可与授权、运行自检另设验收"
+      ]
+    },
+    "limitations": [
+      "当前CLI存在静态可定位缺陷，source-only准备不等于ready-to-run。",
+      "论文/README聚类实体口径冲突已路由为阻塞；本轮不决定哪个实现替代论文协议。",
+      "所读pocket/长度从已知complex获得，不能与自主界面/长度设计直接比较。",
+      "模型重建使用20AA模板；全原子不代表任意非天然化学。",
+      "仓库未见模型权重blob；外部Drive大小仅作者自报，未下载验证。"
+    ],
+    "evidence": [
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2406.00735",
+        "locator": "§3.1 Preliminary",
+        "claim": "针对受体p(Cpep|Crec)，a∈{1…20}，固定n残基。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2406.00735",
+        "locator": "§3.3 Sampling Process及Algorithm 2",
+        "claim": "联合采样位置、旋转、序列、角度；partial sampling可作fix-backbone或packing。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2406.00735",
+        "locator": "Appendix B.1 Dataset Statistics",
+        "claim": "3-25 residue数据；40% peptide sequence identity聚类，pocket由参考肽10Å重原子邻域提取。",
+        "quote": null
+      },
+      {
+        "kind": "paper_body",
+        "url": "https://arxiv.org/html/2406.00735",
+        "locator": "References末尾，Appendix A之前的代码可用性句",
+        "claim": "正文直接指向 https://github.com/Ced3-han/PepFlowww。",
+        "quote": null
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Ced3-han/PepFlowww/blob/16e0d267c2dbd96cdacbe5ac07c4dada0d61169b/README.md#L6-L10",
+        "file": "README.md",
+        "line_start": 6,
+        "line_end": 10,
+        "claim": "official implementation且联系方式作者对应；不是Kim组同名构象PepFlow。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Ced3-han/PepFlowww/blob/16e0d267c2dbd96cdacbe5ac07c4dada0d61169b/README.md#L44-L57",
+        "file": "README.md",
+        "line_start": 44,
+        "line_end": 57,
+        "claim": "外部数据/权重名称与作者自报大小；README称按receptor identity划分，与B.1冲突。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Ced3-han/PepFlowww/blob/16e0d267c2dbd96cdacbe5ac07c4dada0d61169b/README.md#L64-L87",
+        "file": "README.md",
+        "line_start": 64,
+        "line_end": 87,
+        "claim": "默认从processed dataset采样，NCAA列为future improvement。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Ced3-han/PepFlowww/blob/16e0d267c2dbd96cdacbe5ac07c4dada0d61169b/models_con/inference.py#L41-L65",
+        "file": "models_con/inference.py",
+        "line_start": 41,
+        "line_end": 65,
+        "claim": "CLI与torch.load；--num_samples在48,52,53三次定义，默认argparse冲突。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Ced3-han/PepFlowww/blob/16e0d267c2dbd96cdacbe5ac07c4dada0d61169b/models_con/sample.py#L36-L44",
+        "file": "models_con/sample.py",
+        "line_start": 36,
+        "line_end": 44,
+        "claim": "sample_for_data_bb调用model.sample；函数存在不等于运行成功。"
+      },
+      {
+        "kind": "source",
+        "url": "https://github.com/Ced3-han/PepFlowww/blob/16e0d267c2dbd96cdacbe5ac07c4dada0d61169b/LICENSE#L1-L21",
+        "file": "LICENSE",
+        "line_start": 1,
+        "line_end": 21,
+        "claim": "根目录MIT软件许可。"
+      }
+    ],
+    "project_constraints": [
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/algorithm.md",
+        "lines": "3,15-30,122-175,206-210",
+        "claim": "项目自主选择长度、完整残基和连接规则；固定图坐标流与子图编辑分离；配对图/噪声/预算做消融。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/baselines/README.md",
+        "lines": "5-7,11-25",
+        "claim": "只准备源码；区分正文/实现/实测；固定提交且不获取权重/数据。"
+      },
+      {
+        "url": null,
+        "file": "/data_yutian/mwj/cyclopeptide/docs/experiment_protocol.md",
+        "lines": "7-9,14-24",
+        "claim": "共同任务、覆盖率、固定图子任务分开；全部成本、失败和条件信息对齐。"
+      }
+    ],
+    "audit_boundary": {
+      "files": [
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.md",
+        "/data_yutian/mwj/cyclopeptide/docs/baselines/reviews/generators.json"
+      ],
+      "cloned": false,
+      "installed": false,
+      "weights_or_data_downloaded": false,
+      "model_executed": false,
+      "git_mutated": false
+    }
+  }
+]

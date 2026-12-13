@@ -1,0 +1,30 @@
+[submodule "rfdiffusion"]
+	path = third_party/rfdiffusion
+	url = https://github.com/RosettaCommons/RFdiffusion
+	update = none
+	shallow = true
+[submodule "colabdesign"]
+	path = third_party/colabdesign
+	url = https://github.com/sokrypton/ColabDesign
+	update = none
+	shallow = true
+[submodule "cp_composer"]
+	path = third_party/cp_composer
+	url = https://github.com/jdp22/CP-Composer_final
+	update = none
+	shallow = true
+[submodule "dcflow"]
+	path = third_party/dcflow
+	url = https://github.com/mianqiu00/DCFlow
+	update = none
+	shallow = true
+[submodule "ringer"]
+	path = third_party/ringer
+	url = https://github.com/Genentech/ringer
+	update = none
+	shallow = true
+[submodule "pepflow_multimodal"]
+	path = third_party/pepflow_multimodal
+	url = https://github.com/Ced3-han/PepFlowww
+	update = none
+	shallow = true

@@ -1,0 +1,408 @@
+{
+  "schema_version": 1,
+  "repo_id": "dcflow",
+  "url": "https://github.com/mianqiu00/DCFlow",
+  "commit": "db79a55d59bbf3b2133c794ba34287b901749a9d",
+  "mode": "blobless_sparse_source_only",
+  "lfs_smudge": false,
+  "upstream_submodules_initialized": false,
+  "source_files": [
+    {
+      "path": ".gitignore",
+      "sha": "192d450579d93d7d21877773266d46e0200faba9",
+      "size": 78,
+      "reason": "repository_metadata"
+    },
+    {
+      "path": "EXTERNAL_MODELS.md",
+      "sha": "8f920a1fca7772065719e4704115b89003a1bbf3",
+      "size": 3976,
+      "reason": "documentation"
+    },
+    {
+      "path": "LICENSE",
+      "sha": "e28e29bad5b217f600f8cc6ee690ada29301a9df",
+      "size": 1076,
+      "reason": "license_or_citation"
+    },
+    {
+      "path": "PROTOCOL.md",
+      "sha": "2f03284309e25eaa5bbb5f859db1d6b3d095d1bd",
+      "size": 5563,
+      "reason": "documentation"
+    },
+    {
+      "path": "README.md",
+      "sha": "e23768668d3fb7946ef933fc0f102540aba41272",
+      "size": 9821,
+      "reason": "documentation"
+    },
+    {
+      "path": "SMOKE_TEST.md",
+      "sha": "179833cc324df9225cfa64a4f52496ba6b689365",
+      "size": 2444,
+      "reason": "documentation"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "sha": "78c6c10ae6882fbac70e553dc0c743d3b14300da",
+      "size": 1835,
+      "reason": "documentation"
+    },
+    {
+      "path": "config/inference.json",
+      "sha": "d95a67697063c0c7b3edc1abedc3ab84f00ea22c",
+      "size": 591,
+      "reason": "configuration"
+    },
+    {
+      "path": "config/model.json",
+      "sha": "c0fcb08be3d2e9e379b238ff2732964cf35a21a9",
+      "size": 929,
+      "reason": "configuration"
+    },
+    {
+      "path": "dcflow/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/adapters/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/adapters/afcyc_worker.py",
+      "sha": "bf5618fc673e99fe5b80942f0d033aeffeb5a564",
+      "size": 13022,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/adapters/client.py",
+      "sha": "d1fa900ce066be0832a391250ebb330da5c7e752",
+      "size": 2315,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/adapters/multichain_binder.py",
+      "sha": "27be1f7eeba98321505a348ee06656dd6f00533d",
+      "size": 1213,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/adapters/receptor_msa.py",
+      "sha": "a619f78d96daafe3526eaaab178f2e2b93a99a71",
+      "size": 6922,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/collate.py",
+      "sha": "6b35ae906dab698e112b937c1aa133cbf0dec492",
+      "size": 2993,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/common/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/common/geometry.py",
+      "sha": "7563246c1cd5d71b7933f702d028d2eda76f7579",
+      "size": 15365,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/common/layers.py",
+      "sha": "1a24d7d55400e715e729db7f81e40d76d2c0c3c8",
+      "size": 5350,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/common/topology.py",
+      "sha": "54925778614bdfae5c455eaeceb2f456db9d2470",
+      "size": 820,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/protein/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/protein/constants.py",
+      "sha": "234c673a46031496426d598b7af0b4434bfe42a0",
+      "size": 49132,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/protein/parsers.py",
+      "sha": "f9a6a8f169c9b38003a64a7a5583742508d0d497",
+      "size": 6542,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/protein/writers.py",
+      "sha": "e5533abb8b4d4aa324635aed1d4efeea82b763d0",
+      "size": 2862,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/rigid.py",
+      "sha": "1a1ea6f5ee83d09ed45ae7c9b131db76b80ca472",
+      "size": 162,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/geometry/so3_utils.py",
+      "sha": "3b305420cd5d0a0f9d04f4469fe133d4607ffa73",
+      "size": 49076,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/guidance.py",
+      "sha": "98bf01026f52cf3cfc793cc29d80e7b7e9df58b9",
+      "size": 3126,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/inputs.py",
+      "sha": "fcd6d997272e6951444cd35d4f596384c68b8ba6",
+      "size": 5781,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/cyclic.py",
+      "sha": "7c0bae6d90307da6355dabac4a137f21c6746b74",
+      "size": 6041,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/edge.py",
+      "sha": "dfcbed7fc211481ad42612c925552d11a10d141e",
+      "size": 4255,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/ga.py",
+      "sha": "b464ebd0559b4bc63dd08cc0efdc8441b17bfc12",
+      "size": 6558,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/ipa_pytorch.py",
+      "sha": "a58cf0a1bc74c9124397c0aa2807275650346f02",
+      "size": 20336,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/mpnn_prior.py",
+      "sha": "ea27d4c6f01d29216f1471cbf6fbb0a902d2d887",
+      "size": 2149,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/network.py",
+      "sha": "c89fb8fcfb42a3d39596ec69f742ba7641d253bd",
+      "size": 5082,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/node.py",
+      "sha": "94efad40b1201ac71e734971fda13ee53754e0c9",
+      "size": 4015,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/torsion.py",
+      "sha": "1816f788bf089b323f577c7bd0e17711298b62a6",
+      "size": 8050,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/torus.py",
+      "sha": "8b391254cc5a2e011216978cdce7949020265d2e",
+      "size": 792,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/model/utils.py",
+      "sha": "0deb60b932c8996c201466df59bab2bf56c9f503",
+      "size": 1496,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/runtime.py",
+      "sha": "76a1ac76f033f17a630721e694d6eb284d00f290",
+      "size": 2109,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/sampling.py",
+      "sha": "52a108fe2a079a34a0d570777ee743615a46e49e",
+      "size": 7293,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/steering.py",
+      "sha": "1dab39bb49f51dcdd17f120afcbe5e33ab14aa18",
+      "size": 2153,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/vendor/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/vendor/openfold/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/vendor/openfold/utils/__init__.py",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/vendor/openfold/utils/rigid_utils.py",
+      "sha": "53a0464b48174d4b28dc711da79aa1d324fe37f3",
+      "size": 42740,
+      "reason": "code"
+    },
+    {
+      "path": "dcflow/vendor/openfold/utils/tensor_utils.py",
+      "sha": "5306026e309f2bce6e68f2b56b93ff39584e73d8",
+      "size": 11563,
+      "reason": "code"
+    },
+    {
+      "path": "environment-afcyc.yaml",
+      "sha": "4188fcd1f1e17decb50a5fc19b9e5c348c69dad0",
+      "size": 313,
+      "reason": "configuration"
+    },
+    {
+      "path": "environment.yaml",
+      "sha": "6922c92ad452d1d2bfb9f04ac23a379bf9efc1b7",
+      "size": 251,
+      "reason": "configuration"
+    },
+    {
+      "path": "evaluate.py",
+      "sha": "54dc24f3c20285342438bff30957e0524ce19a74",
+      "size": 3078,
+      "reason": "code"
+    },
+    {
+      "path": "inference.py",
+      "sha": "4d41f01c8337d667cd77eae7ad5f9656dbc94005",
+      "size": 8578,
+      "reason": "code"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha": "02350b5697216f81ad3f3c3160956dcbfe2a1126",
+      "size": 421,
+      "reason": "configuration"
+    },
+    {
+      "path": "smoke_test.py",
+      "sha": "b4ca9b3e121e65b60514c0771a7b576e8a371eb9",
+      "size": 3025,
+      "reason": "code"
+    },
+    {
+      "path": "tests/test_inference.py",
+      "sha": "bcc1a2281f0c6e781a8cff042bfffe714237cdc2",
+      "size": 5669,
+      "reason": "code"
+    }
+  ],
+  "excluded_files": [
+    {
+      "path": "checkpoints/dcflow.pt",
+      "sha": "ad47c5c8eb66df4a6d61381952965e20c26f4fa2",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "checkpoints/manifest.json",
+      "sha": "e729f65152e58247c869b252820b6a8d53a0613b",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/5LSO.json",
+      "sha": "c26450ab2e4ce5989c9ae7b96f21c8af3501c9af",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/5LSO/peptide.pdb",
+      "sha": "4fc6e4465824b5b0bf0ba3bb8e8e537467cec58a",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/5LSO/pocket.pdb",
+      "sha": "2ce134e22ec9fd08d639639f039413a3690d07bd",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/5LSO/receptor.a3m",
+      "sha": "3f9c53eeac40f12dfd553b9b28f280a957b7c435",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "examples/5LSO/receptor.pdb",
+      "sha": "00554510cfc6a8954d41fd989de8757759c308b6",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "licenses/Apache-2.0.txt",
+      "sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "licenses/FrameFlow-LICENSE",
+      "sha": "79656060de00aa4659ad2c276d5be8830664d544",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    },
+    {
+      "path": "licenses/PepFlow-LICENSE",
+      "sha": "b36806447dfa12c1a69b0c28a63e29291cdc0410",
+      "size": null,
+      "reason": "size_limit_or_unknown"
+    }
+  ],
+  "source_bytes": 336961,
+  "local_blob_audit": "selected_source_blobs_only",
+  "metadata_source": "git_tree_plus_reviewed_aggregate",
+  "model_environment_installed": false,
+  "models_run": false
+}
