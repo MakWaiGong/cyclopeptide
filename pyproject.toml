@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cyclopeptide"
+version = "0.0.0"
+description = "Research scaffold for target-conditioned cyclic peptide generation"
+readme = "README.md"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["cyclopeptide*"]

@@ -1,0 +1,51 @@
+# Dataset contents stay local; retain only metadata and empty-directory markers.
+/data/*
+!/data/README.md
+!/data/manifests/
+!/data/splits/
+!/data/raw/
+!/data/processed/
+!/data/targets/
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+/data/targets/*
+!/data/targets/.gitkeep
+
+# Model weights and run artifacts stay local.
+/checkpoints/*
+!/checkpoints/README.md
+!/checkpoints/pretrained/
+!/checkpoints/trained/
+/checkpoints/pretrained/*
+!/checkpoints/pretrained/.gitkeep
+/checkpoints/trained/*
+!/checkpoints/trained/.gitkeep
+/runs/*
+!/runs/README.md
+!/runs/.gitkeep
+/outputs/
+/cache/
+/.cache/
+
+# Python environments, caches and build artifacts.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# Credentials and host-specific metadata.
+.env
+.env.*
+!.env.example
+/.dsh-remote-meta.json
+/.remote-ssh.json
+.DS_Store
+Thumbs.db
