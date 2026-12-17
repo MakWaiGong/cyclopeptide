@@ -1,12 +1,21 @@
 # Cyclopeptide
 
-面向给定靶蛋白和目标界面的全原子环肽生成研究。当前仓库处于项目骨架与基线源码筹备阶段，不代表算法已实现、模型已复现或生成效果已验证。
+面向给定靶蛋白和目标界面的全原子环肽研究。**v0.1.0 已实现公开数值表复算和匿名结果的统一评测**；自研生成算法仍为提案，没有模型推理或实验亲和力成绩。
 
-## 本轮范围
+## 从这里开始
 
-- 建立可追溯的目录、版本与实验记录规范。
-- 核对文献和作者实现，选择并获取固定版本的基线源码。
-- 不安装模型环境、不下载权重或数据、不运行模型；暂不接入 Hugging Face。
+Python 3.10+；从项目根运行，以下两个例子不联网、不需要 GPU 或第三方包：
+
+```bash
+python scripts/evaluate.py reported
+python scripts/evaluate.py ledger --plan configs/evaluation/example.plan.json --records tests/fixtures/example.records.json --out runs/demo-v1
+```
+
+第一条核对五项论文研究的汇总数字；第二条是合成数据的接口自检。输出目录须为新目录。公开逐例误差表复算另需两个可选的 Office 读取库和原始补表。
+
+- [基线与文献指标：哪些结果可以比？](docs/baselines/metrics-v1.md)
+- [统一接口、数据获取、协议指纹和失败处理](docs/evaluation-v1.md)
+- [四份补表实测：重复样本、选择偏差与分母](docs/results/offline-v1.md)
 
 ## 目录
 
@@ -32,10 +41,10 @@
 
 ## 仓库检查
 
-以下只检查目录与 Git 忽略规则，不运行模型，也不验证科学效果：
+包含目录、Git 边界、离线指标、公开表及失败处理。缺少补表或相应读取库时，五项实表检查明确标记跳过，不计为通过：
 
 ```bash
-python3 -m unittest discover -s tests -v
+python -X utf8 -m unittest discover -s tests -v
 ```
 
 ## 外部源码

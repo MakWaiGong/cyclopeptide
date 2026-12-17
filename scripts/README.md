@@ -1,3 +1,3 @@
 # 工具入口
 
-用于数据处理、训练、生成和评测的薄入口；算法实现放在自研包，基线的专用接入放在 baselines。当前尚未提供模型执行入口。
+`evaluate.py` 是离线评测的薄入口，统计实现位于 `src/cyclopeptide/evaluation/`。参见[接口说明](../docs/evaluation-v1.md)。未提供模型执行入口。

@@ -1,0 +1,13 @@
+{
+  "plan_id": "3a648e64fbb28b5807a6f02d54d9a6c53b23f98c83c7736542cf29e26bb40e2f",
+  "rows": [
+  {"case":"case1", "method":"A", "attempt":1, "status":"ok", "checks":{"a":true,"b":false}, "elapsed_s":0.1},
+  {"case":"case1", "method":"A", "attempt":2, "status":"ok", "checks":{"a":false,"b":true}, "elapsed_s":0.1},
+  {"case":"case2", "method":"A", "attempt":1, "status":"timeout", "checks":null, "elapsed_s":2},
+  {"case":"case2", "method":"A", "attempt":2, "status":"ok", "checks":{"a":true,"b":true}, "elapsed_s":0.2},
+  {"case":"case1", "method":"B", "attempt":1, "status":"ok", "checks":{"a":true,"b":true}, "elapsed_s":0.3},
+  {"case":"case1", "method":"B", "attempt":2, "status":"invalid", "checks":null, "elapsed_s":0.2},
+  {"case":"case2", "method":"B", "attempt":1, "status":"no_output", "checks":null, "elapsed_s":0.1},
+  {"case":"case2", "method":"B", "attempt":2, "status":"error", "checks":null, "elapsed_s":0.4}
+  ]
+}

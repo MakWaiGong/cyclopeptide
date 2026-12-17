@@ -1,0 +1,85 @@
+{
+  "schema": "offline-assets/v1",
+  "tables": {
+    "cabs": {
+      "attribution": "Badaczewska-Dawid et al. (2024), Briefings in Bioinformatics, Tables S11-S13",
+      "paper": "https://doi.org/10.1093/bib/bbae003",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10836054.1/supplementary_info_rev2_v2_bbae003.docx",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "path": "data/raw/published_evaluation/cabs2024/supplementary_info_rev2_v2_bbae003.docx",
+      "bytes": 135737,
+      "sha256": "34d6dbf2f749ca7c262407c2c549b1e97fa139f5426143ea444d5eaf7d3d07f7",
+      "transform": "Full structure PRIME errors only. S11/S12: first of two PRIME columns. Preserve missing values; map S12 asterisk by case to S13, exclude alternate reference in sensitivity analysis. Decimal comma in S13 row 16 col 11 normalized."
+    },
+    "tao": {
+      "attribution": "Tao et al. (2022), Journal of Cheminformatics, Additional file 1, Tables S3/S4",
+      "paper": "https://doi.org/10.1186/s13321-022-00605-8",
+      "source": "https://ndownloader.figshare.com/files/34995051",
+      "record": "https://doi.org/10.6084/m9.figshare.19703853.v1",
+      "license": "CC BY + CC0 per Figshare; https://creativecommons.org/licenses/by/4.0/",
+      "path": "data/raw/published_evaluation/tao2022/13321_2022_605_MOESM1_ESM.xlsx",
+      "bytes": 34877,
+      "md5_publisher": "8d8b678c0264e2021a1d48d76816b1dc",
+      "sha256": "2e5a6f75c9ba5a02955800e1af3d172be683f198d3c4ca98306a7c592f344cc9",
+      "transform": "Recalculate means and counts from published best-of-K C-alpha RMSDs and tabulated cutoffs. Keep S3/S4 separate. No refolding or candidate generation."
+    },
+    "hf24": {
+      "attribution": "Zhang et al. (2024), Briefings in Bioinformatics, Supplementary Tables 2 and 4",
+      "paper": "https://doi.org/10.1093/bib/bbae215",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC11070728.1/supplementary_information_bbae215.docx",
+      "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "path": "data/raw/published_evaluation/highfold2024/supplementary_information_bbae215.docx",
+      "bytes": 763247,
+      "sha256": "93c5049dcccbcb2dfce3588b1f149033b33ec19562aa824efce78f4af96b46a6",
+      "transform": "Monomer C-alpha RMSD: confidence Rank1 and retrospective minimum of five are separate estimands. No complex or sequence fields."
+    },
+    "hf25": {
+      "attribution": "Cao et al. (2025), Briefings in Bioinformatics, Supplementary Tables S4, S5, S6",
+      "paper": "https://doi.org/10.1093/bib/bbaf488",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC12450345.1/supplementary_files-250829_bbaf488.docx",
+      "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "path": "data/raw/published_evaluation/highfold2025/supplementary_files-250829_bbaf488.docx",
+      "bytes": 525277,
+      "sha256": "25a150f391393099022cb65a9c6a0be6793453b68ff3c0110e86ec8b66604ecd",
+      "transform": "Monomer errors: S4 kept separate (possible metric reuse); S5/S6 joined by case after checking HighFold3 columns. Never pool cohorts across studies."
+    }
+  },
+  "references": {
+    "ringer_license": {
+      "source": "https://raw.githubusercontent.com/Genentech/ringer/33c1223563c0c2177da2f11a229a22a6b3a53fea/LICENSE",
+      "commit": "33c1223563c0c2177da2f11a229a22a6b3a53fea",
+      "git_blob": "29f91ff446253e65881903ed21d5cec4fab6a534",
+      "license": "MIT",
+      "path": ".cache/evaluation-sources/ringer/LICENSE",
+      "bytes": 1061,
+      "sha256": "a0987cf5b7a7f0af053e3fc8c0f9748d24198c6e8a3335b2a679d167cb2dcc78"
+    },
+    "ringer_metric": {
+      "source": "https://raw.githubusercontent.com/Genentech/ringer/33c1223563c0c2177da2f11a229a22a6b3a53fea/ringer/utils/evaluation.py",
+      "commit": "33c1223563c0c2177da2f11a229a22a6b3a53fea",
+      "git_blob": "5b36ebbcbed4f28141dab8b7b988b884d625d4a7",
+      "license": "MIT",
+      "path": ".cache/evaluation-sources/ringer/ringer/utils/evaluation.py",
+      "bytes": 11338,
+      "sha256": "ff5d6fdb878bedb778f5998c9cdaacca7632914c27444e30dd7da8d834f89e6b"
+    },
+    "cp_composer_license": {
+      "source": "https://raw.githubusercontent.com/jdp22/CP-Composer_final/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/LICENSE",
+      "commit": "e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a",
+      "git_blob": "7029d81cc0d2568b8f316b4d4eb9b780b8f096b9",
+      "license": "MIT",
+      "path": ".cache/evaluation-sources/cp-composer/LICENSE",
+      "bytes": 1063,
+      "sha256": "d976144ee95e31ae470db20e237e5a09accdea9c4f51ad3d82fe4fa273446a33"
+    },
+    "cp_composer_metric": {
+      "source": "https://raw.githubusercontent.com/jdp22/CP-Composer_final/e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a/evaluation/rmsd.py",
+      "commit": "e134db6e4a3f6daceae1f3b7a5df0b52d03f1e4a",
+      "git_blob": "7deb7a2ca3a54935447966a8e56462247233abd9",
+      "license": "MIT",
+      "path": ".cache/evaluation-sources/cp-composer/evaluation/rmsd.py",
+      "bytes": 270,
+      "sha256": "b04bb8e3f0c4b021f997b714694917611f6f7f985b8ee3bf5403ed932458decb"
+    }
+  }
+}
