@@ -36,8 +36,11 @@ python scripts/evaluate.py ledger --plan configs/evaluation/example.plan.json --
 
 ## 算法与实验
 
-[算法草稿](docs/algorithm.md) 为用户提供文稿的原文副本，保留为研究提案，不视为已确认的实现契约。
-[实验协议草案](docs/experiment_protocol.md) 区分共同任务比较、化学空间覆盖和自研消融；任务、数据与预算尚未冻结。
+- [数学算法说明](docs/algorithm.md)（2026-12-18 更新）为本次原稿的完整副本。第 10 节区分化学图搜索与局部几何信息的贡献；方案尚未实现或验证。
+- [文献调研、创新边界与投稿定位](docs/related-work.md) 对照环段互换、构象交叉、模板复用和条件流等先例，说明哪些结论仍缺乏证据。
+- [实验协议草案](docs/experiment_protocol.md) 区分共同任务比较、化学空间覆盖和自研消融；任务、数据与预算尚未冻结。
+
+早期基线评审中的算法行号对应[更新前的 210 行原稿](https://github.com/MakWaiGong/cyclopeptide/blob/14ef844e269a6bd5d2d936927e0a52803244fb96/docs/algorithm.md)，不对应本次更新后的章节。
 
 ## 仓库检查
 
