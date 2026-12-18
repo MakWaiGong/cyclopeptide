@@ -1,5 +1,7 @@
 # 源码获取验收
 
+> 以下为 2026-12-13 获取时的记录。末尾的推送阻塞已解除，基线提交 [5eaaca9](https://github.com/MakWaiGong/cyclopeptide/commit/5eaaca9c64e582327ba29774ad7a82f3448f5d1e) 已发布。新工作树的逐库验收和本地检查见[第三方源码说明](../../third_party/README.md)。
+
 验收范围为源码、版本和资产边界，不是模型运行或性能验收。
 
 | 仓库 | 固定commit | 文件数 | 源码字节 | 排除条目 |

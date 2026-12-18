@@ -49,6 +49,8 @@ python -X utf8 -m unittest discover -s tests -v
 
 ## 外部源码
 
+**主仓库中的六个子模块是版本指针，不是源码副本。** 普通克隆后目录可能为空。可运行 `python scripts/verify_baseline_sources.py` 离线核对当前工作树；只有 `VERIFIED` 表示源码文件与清单一致。只查主仓库引用时使用 `--pins-only`。见[六库状态与安全说明](third_party/README.md)。
+
 外部源码保持上游目录结构，使用固定 commit 的子模块。代码获取策略必须排除权重、数据和 LFS 实体文件；不执行安装脚本、不递归初始化上游子模块。获取状态和限制登记在 `manifests/baselines.json`。已完成六库源码视图，见 [基线选择](docs/baselines/selection.md) 和 [获取验收](docs/baselines/acquisition_verdict.md)。使用 `python3 scripts/fetch_baseline_sources.py <repo_id> ...` 恢复源码；子模块默认 update=none 防止意外取回资产。
 不要直接用全量递归初始化替代已记录的源码专用获取策略。
 

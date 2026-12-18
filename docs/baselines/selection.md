@@ -42,7 +42,9 @@ python3 scripts/fetch_baseline_sources.py rfdiffusion colabdesign cp_composer dc
 工具先读取完整目录元数据，限制单文件2MiB/单仓库50MiB；优先使用GitHub tree API，403时改用Git协议的blobless目录树加源码HTTP HEAD大小，并缓存已核大小。可设置 `CYCLOPEPTIDE_SOURCE_METADATA=git` 显式选择该路径；头部查询每个文件最多2次，不获取资产正文。验证Git服务支持filter后，blobless fetch固定commit，稀疏检出允许的源码/配置/文档，禁用LFS smudge、不递归依赖。逐文件核验Git blob SHA并确认本地对象中不存在未选择的blob；审计清单写入 `manifests/source_checkouts/`。
 子模块默认 `update=none`，防止普通递归初始化下载上游资产。必须使用上述工具恢复源码视图，不用全量clone替代。本轮不获取模型权重、数据、结构示例或外部运行依赖。
 
-## 发布状态
+## 发布状态（历史）
+
+> 下文仅描述首次获取时的状态。后续基线提交 [5eaaca9](https://github.com/MakWaiGong/cyclopeptide/commit/5eaaca9c64e582327ba29774ad7a82f3448f5d1e) 已发布；当前工作树是否包含源码，请按[离线核验说明](../../third_party/README.md)检查。
 
 目录骨架提交：`fe7811a76028ff39db171d2e23552e21525356a2`。服务器与本机HTTPS写入凭据不可用；SSH严格校验下无已信任主机键，未修改信任记录。GitHub推送尚未完成，需已有账户登录恢复后补推；不把本地commit当远端交付。
 
