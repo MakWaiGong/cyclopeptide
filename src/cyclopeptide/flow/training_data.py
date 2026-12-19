@@ -10,6 +10,9 @@ protocol, not a chemistry validator or a model of true cross-graph edits.
 Validation/test repair starts are deliberately constructed from perturbed
 endpoints: they are reconstruction diagnostics, not unconditional generation
 inputs or valid benchmark predictions without a protocol that allows them.
+PairRecord also exposes reproducibility seeds and scales; in repair mode these
+can reveal the clean endpoint from the generated start. Never expose repair
+records or their construction metadata as blind benchmark inputs.
 
 Assign every parent complex to exactly one split *before* generating pairs.
 A keyed local RNG makes a pair reproducible independently of input order and
@@ -22,6 +25,7 @@ with the existing flow API.
 
 from copy import deepcopy
 from dataclasses import dataclass
+from collections import Counter
 from hashlib import sha256
 import json
 from random import Random
@@ -133,6 +137,11 @@ def _snapshot(example):
         raise ValueError("target coordinates must not equal the complete peptide endpoint")
     graph = _graph(example.graph, len(endpoint))
     interface = _indices(example.interface_indices, len(target), "interface_indices")
+    # Catch an exact copy of every endpoint row hidden among interface atoms,
+    # including reordered rows and duplicate coordinates. This is only a narrow
+    # sanity check: it cannot detect transformed, encoded or partial leakage.
+    if not (Counter(endpoint) - Counter(target[i] for i in interface)):
+        raise ValueError("interface contains every clean endpoint coordinate")
     retained = _indices(example.retained_indices, len(endpoint), "retained_indices")
     if len(retained) == len(endpoint):
         raise ValueError("retained_indices must leave a nonempty selected fragment")

@@ -128,6 +128,15 @@ class TrainingDataTests(unittest.TestCase):
                                  {"train": ["p1"], "val": [], "test": []},
                                  seed=1, global_sigma=1e-300)
 
+    def test_interface_cannot_embed_complete_clean_endpoint(self):
+        e = example()
+        fields = dict(e.__dict__)
+        fields['target_coordinates'] = list(reversed(e.endpoint)) + [[99, 99, 99]]
+        fields['interface_indices'] = [0, 1, 2]
+        with self.assertRaisesRegex(ValueError, 'interface contains every'):
+            build_training_pairs([LabeledStructure(**fields)],
+                                 {"train": ["p1"], "val": [], "test": []}, seed=1)
+
     def test_bound_endpoint_aligns_atom_records_and_checks_graph(self):
         e = example()
         records = [AtomCoordinate(atom, tuple(row)) for atom, row in zip(e.graph.atoms, e.endpoint)]

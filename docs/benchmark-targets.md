@@ -51,7 +51,7 @@ ID 已有三行到 100%，没有更高的数值空间。HT 的 0.883 和 SS 的 
 
 ## D｜CREMP：固定身份下的构象集合
 
-[RINGER 表 S.7](https://arxiv.org/html/2305.19800) · 论文。1,000 个测试分子；这里取全原子 RMSD，COV 阈值 0.75 Å，按分子汇总均值。**更正：不能笼统称“无额外后处理”。** [RINGER 官方说明](https://github.com/Genentech/ringer#rejection)指出，论文 Figure 3 和 S.7 的 RINGER 构象在重构后经过 ring-TFD 拒绝过滤（阈值 0.01），过滤与另行采用力场优化是不同操作。R 是参考集被覆盖的程度，P 是输出落在参考集附近的程度。MAT 为平均最近距离。环原子 rRMSD、rTFD 以及表 S.10 是另表。
+[RINGER 表 S.7](https://arxiv.org/html/2305.19800) · 论文。1,000 个测试分子；这里取无额外后处理的全原子 RMSD，COV 阈值 0.75 Å，按分子汇总均值。R 是参考集被覆盖的程度，P 是输出落在参考集附近的程度。MAT 为平均最近距离。环原子 rRMSD、rTFD 以及表 S.10 是另表。
 
 | 方法 | COV-R ↑ | MAT-R ↓ Å | COV-P ↑ | MAT-P ↓ Å |
 |---|---:|---:|---:|---:|

@@ -40,6 +40,7 @@ python scripts/evaluate.py ledger --plan configs/evaluation/example.plan.json --
 
 ## 算法与实验
 
+- 冻结的基准快照有一处 CREMP 后处理描述更正，见 [CREMP 准入说明](docs/results/cremp-readiness-20261219.md)；原始快照保留以供摘要校验。
 - [数学算法说明](docs/algorithm.md) 给出算法方案；[代码契合度与八组基准状态](docs/results/algorithm-benchmark-audit-20261219.md) 区分部分实现、缺项与未测结果。完整方案尚未实现或验证。
 - [文献调研、创新边界与投稿定位](docs/related-work.md) 对照环段互换、构象交叉、模板复用和条件流等先例，说明哪些结论仍缺乏证据。
 - [实验协议草案](docs/experiment_protocol.md) 区分共同任务比较、化学空间覆盖和自研消融；任务、数据与预算尚未冻结。
