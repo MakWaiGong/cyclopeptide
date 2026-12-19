@@ -13,7 +13,7 @@ not detached; caller-owned differentiable feature encoders are not supported.
 
 Scoring uses trajectory_loss's *training mode* with autograd enabled, including
 validation; validation is run on a separate model copy, not eval/no_grad.
-Only the three built-in CPU architectures with their standard deterministic
+Only the four built-in CPU architectures with their standard deterministic
 submodules and no user hooks are supported. Training is not concurrency-safe:
 the CPU torch RNG is process-global and is temporarily seeded and restored.
 No concurrent torch RNG use, model mutation or callback activity is supported.
@@ -24,6 +24,11 @@ closed if they are unavailable. The caller must prevent concurrent registration
 or removal of hooks; the check is not atomic with model execution. The model,
 records and callbacks must be trusted ordinary objects; this is not a sandbox
 for monkey-patched instances, hostile deepcopy, or callbacks registering hooks.
+Transformer checks inspect current structure, not object history or weight
+provenance; equivalent standard replacements cannot be distinguished. Validation
+and execution are not atomic, and caller side effects are not transactional.
+Rule-tuple and edge-order string subclasses are accepted for constructor
+compatibility only as trusted ordinary objects, not as a sandbox for overrides.
 """
 from copy import deepcopy
 from dataclasses import dataclass
@@ -36,6 +41,7 @@ from torch import nn
 from .torch_proposal import TorchGraphProposal
 from .torch_edge_proposal import TorchEdgeGraphProposal
 from .torch_bound_proposal import TorchBoundGraphProposal
+from .torch_graph_transformer import TorchGraphTransformerProposal, _GraphAttentionLayer
 from .torch_trajectory import Trajectory, trajectory_loss
 
 
@@ -67,6 +73,9 @@ def _records(records, label):
 
 def _check_model(model):
     classes = (TorchGraphProposal, TorchEdgeGraphProposal, TorchBoundGraphProposal)
+    if type(model) is TorchGraphTransformerProposal:
+        _check_transformer(model)
+        return
     if type(model) not in classes:
         raise ValueError("model must be an exact built-in proposal class")
     expected = {"type_embedding": nn.Embedding, "action_embedding": nn.Embedding,
@@ -89,6 +98,184 @@ def _check_model(model):
     if not params or any(p.device.type != "cpu" for p in params):
         raise ValueError("only CPU models are supported")
     if not any(p.requires_grad for p in params):
+        raise ValueError("model must have trainable parameters")
+    _finite(params, "parameter")
+
+
+def _check_transformer(model):
+    """Inspect the current exact tree without constructing or seeding a model."""
+    def invalid():
+        raise ValueError("Transformer must have standard deterministic submodules and consistent metadata")
+
+    dims = tuple(getattr(model, name, None) for name in
+                 ("num_unit_types", "num_action_categories", "node_feature_dim",
+                  "condition_dim", "max_ports", "num_layers", "num_heads"))
+    if any(type(value) is not int for value in dims):
+        invalid()
+    units, actions, features, condition, ports, layers, heads = dims
+    if units < 1 or actions < 1 or min(features, condition, ports) < 0 or layers < 1 or heads < 1:
+        invalid()
+    rules = getattr(model, "_rules", None)
+    if (not isinstance(rules, tuple) or not rules or
+            any(type(rule) is not str or not rule for rule in rules) or
+            len(set(rules)) != len(rules) or
+            not isinstance(getattr(model, "_edge_order_semantics", None), str) or
+            model._edge_order_semantics not in ("ordered", "undirected")):
+        invalid()
+    port_state = getattr(model, "_ports_state", None)
+    type_state = getattr(model, "_type_ids_state", None)
+    if (type(port_state) is not tuple or not port_state or type(type_state) is not tuple or
+            any(type(item) is not tuple or len(item) != 2 or
+                type(item[0]) is not str or not item[0] or type(item[1]) is not tuple or
+                len(item[1]) > ports or
+                any(type(port) is not str or not port for port in item[1]) or
+                len(set(item[1])) != len(item[1]) for item in port_state) or
+            any(type(item) is not tuple or len(item) != 2 or
+                type(item[0]) is not str or not item[0] or type(item[1]) is not int or
+                not 0 <= item[1] < units for item in type_state)):
+        invalid()
+    port_names = tuple(item[0] for item in port_state)
+    type_names = tuple(item[0] for item in type_state)
+    if (port_names != tuple(sorted(set(port_names))) or port_names != type_names or
+            len({item[1] for item in type_state}) != len(type_state)):
+        invalid()
+    registered_layers = model._modules.get("layers")
+    if (type(registered_layers) is not nn.ModuleList or
+            len(registered_layers._modules) != layers):
+        invalid()
+
+    # Follow _modules directly: named_modules() deduplicates aliases, and skips
+    # None entries. Exact ordered child keys also preserve Sequential execution.
+    root_children = {"type_embedding": nn.Embedding, "action_embedding": nn.Embedding,
+                     "node_encoder": nn.Linear, "score": nn.Sequential,
+                     "layers": nn.ModuleList}
+    specs = {"": (TorchGraphTransformerProposal, root_children),
+             "score": (nn.Sequential, {"0": nn.Linear, "1": nn.Tanh, "2": nn.Linear}),
+             "layers": (nn.ModuleList, {str(i): _GraphAttentionLayer for i in range(layers)})}
+    for name, cls in root_children.items():
+        if name not in specs:
+            specs[name] = (cls, {})
+    for name, cls in specs["score"][1].items():
+        specs["score." + name] = (cls, {})
+    attention_children = {"query": nn.Linear, "key": nn.Linear, "value": nn.Linear,
+                          "output": nn.Linear, "norm_attention": nn.LayerNorm,
+                          "feed_forward": nn.Sequential, "norm_ff": nn.LayerNorm}
+    for i in range(layers):
+        prefix = f"layers.{i}"
+        specs[prefix] = (_GraphAttentionLayer, attention_children)
+        for name, cls in attention_children.items():
+            specs[prefix + "." + name] = (cls, {})
+        ff = prefix + ".feed_forward"
+        ff_children = {"0": nn.Linear, "1": nn.GELU, "2": nn.Linear}
+        specs[ff] = (nn.Sequential, ff_children)
+        for name, cls in ff_children.items():
+            specs[ff + "." + name] = (cls, {})
+
+    actual = {"": model}
+    seen_modules = set()
+    pending = [""]
+    while pending:
+        path = pending.pop()
+        module = actual[path]
+        cls, children = specs[path]
+        if type(module) is not cls or id(module) in seen_modules:
+            invalid()
+        seen_modules.add(id(module))
+        if (not isinstance(module._modules, dict) or
+                tuple(module._modules) != tuple(children) or
+                any(name in module.__dict__ for name in children) or
+                type(module.training) is not bool or module._buffers or
+                getattr(module, "_compiled_call_impl", None) is not None or
+                any(name in module.__dict__ for name in
+                    ("forward", "train", "_edge_messages", "_call_impl", "_wrapped_call_impl",
+                     "parameters", "named_parameters", "modules", "named_modules", "children",
+                     "named_children", "get_extra_state", "_validate_edge_state", "__deepcopy__")) or
+                any(value for name, value in module.__dict__.items() if name.endswith("_hooks"))):
+            invalid()
+        for name in children:
+            child_path = name if not path else path + "." + name
+            actual[child_path] = module._modules[name]
+            pending.append(child_path)
+
+    hidden = getattr(actual["type_embedding"], "embedding_dim", None)
+    if type(hidden) is not int or hidden < 2 or hidden % heads:
+        invalid()
+    edge_dim = 2 * ports + len(rules) + 4
+    parameter_shapes = {}
+
+    def embedding(path, count):
+        module = actual[path]
+        if (type(module.num_embeddings) is not int or module.num_embeddings != count or
+                type(module.embedding_dim) is not int or module.embedding_dim != hidden or
+                module.padding_idx is not None or module.max_norm is not None or
+                module.norm_type != 2.0 or module.scale_grad_by_freq is not False or
+                module.sparse is not False):
+            invalid()
+        parameter_shapes[path] = {"weight": (count, hidden)}
+
+    def linear(path, inputs, outputs):
+        module = actual[path]
+        if (type(module.in_features) is not int or module.in_features != inputs or
+                type(module.out_features) is not int or module.out_features != outputs):
+            invalid()
+        parameter_shapes[path] = {"weight": (outputs, inputs), "bias": (outputs,)}
+
+    def norm(path):
+        module = actual[path]
+        if (module.normalized_shape != (hidden,) or module.eps != 1e-5 or
+                module.elementwise_affine is not True):
+            invalid()
+        parameter_shapes[path] = {"weight": (hidden,), "bias": (hidden,)}
+
+    embedding("type_embedding", units)
+    embedding("action_embedding", actions)
+    linear("node_encoder", hidden + ports + features, hidden)
+    linear("score.0", 3 * hidden + condition, hidden)
+    linear("score.2", hidden, 1)
+    for i in range(layers):
+        prefix = f"layers.{i}"
+        layer = actual[prefix]
+        if (type(layer.hidden_dim) is not int or layer.hidden_dim != hidden or
+                type(layer.num_heads) is not int or layer.num_heads != heads or
+                type(layer.head_dim) is not int or layer.head_dim != hidden // heads):
+            invalid()
+        for name in ("query", "key", "value"):
+            linear(prefix + "." + name, 2 * hidden + edge_dim, hidden)
+        linear(prefix + ".output", hidden, hidden)
+        norm(prefix + ".norm_attention")
+        linear(prefix + ".feed_forward.0", hidden, 4 * hidden)
+        if actual[prefix + ".feed_forward.1"].approximate != "none":
+            invalid()
+        linear(prefix + ".feed_forward.2", 4 * hidden, hidden)
+        norm(prefix + ".norm_ff")
+
+    params, identities, storages = [], set(), set()
+    dtype = None
+    for path, module in actual.items():
+        shapes = parameter_shapes.get(path, {})
+        if not isinstance(module._parameters, dict) or set(module._parameters) != set(shapes):
+            invalid()
+        for name, shape in shapes.items():
+            param = module._parameters[name]
+            if (name in module.__dict__ or type(param) is not nn.Parameter or
+                    tuple(param.shape) != shape or param.layout != torch.strided or
+                    param.device.type != "cpu" or not param.is_floating_point() or
+                    not param.is_leaf or id(param) in identities or
+                    getattr(param, "_backward_hooks", None) or
+                    getattr(param, "_post_accumulate_grad_hooks", None)):
+                invalid()
+            if dtype is None:
+                dtype = param.dtype
+            if param.dtype != dtype or dtype not in (torch.float16, torch.bfloat16,
+                                                     torch.float32, torch.float64):
+                invalid()
+            storage = param.untyped_storage().data_ptr()
+            if storage in storages:
+                invalid()
+            identities.add(id(param))
+            storages.add(storage)
+            params.append(param)
+    if not params or not any(param.requires_grad for param in params):
         raise ValueError("model must have trainable parameters")
     _finite(params, "parameter")
 

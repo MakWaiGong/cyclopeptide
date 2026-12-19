@@ -6,6 +6,7 @@ snapshot, not evidence of its provenance, chemical correctness or absence of
 endpoint leakage. No alias or value check can establish those properties.
 """
 
+from collections import Counter
 from dataclasses import dataclass, fields
 import math
 
@@ -121,6 +122,13 @@ def chiral_cfm_loss(model, *, condition, vocabularies, bond_categories,
     mask freezes coordinates. Both branches are evaluated even when alpha is 0
     or 1. All losses retain autograd history; exceptions propagate.
 
+    Even when called directly with a ChiralCondition, before either forward
+    pass this function rejects complete exact inclusion of either endpoint in
+    the selected target rows, counting duplicate coordinate rows in model dtype.
+    This is only a local heuristic: it cannot authenticate provenance or detect
+    partial, transformed or encoded leakage, and may conservatively reject
+    coincidental complete matches.
+
     Returned [K] bool masks describe geometry at each interpolated position in
     the condition's tetrahedron order, not endpoint chirality or a pass/fail
     result. Degenerate intermediate centers are allowed and masked by the model.
@@ -186,6 +194,18 @@ def chiral_cfm_loss(model, *, condition, vocabularies, bond_categories,
     if (shared.atom_types.shape[0] != n or shared.atom_types.device != start_global.device or
             shared.target_coordinates.dtype != start_global.dtype):
         raise ValueError('condition must match the coordinate count, dtype and device')
+    parameter = model.atom_embedding.weight
+    if start_global.dtype != parameter.dtype or start_global.device != parameter.device:
+        raise ValueError('coordinates must match model dtype and device')
+    # Compare only the selected, validated snapshot values visible to the model.
+    # Counter subtraction preserves duplicate multiplicities for each endpoint.
+    selected = shared.target_coordinates[shared.interface_mask]
+    target_rows = Counter(tuple(row) for row in selected.detach().cpu().tolist())
+    for endpoint, name in ((endpoint_global, 'endpoint_global'),
+                           (endpoint_repair, 'endpoint_repair')):
+        endpoint_rows = Counter(tuple(row) for row in endpoint.detach().cpu().tolist())
+        if not (endpoint_rows - target_rows):
+            raise ValueError(f'selected target contains every {name} coordinate in model dtype')
     # Check only target rows that the model is permitted to inspect. Membership
     # detects unused embedding IDs, but cannot authenticate what an ID means.
     encoded = (

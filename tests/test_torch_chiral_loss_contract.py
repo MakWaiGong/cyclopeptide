@@ -4,6 +4,7 @@ import sys
 import unittest
 from dataclasses import fields, replace
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 try:
@@ -193,3 +194,85 @@ class ChiralLossContractTests(unittest.TestCase):
         self.condition.bond_types[0] = 2
         with self.assertRaisesRegex(ValueError, 'bond_types.*bond categories'):
             self.loss()
+
+    def condition_with_target_rows(self, coordinates, mask=None):
+        count = coordinates.shape[0]
+        if mask is None:
+            mask = torch.ones(count, dtype=torch.bool)
+        return replace(
+            self.condition, target_coordinates=coordinates,
+            target_elements=torch.zeros(count, dtype=torch.long),
+            target_residues=torch.zeros(count, dtype=torch.long),
+            interface_mask=mask,
+        )
+
+    def test_each_endpoint_complete_reordered_inclusion_rejected_before_forward(self):
+        for name in ('endpoint_global', 'endpoint_repair'):
+            with self.subTest(endpoint=name):
+                endpoint = self.args[name]
+                # The selected target is a strict superset in a different order.
+                target = torch.cat((endpoint[[2, 0, 3, 1]],
+                                    torch.tensor([[9., 8., 7.]], dtype=torch.double)))
+                condition = self.condition_with_target_rows(target)
+                with patch.object(self.model, 'forward', wraps=self.model.forward) as forward:
+                    with self.assertRaisesRegex(ValueError, name):
+                        self.loss(condition=condition)
+                    forward.assert_not_called()
+
+    def test_endpoint_inclusion_counts_duplicate_rows(self):
+        for name in ('endpoint_global', 'endpoint_repair'):
+            with self.subTest(endpoint=name):
+                endpoint = self.args[name].clone()
+                endpoint[1] = endpoint[0]
+                # One copy is insufficient even though the set of rows matches.
+                unique_rows = endpoint[[2, 0, 3]]
+                condition = self.condition_with_target_rows(unique_rows)
+                with patch.object(self.model, 'forward', wraps=self.model.forward) as forward:
+                    self.loss(condition=condition, **{name: endpoint})
+                    self.assertEqual(forward.call_count, 2)
+                # A second copy completes the multiset, irrespective of order.
+                complete = torch.cat((unique_rows, endpoint[[1]]))
+                condition = self.condition_with_target_rows(complete)
+                with patch.object(self.model, 'forward', wraps=self.model.forward) as forward:
+                    with self.assertRaisesRegex(ValueError, name):
+                        self.loss(condition=condition, **{name: endpoint})
+                    forward.assert_not_called()
+
+    def test_unselected_endpoint_row_does_not_complete_visible_target(self):
+        for name in ('endpoint_global', 'endpoint_repair'):
+            with self.subTest(endpoint=name):
+                endpoint = self.args[name]
+                condition = self.condition_with_target_rows(
+                    endpoint[[2, 0, 3, 1]],
+                    mask=torch.tensor([True, True, True, False]),
+                )
+                with patch.object(self.model, 'forward', wraps=self.model.forward) as forward:
+                    self.loss(condition=condition)
+                    self.assertEqual(forward.call_count, 2)
+
+    def test_tensor_values_are_compared_in_actual_model_dtype(self):
+        endpoint = self.args['endpoint_global']
+        target = endpoint.clone()
+        # These existing double tensors differ, although narrowing them to
+        # float32 produces identical values. They must not be treated as equal.
+        target[0, 0] += 2 ** -30
+        self.assertFalse(torch.equal(target, endpoint))
+        self.assertTrue(torch.equal(target.float(), endpoint.float()))
+        condition = self.condition_with_target_rows(target)
+        with patch.object(self.model, 'forward', wraps=self.model.forward) as forward:
+            self.loss(condition=condition)
+            self.assertEqual(forward.call_count, 2)
+
+        # Once the actual model and input tensors are float32, the rounded
+        # collision is real and must be rejected before either model call.
+        self.model.float()
+        float_args = {
+            key: value.float() if isinstance(value, torch.Tensor) and value.is_floating_point()
+            else value for key, value in self.args.items()
+        }
+        float_condition = self.condition_with_target_rows(target.float())
+        float_args['condition'] = float_condition
+        with patch.object(self.model, 'forward', wraps=self.model.forward) as forward:
+            with self.assertRaisesRegex(ValueError, 'endpoint_global'):
+                chiral_cfm_loss(self.model, **float_args)
+            forward.assert_not_called()

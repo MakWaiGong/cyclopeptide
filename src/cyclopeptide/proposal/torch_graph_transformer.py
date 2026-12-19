@@ -39,9 +39,9 @@ complete-graph checks and any interpretation of categories.
 
 This file documents an architecture and information budget, not trained weights
 or experimental results. The trajectory loss and inference adapter have a
-compatible superclass/forward contract, but their integration, any training,
-split, condition construction and evaluation have not been run here. The
-existing exact-type trajectory trainer does not automatically accept this class.
+compatible superclass/forward contract; the trajectory trainer also includes
+an explicit structure-checking path for this class. Their integration, any
+training, split, condition construction and evaluation have not been run here.
 """
 
 import math
