@@ -86,6 +86,89 @@ def assert_snapshot(test, model, saved):
 
 @unittest.skipIf(torch is None, "torch is not installed")
 class TestTrajectoryTraining(unittest.TestCase):
+    def test_global_module_hooks_fail_closed_without_side_effects(self):
+        module = torch.nn.modules.module
+        cases = (
+            ("register_module_forward_pre_hook", "_global_forward_pre_hooks"),
+            ("register_module_forward_hook", "_global_forward_hooks"),
+            ("register_module_full_backward_pre_hook", "_global_backward_pre_hooks"),
+            ("register_module_full_backward_hook", "_global_backward_hooks"),
+            ("register_module_module_registration_hook", "_global_module_registration_hooks"),
+            ("register_module_parameter_registration_hook", "_global_parameter_registration_hooks"),
+            ("register_module_buffer_registration_hook", "_global_buffer_registration_hooks"),
+        )
+        for version in (1, 2, 3):
+            for register_name, registry_name in cases:
+                with self.subTest(version=version, hook=register_name):
+                    model = make_model(version)
+                    model.eval()
+                    next(model.parameters()).grad = torch.ones_like(next(model.parameters()))
+                    saved = snapshot(model)
+                    external = torch.nn.Parameter(torch.tensor([0.25]))
+                    external.grad = torch.tensor([3.0])
+                    rng = torch.get_rng_state().clone()
+                    calls = []
+                    def hook(*args):
+                        calls.append(args)
+                        # A global forward hook could otherwise connect this leaf.
+                        if register_name == "register_module_forward_hook":
+                            return args[-1] + external
+                    handle = getattr(module, register_name)(hook)
+                    try:
+                        registry = getattr(module, registry_name)
+                        self.assertIs(registry[handle.id], hook)
+                        with patch.object(training, "trajectory_loss") as loss, \
+                             patch.object(torch.optim.SGD, "step") as step:
+                            with self.assertRaisesRegex(ValueError, "global module hooks"):
+                                run(model)
+                        loss.assert_not_called()
+                        step.assert_not_called()
+                        self.assertEqual(calls, [])
+                        self.assertIs(registry[handle.id], hook)
+                        self.assertTrue(torch.equal(external.detach(), torch.tensor([0.25])))
+                        self.assertTrue(torch.equal(external.grad, torch.tensor([3.0])))
+                        self.assertTrue(torch.equal(rng, torch.get_rng_state()))
+                        assert_snapshot(self, model, saved)
+                    finally:
+                        handle.remove()
+
+    def test_hooks_registered_during_input_copy_are_rejected(self):
+        model = make_model()
+        saved = snapshot(model)
+        rng = torch.get_rng_state().clone()
+        handles = []
+        def hook(*args):
+            raise AssertionError("hook must not run")
+        class CopyRegistersHook:
+            def __deepcopy__(self, memo):
+                torch.rand(1)
+                handles.append(torch.nn.modules.module.register_module_forward_hook(hook))
+                return self
+        train = record("a", "x", ADD)
+        train = replace(train, trajectory=replace(train.trajectory, protein=CopyRegistersHook()))
+        try:
+            with patch.object(training, "trajectory_loss") as loss:
+                with self.assertRaisesRegex(ValueError, "global module hooks"):
+                    run(model, train=[train])
+            loss.assert_not_called()
+            self.assertEqual(len(handles), 1)
+            self.assertIs(torch.nn.modules.module._global_forward_hooks[handles[0].id], hook)
+            self.assertTrue(torch.equal(rng, torch.get_rng_state()))
+            assert_snapshot(self, model, saved)
+        finally:
+            for handle in handles:
+                handle.remove()
+
+    def test_missing_global_hook_registry_fails_closed(self):
+        model = make_model()
+        saved = snapshot(model)
+        rng = torch.get_rng_state().clone()
+        with patch.object(torch.nn.modules.module, "_global_forward_hooks", None):
+            with self.assertRaisesRegex(RuntimeError, "cannot inspect"):
+                run(model)
+        self.assertTrue(torch.equal(rng, torch.get_rng_state()))
+        assert_snapshot(self, model, saved)
+
     def test_versions_selection_replay_and_unchanged_inputs(self):
         for version in (1, 2, 3):
             with self.subTest(version=version):

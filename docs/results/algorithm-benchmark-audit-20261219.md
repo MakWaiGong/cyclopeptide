@@ -15,10 +15,12 @@
 | 正反交及变异 | 部分 | 构件交叉、[mutation.py](../../src/cyclopeptide/chemistry/mutation.py) 和 [fragment_edit.py](../../src/cyclopeptide/chemistry/fragment_edit.py) 支持显式片段及桥边编辑；真实化学规则、自动接缝搜索与完整变异仍未完成。 |
 | 后代坐标初值与条件流 | 部分 | [flow/core.py](../../src/cyclopeptide/flow/core.py) 与 [placement.py](../../src/cyclopeptide/flow/placement.py) 提供数值核心及距离约束粗摆放；[torch_velocity.py](../../src/cyclopeptide/flow/torch_velocity.py) 为 PyTorch 神经速度场原型。模型只通过了合成验证，不编码完整供体定向形状或手性，尚无真实训练权重或正式生成能力。 |
 | 界面和几何终点评分 | 部分 | [geometry.py](../../src/cyclopeptide/scoring/geometry.py) 为固定参数几何评分原型，缺完整化学、立体化学、势能项及校准，不能作为正式基准的独立计分器。 |
-| 擂台及 Pareto 留存 | 部分 | [selection.py](../../src/cyclopeptide/evolution/selection.py) 和 [generation.py](../../src/cyclopeptide/evolution/generation.py) 实现外部回调驱动的有预算单代选择；身份规范化、跨代缓存和真实模型调用仍由调用方负责。 |
+| 擂台及 Pareto 留存 | 部分 | [selection.py](../../src/cyclopeptide/evolution/selection.py) 和 [generation.py](../../src/cyclopeptide/evolution/generation.py) 实现外部回调驱动的有预算单代选择；另有[受限构象去重原语](../conformer-dedup.md)，但尚未接入轮末选择。身份规范化、可信立体标签、跨代缓存和真实模型调用仍由调用方负责。 |
 | 全流程训练、推理和消融 | 部分 | [training_data.py](../../src/cyclopeptide/flow/training_data.py) 构造合成全局/修复训练对，[torch_training.py](../../src/cyclopeptide/flow/torch_training.py) 支持训练/验证分离和双分支损失；[图轨迹训练原语](../graph-trajectory-training.md) 仅在受限 CPU 模型和合成轨迹上测试。未验证输入原子身份、同源去重和真实数据来源。修复起点直接由终点扰动生成，记录的随机种子及尺度可能使终点可被逆算，只能作重建诊断，不能作为盲测生成输入。尚无真实数据训练的目标条件生成器；合成测试不能替代模型运行。 |
 
 本地镜像中的算法文档是 210 行版本；GitHub 在前次核查时的 `926bd766564d61f2ee322b2e24be3a66e2d0ad34` 中算法文档是更详细的 302 行版本。两者不应互相覆盖；同步时保留 GitHub 版本。本审计区分了该版本所要求的原子展开、合法性、训练网络及评分与目前原型之间的缺口。
+
+条件流训练器现在将记录迭代和训练放在 PyTorch CPU 随机状态恢复范围内，但记录生成仍以调用前状态为起点，单靠训练种子不能重放随机输入；其他随机源及并发访问不受其管理。为防止模型钩子在验证中修改状态或将梯度传播到外部对象，训练器现在拒绝模型子类、自定义子模块和已安装的实例或 PyTorch 模块全局钩子。这是有意收紧先前接口，不是对不可信输入的沙箱，也不解决测试信息经数据内容泄漏的问题。
 
 ## 八组 Benchmark 当前状态
 

@@ -18,11 +18,16 @@ submodules and no user hooks are supported. Training is not concurrency-safe:
 the CPU torch RNG is process-global and is temporarily seeded and restored.
 No concurrent torch RNG use, model mutation or callback activity is supported.
 This is a training primitive, not evidence of real-data or chemical validity.
-The model, records and callbacks must be trusted ordinary objects; this is not
-a sandbox for monkey-patched instances, hostile deepcopy or global hooks.
+Registered PyTorch global module forward, backward and registration hooks are
+rejected, not cleared. This check uses PyTorch private hook registries and fails
+closed if they are unavailable. The caller must prevent concurrent registration
+or removal of hooks; the check is not atomic with model execution. The model,
+records and callbacks must be trusted ordinary objects; this is not a sandbox
+for monkey-patched instances, hostile deepcopy, or callbacks registering hooks.
 """
 from copy import deepcopy
 from dataclasses import dataclass
+from collections.abc import Mapping
 import math
 
 import torch
@@ -94,6 +99,26 @@ def _finite(values, label):
             raise ValueError(f"non-finite {label}")
 
 
+def _check_global_module_hooks():
+    # Private registries are the only available way to observe all registered
+    # global module hooks without removing them. Refuse unknown torch layouts.
+    module = torch.nn.modules.module
+    names = ("_global_forward_pre_hooks", "_global_forward_hooks",
+             "_global_backward_pre_hooks", "_global_backward_hooks",
+             "_global_module_registration_hooks", "_global_parameter_registration_hooks",
+             "_global_buffer_registration_hooks")
+    discovered = {name for name in vars(module) if name.startswith("_global_")
+                  and name.endswith("_hooks")}
+    if discovered != set(names):
+        raise RuntimeError("cannot inspect PyTorch global module hooks")
+    for name in names:
+        registry = getattr(module, name, None)
+        if not isinstance(registry, Mapping):
+            raise RuntimeError("cannot inspect PyTorch global module hooks")
+        if registry:
+            raise ValueError("global module hooks are unsupported")
+
+
 def _score(model, trajectories, callbacks, features):
     # trajectory_loss itself requires enabled autograd and sets training=True.
     # Isolate both scoring passes from the update model and each other.
@@ -147,9 +172,13 @@ def train_trajectory(model, train_records, val_records, callbacks, features, *,
 
     with torch.random.fork_rng(devices=[]):
         torch.random.default_generator.manual_seed(seed)
+        # Registration hooks can themselves be triggered during copying; reject
+        # before copying and again after all caller-owned data have been copied.
+        _check_global_module_hooks()
         work = deepcopy(model)
         train_items = deepcopy(tuple(r.trajectory for r in train))
         val_items = deepcopy(tuple(r.trajectory for r in val))
+        _check_global_module_hooks()
         optimizer = torch.optim.SGD((p for p in work.parameters() if p.requires_grad),
                                     lr=learning_rate)
         train_losses, val_losses = [], []
