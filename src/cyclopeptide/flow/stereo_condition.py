@@ -12,9 +12,9 @@ neighbors; it does not assert that these are all of the center's graph neighbors
 For a four-neighbor center the caller must explicitly select and order three and
 document the convention, including how the omitted neighbor is accounted for;
 no neighbor is selected implicitly. The direction value is not a CIP R/S label,
-and no conversion from R/S is provided or implied. Independent endpoint
-stereochemical verification remains necessary. This object is not integrated
-with a network or the geometric primitive.
+and no conversion from R/S is provided or implied. An experimental inference
+adapter passes these declarations to the orientation-conditioned network;
+independent endpoint stereochemical verification remains necessary.
 """
 
 from dataclasses import dataclass
