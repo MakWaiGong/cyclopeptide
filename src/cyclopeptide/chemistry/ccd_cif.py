@@ -24,18 +24,23 @@ class CIFRow:
     fields: Tuple[Tuple[str, str], ...]
 
     def get(self, tag: str) -> Optional[str]:
+        found = None
+        matched = False
         for name, token in self.fields:
             if name.lower() == tag.lower():
-                return token
-        return None
+                if matched:
+                    raise ValueError(f"duplicate CIF tag: {tag!r}")
+                found = token
+                matched = True
+        return found
 
 
 @dataclass(frozen=True)
 class CCDParsedCIF:
     """Uninterpreted CCD categories bound to caller input and its SHA-256.
 
-    ``bonds`` is None when the entire bond category is absent, not a claim
-    that the component has no bonds. Each row preserves every input field in
+    ``atoms`` or ``bonds`` is None when that category is absent, not a claim
+    that the component has no atoms or bonds. Each row preserves every input field in
     that category, including optional charge, aromaticity and stereo tokens.
     These labels are annotations, not validated chemical or stereo properties.
     The digest binds bytes only; it does not authenticate a CCD source.
@@ -46,7 +51,7 @@ class CCDParsedCIF:
     raw_bytes: bytes = field(repr=False)
     block_name: str
     component: CIFRow
-    atoms: Tuple[CIFRow, ...]
+    atoms: Optional[Tuple[CIFRow, ...]]
     bonds: Optional[Tuple[CIFRow, ...]]
 
 
@@ -77,10 +82,15 @@ def _category(block, prefix):
     if len(loops) > 1 or (pairs and loops):
         raise ValueError(f"{prefix} must be a single loop or a set of pairs")
     if pairs:
+        names = [tag.lower() for tag, _ in pairs]
+        if len(names) != len(set(names)):
+            raise ValueError(f"{prefix} contains duplicate tags")
         return (CIFRow(tuple(pairs)),)
     if not loops:
         return None
     tags, values = loops[0]
+    if len(tags) != len({tag.lower() for tag in tags}):
+        raise ValueError(f"{prefix} contains duplicate tags")
     if not tags or not values or len(values) % len(tags):
         raise ValueError(f"{prefix} loop has no complete rows")
     width = len(tags)
@@ -90,21 +100,12 @@ def _category(block, prefix):
     )
 
 
-def _required(row, tag):
+def _known_identity(cif, row, tag):
+    """Decode a nonempty identity without treating a CIF null as a name."""
     token = row.get(tag)
-    if token is None:
-        raise ValueError(f"missing required CIF field {tag}")
-    return token
-
-
-def _identity(cif, token, tag):
-    # Check null *before* unquoting: quoted '?' and '.' are ordinary strings.
-    if token in ("?", "."):
-        raise ValueError(f"{tag} must not be an unquoted CIF null")
-    value = cif.as_string(token)
-    if not value:
-        raise ValueError(f"{tag} must not be empty")
-    return value
+    if token is None or token in ("?", "."):
+        return None
+    return cif.as_string(token) or None
 
 
 def parse_ccd_cif(raw_bytes: bytes, *, ccd_id: str) -> CCDParsedCIF:
@@ -112,10 +113,11 @@ def parse_ccd_cif(raw_bytes: bytes, *, ccd_id: str) -> CCDParsedCIF:
 
     ``raw_bytes`` must be the uncompressed CIF bytes and ``ccd_id`` the exact
     decoded component identifier and block name; no normalization is performed.
-    Required atom columns are comp_id, atom_id and type_symbol. If the bond
-    category exists, comp_id, atom_id_1, atom_id_2 and value_order are required.
-    An absent bond category remains None. Unknown optional fields are simply
-    absent from a row, and can be distinguished using ``row.get(full_tag)``.
+    Exactly one component row with a matching known _chem_comp.id is required.
+    Atom and bond identities and other fields may be absent or unknown; no
+    value is filled in. An absent atom or bond category remains None. Absent
+    fields can be distinguished using ``row.get(full_tag)``. Empty decoded
+    identities are retained as raw tokens but cannot identify a row or endpoint.
     Raises ImportError if the optional Gemmi dependency is unavailable;
     malformed CIF errors from Gemmi propagate. Structural conflicts raise
     ValueError. Presence of element and bond-order tags does not establish that
@@ -143,39 +145,37 @@ def parse_ccd_cif(raw_bytes: bytes, *, ccd_id: str) -> CCDParsedCIF:
     if components is None or len(components) != 1:
         raise ValueError("CCD CIF must contain exactly one _chem_comp row")
     component = components[0]
-    component_id = _identity(cif, _required(component, "_chem_comp.id"), "_chem_comp.id")
-    if component_id != ccd_id:
+    component_id = _known_identity(cif, component, "_chem_comp.id")
+    if component_id is None or component_id != ccd_id:
         raise ValueError("_chem_comp.id does not match the requested CCD id")
 
     atoms = _category(block, "_chem_comp_atom.")
-    if not atoms:
-        raise ValueError("missing _chem_comp_atom category")
     atom_ids = set()
-    for row in atoms:
-        comp = _identity(cif, _required(row, "_chem_comp_atom.comp_id"), "_chem_comp_atom.comp_id")
-        if comp != ccd_id:
-            raise ValueError("atom comp_id does not match the requested CCD id")
-        atom_id = _identity(cif, _required(row, "_chem_comp_atom.atom_id"), "_chem_comp_atom.atom_id")
-        _required(row, "_chem_comp_atom.type_symbol")
-        if atom_id in atom_ids:
-            raise ValueError(f"duplicate atom_id: {atom_id!r}")
-        atom_ids.add(atom_id)
+    if atoms is not None:
+        for row in atoms:
+            comp = _known_identity(cif, row, "_chem_comp_atom.comp_id")
+            if comp is not None and comp != ccd_id:
+                raise ValueError("atom comp_id does not match the requested CCD id")
+            atom_id = _known_identity(cif, row, "_chem_comp_atom.atom_id")
+            if atom_id is not None:
+                if atom_id in atom_ids:
+                    raise ValueError(f"duplicate atom_id: {atom_id!r}")
+                atom_ids.add(atom_id)
 
     bonds = _category(block, "_chem_comp_bond.")
     seen_bonds = set()
     if bonds is not None:
         for row in bonds:
-            comp = _identity(cif, _required(row, "_chem_comp_bond.comp_id"), "_chem_comp_bond.comp_id")
-            if comp != ccd_id:
+            comp = _known_identity(cif, row, "_chem_comp_bond.comp_id")
+            if comp is not None and comp != ccd_id:
                 raise ValueError("bond comp_id does not match the requested CCD id")
-            first = _identity(cif, _required(row, "_chem_comp_bond.atom_id_1"), "_chem_comp_bond.atom_id_1")
-            second = _identity(cif, _required(row, "_chem_comp_bond.atom_id_2"), "_chem_comp_bond.atom_id_2")
-            _required(row, "_chem_comp_bond.value_order")
+            first = _known_identity(cif, row, "_chem_comp_bond.atom_id_1")
+            second = _known_identity(cif, row, "_chem_comp_bond.atom_id_2")
+            if first is None or second is None:
+                continue
             if first == second:
                 raise ValueError("bond endpoints must differ")
             endpoints = frozenset((first, second))
-            if not endpoints <= atom_ids:
-                raise ValueError("bond references an unknown atom")
             if endpoints in seen_bonds:
                 raise ValueError("duplicate bond endpoints")
             seen_bonds.add(endpoints)

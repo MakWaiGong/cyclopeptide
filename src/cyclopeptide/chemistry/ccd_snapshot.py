@@ -33,7 +33,10 @@ def load_ccd_snapshot(source: CCDSourceRecord, *, path) -> CCDSnapshot:
     The required path is a caller-supplied string or string-valued PathLike,
     independent of ``source.raw_snapshot_ref``. File errors propagate as
     OSError; a digest mismatch raises ValueError. No decoding, decompression,
-    CIF parsing or scientific inference is performed.
+    CIF parsing or scientific inference is performed. Reading consumes the
+    supplied stream until EOF with no size limit; the caller must ensure it is
+    a bounded ordinary file. Reads can update filesystem access metadata, and
+    failures do not return the captured bytes.
     """
 
     if not isinstance(source, CCDSourceRecord):
