@@ -137,11 +137,11 @@ def _snapshot(example):
         raise ValueError("target coordinates must not equal the complete peptide endpoint")
     graph = _graph(example.graph, len(endpoint))
     interface = _indices(example.interface_indices, len(target), "interface_indices")
-    # Catch an exact copy of every endpoint row hidden among interface atoms,
-    # including reordered rows and duplicate coordinates. This is only a narrow
-    # sanity check: it cannot detect transformed, encoded or partial leakage.
-    if not (Counter(endpoint) - Counter(target[i] for i in interface)):
-        raise ValueError("interface contains every clean endpoint coordinate")
+    # The full target (not only the interface subset) is passed as a condition.
+    # Catch exact copies anywhere in it, including reordered and duplicate rows.
+    # This narrow check cannot detect transformed, encoded or partial leakage.
+    if not (Counter(endpoint) - Counter(target)):
+        raise ValueError("target contains every clean endpoint coordinate")
     retained = _indices(example.retained_indices, len(endpoint), "retained_indices")
     if len(retained) == len(endpoint):
         raise ValueError("retained_indices must leave a nonempty selected fragment")

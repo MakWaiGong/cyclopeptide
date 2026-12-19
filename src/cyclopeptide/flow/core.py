@@ -204,6 +204,13 @@ def integrate(start: Sequence[Sequence[float]], condition: FlowCondition, veloci
     if method not in ("euler", "rk4"):
         raise ValueError("method must be 'euler' or 'rk4'")
     frozen = deepcopy(condition)
+    # Some conditional fields carry an initial-state contract (e.g. retained
+    # coordinates). Validate it once, not at later integration stages.
+    start_validator = getattr(velocity, "validate_start", None)
+    if start_validator is not None:
+        if not callable(start_validator):
+            raise ValueError("velocity validate_start must be callable")
+        start_validator(x, deepcopy(frozen))
 
     def evaluate(state: Coordinates, t: float) -> Coordinates:
         local = deepcopy(frozen)

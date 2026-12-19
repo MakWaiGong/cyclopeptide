@@ -180,6 +180,8 @@ class RepairVelocityTests(unittest.TestCase):
         conflict["retained_coordinates"] = (END[2], START[0])
         with self.assertRaises(ValueError):
             model.loss_and_gradient((TrainingSample(START, END, .5, FlowCondition(graph(), conflict)),))
+        with self.assertRaisesRegex(ValueError, 'retained coordinates'):
+            integrate(START, FlowCondition(graph(), conflict), model, 2)
         with self.assertRaises(ValueError):
             model(START, .5, FlowCondition(None, c.data))
         for bad in ((0,) * 13, (0,) * 13 + (float("inf"),)):

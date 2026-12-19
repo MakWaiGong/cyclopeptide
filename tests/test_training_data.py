@@ -133,7 +133,16 @@ class TrainingDataTests(unittest.TestCase):
         fields = dict(e.__dict__)
         fields['target_coordinates'] = list(reversed(e.endpoint)) + [[99, 99, 99]]
         fields['interface_indices'] = [0, 1, 2]
-        with self.assertRaisesRegex(ValueError, 'interface contains every'):
+        with self.assertRaisesRegex(ValueError, 'target contains every'):
+            build_training_pairs([LabeledStructure(**fields)],
+                                 {"train": ["p1"], "val": [], "test": []}, seed=1)
+
+    def test_noninterface_target_cannot_embed_clean_endpoint(self):
+        e = example()
+        fields = dict(e.__dict__)
+        fields['target_coordinates'] = [[99, 99, 99]] + e.endpoint
+        fields['interface_indices'] = [0]
+        with self.assertRaisesRegex(ValueError, 'target contains every'):
             build_training_pairs([LabeledStructure(**fields)],
                                  {"train": ["p1"], "val": [], "test": []}, seed=1)
 

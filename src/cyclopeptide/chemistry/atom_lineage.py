@@ -5,8 +5,10 @@ validity, graph isomorphism, or equivalence of atom names across templates.
 Donor atoms deliberately remain unmapped: the repair flow must supply their own
 initial positions and noise. Unit identifiers are local to each graph.
 """
-from .expansion import AtomGraph
-from .subgraph import Lineage
+from dataclasses import dataclass
+
+from .expansion import AtomGraph, expand_units
+from .subgraph import Lineage, inherit_subgraph
 
 
 def _index(graph, label):
@@ -92,3 +94,36 @@ def inherited_base_atom_indices(parent: AtomGraph, child: AtomGraph, lineage: Li
     if _bonds(parent, parent_ids, {i: i for i in parent_ids}) != _bonds(child, set(result), result):
         raise ValueError('retained atom bonds differ')
     return result
+
+
+@dataclass(frozen=True)
+class MappedCrossover:
+    """Graphs and mapping produced by a single, internally linked operation."""
+    unit_graph: object
+    parent_atoms: AtomGraph
+    child_atoms: AtomGraph
+    lineage: Lineage
+    # Tuple form makes the returned mapping immutable.
+    inherited_pairs: tuple[tuple[int, int], ...]
+
+
+def crossover_with_atom_mapping(base, donor, remove, take, seams, templates,
+                                connection_orders, *, compatibility, validate_graph):
+    """Construct and expand one crossover before resolving its own lineage.
+
+    The low-level mapping function accepts externally supplied lineage and cannot
+    detect another structurally identical operation; prefer this single-call
+    interface when creating a child. Validators must explicitly accept the child.
+    This binds an operation's in-memory artifacts, not the identity or provenance
+    of externally supplied structures, templates, labels, or coordinates.
+    """
+    if not callable(compatibility) or not callable(validate_graph):
+        raise ValueError('edge and whole-graph validators must be callable')
+    result = inherit_subgraph(base, donor, remove, take, seams, compatibility)
+    if validate_graph(result.graph) is not True:
+        raise ValueError('child rejected by whole-graph validator')
+    parent_atoms = expand_units(base, templates, connection_orders)
+    child_atoms = expand_units(result.graph, templates, connection_orders)
+    mapping = inherited_base_atom_indices(parent_atoms, child_atoms, result.lineage)
+    return MappedCrossover(result.graph, parent_atoms, child_atoms, result.lineage,
+                           tuple(sorted(mapping.items())))

@@ -10,10 +10,10 @@
 
 | 方案要求 | 当前状态 | 证据和缺口 |
 |---|---|---|
-| 构件图、原子图和映射 | 部分 | [subgraph.py](../../src/cyclopeptide/chemistry/subgraph.py) 与 [expansion.py](../../src/cyclopeptide/chemistry/expansion.py) 实现显式模板展开及原子归属；缺可信模板库、价态/成环/立体化学完整判定和图规范化。 |
+| 构件图、原子图和映射 | 部分 | [subgraph.py](../../src/cyclopeptide/chemistry/subgraph.py)、[expansion.py](../../src/cyclopeptide/chemistry/expansion.py) 与 [topology.py](../../src/cyclopeptide/chemistry/topology.py) 实现显式模板展开、原子归属和保守成环检查；可选 [rdkit_validation.py](../../src/cyclopeptide/chemistry/rdkit_validation.py) 做价态/芳香性初筛。仍缺可信模板库、绝对立体化学和图规范化；单次交叉的绑定映射不验证外部结构或坐标的来源。 |
 | 靶点条件图提案与初代 | 部分 | [graph.py](../../src/cyclopeptide/proposal/graph.py) 实现外部合法掩码、采样与监督损失；动作空间、可训练条件图提案网络与初代流水线未完成。 |
-| 正反交及变异 | 部分 | 构件交叉和 [mutation.py](../../src/cyclopeptide/chemistry/mutation.py) 实现显式单构件替换及桥边操作；真实化学规则、自动接缝搜索、插删片段与完整变异仍未完成。 |
-| 后代坐标初值与条件流 | 部分 | [flow/core.py](../../src/cyclopeptide/flow/core.py) 提供数值核心；[repair_velocity.py](../../src/cyclopeptide/flow/repair_velocity.py) 为使用原子边、靶点界面及保留初值的 14 参数线性原型，不编码原子类型、片段形状、手性或真实化学；无真实训练权重、接缝粗摆放或正式生成能力。 |
+| 正反交及变异 | 部分 | 构件交叉、[mutation.py](../../src/cyclopeptide/chemistry/mutation.py) 和 [fragment_edit.py](../../src/cyclopeptide/chemistry/fragment_edit.py) 支持显式片段及桥边编辑；真实化学规则、自动接缝搜索与完整变异仍未完成。 |
+| 后代坐标初值与条件流 | 部分 | [flow/core.py](../../src/cyclopeptide/flow/core.py) 与 [placement.py](../../src/cyclopeptide/flow/placement.py) 提供数值核心及距离约束粗摆放；[torch_velocity.py](../../src/cyclopeptide/flow/torch_velocity.py) 为 PyTorch 神经速度场原型。模型只通过了合成验证，不编码完整供体定向形状或手性，尚无真实训练权重或正式生成能力。 |
 | 界面和几何终点评分 | 部分 | [geometry.py](../../src/cyclopeptide/scoring/geometry.py) 为固定参数几何评分原型，缺完整化学、立体化学、势能项及校准，不能作为正式基准的独立计分器。 |
 | 擂台及 Pareto 留存 | 部分 | [selection.py](../../src/cyclopeptide/evolution/selection.py) 和 [generation.py](../../src/cyclopeptide/evolution/generation.py) 实现外部回调驱动的有预算单代选择；身份规范化、跨代缓存和真实模型调用仍由调用方负责。 |
 | 全流程训练、推理和消融 | 部分 | [training_data.py](../../src/cyclopeptide/flow/training_data.py) 构造合成全局/修复训练对，并按提供的复合物 ID 隔离；未验证输入原子身份、同源去重和真实数据来源。修复起点直接由终点扰动生成，记录的随机种子及尺度可能使终点可被逆算，只能作重建诊断，不能作为盲测生成输入。尚无真实数据训练的目标条件生成器；合成测试不能替代模型运行。 |

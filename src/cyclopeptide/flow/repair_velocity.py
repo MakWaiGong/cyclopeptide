@@ -131,6 +131,13 @@ class RepairConditionalVelocity(GraphConditionalVelocity):
     def __call__(self, coordinates, time, condition):
         return self._predict(_repair_basis(coordinates, time, condition))
 
+    def validate_start(self, coordinates, condition):
+        """Check retained hints against the initial state, not later ODE states."""
+        start = _coordinates(coordinates, "start")
+        mode, retained, _ = _condition(start, condition)
+        if mode == "repair" and any(start[i] != point for i, point in retained.items()):
+            raise ValueError("retained coordinates must match the corresponding start rows")
+
     def loss_and_gradient(self, samples):
         """Equal-sample mean loss and exact gradient for supplied training pairs."""
         try:
@@ -145,9 +152,7 @@ class RepairConditionalVelocity(GraphConditionalVelocity):
                 if not isinstance(sample, TrainingSample):
                     raise ValueError("samples must contain TrainingSample instances")
                 start = _coordinates(sample.start, "start")
-                mode, retained, _ = _condition(start, sample.condition)
-                if mode == "repair" and any(start[i] != point for i, point in retained.items()):
-                    raise ValueError("retained coordinates must match the corresponding start rows")
+                self.validate_start(start, sample.condition)
                 position = linear_path(start, sample.endpoint, sample.time)
                 reference = target_velocity(start, sample.endpoint)
                 features = _repair_basis(position, sample.time, sample.condition)

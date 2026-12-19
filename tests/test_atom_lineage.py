@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from cyclopeptide.chemistry.atom_lineage import inherited_base_atom_indices
+from cyclopeptide.chemistry.atom_lineage import crossover_with_atom_mapping, inherited_base_atom_indices
 from cyclopeptide.chemistry.expansion import AtomGraph, AtomTemplate, TemplateBond, UnitTemplate, expand_units
 from cyclopeptide.chemistry.subgraph import Edge, Endpoint, Seam, Unit, UnitGraph, inherit_subgraph
 from cyclopeptide.flow import repair_initial
@@ -30,6 +30,21 @@ def build():
 
 
 class AtomLineageTests(unittest.TestCase):
+    def test_single_operation_binds_lineage_to_created_child(self):
+        atom = UnitTemplate('R', (AtomTemplate('a', 'C'),), (), (), '')
+        base = UnitGraph((Unit('a', 'R', '', ()), Unit('b', 'R', '', ())), ())
+        donor = UnitGraph((), ())
+        kwargs = dict(templates={('R', ''): atom}, connection_orders={},
+                      compatibility=lambda *args: True, validate_graph=lambda graph: True)
+        first = crossover_with_atom_mapping(base, donor, frozenset({'a'}), frozenset(), (), **kwargs)
+        second = crossover_with_atom_mapping(base, donor, frozenset({'b'}), frozenset(), (), **kwargs)
+        self.assertEqual(first.unit_graph, second.unit_graph)
+        self.assertEqual(first.inherited_pairs, ((0, 1),))
+        self.assertEqual(second.inherited_pairs, ((0, 0),))
+        kwargs['validate_graph'] = lambda graph: False
+        with self.assertRaisesRegex(ValueError, 'whole-graph'):
+            crossover_with_atom_mapping(base, donor, frozenset({'a'}), frozenset(), (), **kwargs)
+
     def test_parent_index_mapping_reordered_units_and_repair(self):
         parent, child, lineage = build()
         mapping = inherited_base_atom_indices(parent, child, lineage)
