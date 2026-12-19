@@ -21,12 +21,18 @@ class TorchVelocityAdapter:
         self.model = model
         self.element_types = self._vocab(element_types, model.num_atom_types, 'element_types')
         self.bond_types = self._vocab(bond_types, model.num_bond_types, 'bond_types')
+        model.check_vocabulary(self.element_types, self.bond_types)
 
     @staticmethod
     def _vocab(value, limit, name):
         if not isinstance(value, dict) or not value:
             raise ValueError(f'{name} must be a nonempty dictionary')
         result = dict(value)
+        if name == 'element_types' and any(type(k) is not str or not k.strip() for k in result):
+            raise ValueError('element_types keys must be nonempty element strings')
+        if name == 'bond_types' and any(type(k) not in (int, float) or k not in (1, 1.5, 2, 3)
+                                        for k in result):
+            raise ValueError('bond_types keys must be supported numeric bond orders')
         if any(type(v) is not int or not 0 <= v < limit for v in result.values()):
             raise ValueError(f'{name} indices are invalid')
         if len(set(result.values())) != len(result):
@@ -40,6 +46,9 @@ class TorchVelocityAdapter:
             raise ValueError('retained coordinates must match the corresponding start rows')
 
     def __call__(self, coordinates, time, condition):
+        # Model bindings and public adapter dictionaries may have changed since
+        # construction; refuse a stale or edited semantic mapping at every call.
+        self.model.check_vocabulary(self.element_types, self.bond_types)
         x = _coordinates(coordinates, 'coordinates')
         mode, retained, selected = _condition(x, condition)
         graph = selected.graph

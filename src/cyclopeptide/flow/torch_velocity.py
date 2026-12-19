@@ -68,6 +68,8 @@ class TorchAtomVelocity(nn.Module):
                 raise ValueError(f"{name} must be a positive integer")
         self.num_atom_types = num_atom_types
         self.num_bond_types = num_bond_types
+        self._element_vocabulary = None
+        self._bond_vocabulary = None
         self.atom_embedding = nn.Embedding(num_atom_types, hidden)
         self.bond_embedding = nn.Embedding(num_bond_types, hidden)
         self.node = _mlp(hidden + 3, hidden, hidden)
@@ -76,6 +78,74 @@ class TorchAtomVelocity(nn.Module):
         self.edge_weight = _mlp(3 * hidden + 1, hidden, 1)
         self.interface_weight = _mlp(hidden + 1, hidden, 1)
         self.retained_weight = _mlp(hidden + 1, hidden, 1)
+
+    def bind_vocabulary(self, element_types, bond_types):
+        """Bind explicit training encodings; an existing binding cannot change.
+
+        Unbound models remain useful for low-level synthetic experiments, but
+        callers must not treat their categorical IDs as semantically verified.
+        State dictionaries include the binding; callers must still authenticate
+        checkpoint provenance and avoid loading untrusted serialized files.
+        Loading requires vocabulary state even with ``strict=False``, including
+        when this module is nested in another module. Invalid vocabulary state is
+        rejected before this module's parameters are copied. This is not a
+        transaction: other parameter errors or an enclosing module may leave
+        partial changes. Load into a fresh model and publish it only on success.
+        """
+        elements, bonds = self._validated_vocabularies(element_types, bond_types)
+        self._element_vocabulary, self._bond_vocabulary = elements, bonds
+
+    def _validated_vocabularies(self, element_types, bond_types):
+        if not isinstance(element_types, dict) or not element_types or any(
+                type(k) is not str or not k.strip() for k in element_types):
+            raise ValueError('element vocabulary must contain nonempty string keys')
+        if not isinstance(bond_types, dict) or not bond_types or any(
+                type(k) not in (int, float) or k not in (1, 1.5, 2, 3) for k in bond_types):
+            raise ValueError('bond vocabulary keys must be supported bond orders')
+        for vocab, limit in ((element_types, self.num_atom_types), (bond_types, self.num_bond_types)):
+            if any(type(v) is not int or not 0 <= v < limit for v in vocab.values()):
+                raise ValueError('vocabulary indices are invalid')
+            if len(set(vocab.values())) != len(vocab):
+                raise ValueError('vocabulary indices must be unique')
+        elements, bonds = dict(element_types), dict(bond_types)
+        if self._element_vocabulary is not None and (
+                self._element_vocabulary != elements or self._bond_vocabulary != bonds):
+            raise ValueError('vocabulary does not match model binding')
+        return elements, bonds
+
+    def check_vocabulary(self, element_types, bond_types):
+        if self._element_vocabulary is not None and (
+                self._element_vocabulary != element_types or self._bond_vocabulary != bond_types):
+            raise ValueError('vocabulary does not match model binding')
+
+    def get_extra_state(self):
+        return {'version': 1, 'elements': None if self._element_vocabulary is None else dict(self._element_vocabulary),
+                'bonds': None if self._bond_vocabulary is None else dict(self._bond_vocabulary)}
+
+    def _validated_extra_state(self, state):
+        if not isinstance(state, dict) or set(state) != {'version', 'elements', 'bonds'} or state['version'] != 1:
+            raise ValueError('invalid vocabulary state')
+        elements, bonds = state['elements'], state['bonds']
+        if elements is None and bonds is None:
+            if self._element_vocabulary is not None:
+                raise ValueError('cannot replace a bound vocabulary with an unbound state')
+            return None, None
+        return self._validated_vocabularies(elements, bonds)
+
+    def set_extra_state(self, state):
+        self._element_vocabulary, self._bond_vocabulary = self._validated_extra_state(state)
+
+    def _load_from_state_dict(self, state_dict, prefix, local_metadata, strict,
+                              missing_keys, unexpected_keys, error_msgs):
+        # PyTorch recursively calls this hook even when our model is a child.
+        # Refuse absent or incompatible metadata before it can copy this model's
+        # embeddings, including for load_state_dict(..., strict=False).
+        key = prefix + '_extra_state'
+        if key not in state_dict:
+            raise ValueError(f'missing vocabulary state: {key}')
+        self._validated_extra_state(state_dict[key])
+        super()._load_from_state_dict(state_dict, prefix, local_metadata, strict,
+                                      missing_keys, unexpected_keys, error_msgs)
 
     def forward(self, coordinates, atom_types, bond_index, bond_types, interface,
                 t, mode, retained_positions, retained_mask):

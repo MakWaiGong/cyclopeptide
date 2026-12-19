@@ -29,6 +29,16 @@ class CandidateFailure(Exception):
     """
 
 
+class CachedFailure(CandidateFailure):
+    """A previous candidate-specific failure served without a new score call."""
+
+
+@dataclass(frozen=True)
+class CachedScore:
+    """A validated prior score served without a new completed evaluation."""
+    scores: tuple[float, float]
+
+
 @dataclass(frozen=True)
 class Proposal:
     """A completed, unscored candidate and its immutable identity payload."""
@@ -130,8 +140,10 @@ def run_generation(
     Each attempt produces at most one proposal. A new identity is passed to the
     scorer at most once, including on CandidateFailure; subsequent occurrences
     are recorded as duplicates, not retried. Score failures count in score_calls
-    but not the completed-score limit; all attempts, including failures and
-    duplicates, count against max_attempts. The loop stops at either limit.
+    but not the completed-score limit; cached results wrapped as CachedScore are
+    eligible offspring but do not consume the new-score budget. CachedFailure
+    also consumes no score call. All attempts, including failures, cache hits
+    and duplicates, count against max_attempts. The loop stops at either limit.
     Locks are original input records, not copied or re-evaluated. A short parent
     pool does not itself prevent the caller from proposing a single-parent or
     independent candidate. Empty/short output is reported without padding.
@@ -163,7 +175,8 @@ def run_generation(
     offspring = []
     attempts = []
     score_calls = 0
-    while len(attempts) < max_attempts and len(offspring) < max_completed_scores:
+    completed_scores = 0
+    while len(attempts) < max_attempts and completed_scores < max_completed_scores:
         number = len(attempts) + 1
         try:
             proposal = propose(parents, number)
@@ -181,14 +194,24 @@ def run_generation(
         score_calls += 1
         try:
             scores = score(proposal)
+        except CachedFailure as exc:
+            score_calls -= 1
+            attempts.append(Attempt(number, "cached_failure", proposal.key, str(exc)))
+            continue
         except CandidateFailure as exc:
             attempts.append(Attempt(number, "score_failed", proposal.key, str(exc)))
             continue
+        cached = isinstance(scores, CachedScore)
+        if cached:
+            score_calls -= 1
+            scores = scores.scores
         interface, geometry = scores
         child = Individual(Candidate(proposal.graph_key, proposal.conformation_key,
                                      interface, geometry), proposal.identity)
         offspring.append(child)
-        attempts.append(Attempt(number, "scored", proposal.key))
+        if not cached:
+            completed_scores += 1
+        attempts.append(Attempt(number, "cached" if cached else "scored", proposal.key))
 
     retained = retain_population(pop_candidates, (i.candidate for i in offspring),
                                  lock_candidates, population_target)
@@ -199,6 +222,6 @@ def run_generation(
         offspring=tuple(offspring),
         population=tuple(all_individuals[c.key] for c in retained.selected),
         shortage=retained.shortage, attempts=tuple(attempts), score_calls=score_calls,
-        stop_reason=("completed_score_limit" if len(offspring) >= max_completed_scores
+        stop_reason=("completed_score_limit" if completed_scores >= max_completed_scores
                      else "attempt_limit"),
     )

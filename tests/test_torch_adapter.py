@@ -1,3 +1,4 @@
+import copy
 import sys
 import unittest
 from pathlib import Path
@@ -45,11 +46,72 @@ class TorchAdapterTests(unittest.TestCase):
         from cyclopeptide.flow.core import FlowCondition, integrate
         from cyclopeptide.flow.torch_adapter import TorchVelocityAdapter
         bad = TorchVelocityAdapter(self.model, element_types={'C': 0}, bond_types={1.: 0})
+        with self.assertRaisesRegex(ValueError, 'bond_types keys'):
+            TorchVelocityAdapter(self.model, element_types={'C': 0}, bond_types={True: 0})
         with self.assertRaisesRegex(ValueError, 'vocabulary'):
             bad(self.start, .5, self.cond)
         fields = dict(self.cond.data, retained_coordinates=((9., 0., 0.),))
         with self.assertRaisesRegex(ValueError, 'retained coordinates'):
             integrate(self.start, FlowCondition(self.graph, fields), self.adapter, 2)
+
+    def test_bound_model_rejects_swapped_vocabulary_after_state_copy(self):
+        from cyclopeptide.flow.torch_adapter import TorchVelocityAdapter
+        from cyclopeptide.flow.torch_velocity import TorchAtomVelocity
+        self.model.bind_vocabulary({'C': 0, 'N': 1}, {1.: 0})
+        with self.assertRaisesRegex(ValueError, 'model binding'):
+            TorchVelocityAdapter(self.model, element_types={'C': 1, 'N': 0}, bond_types={1.: 0})
+        restored = TorchAtomVelocity(2, 1, hidden=8).double()
+        restored.load_state_dict(self.model.state_dict())
+        adapter = TorchVelocityAdapter(restored, element_types={'C': 0, 'N': 1}, bond_types={1.: 0})
+        adapter.element_types['C'], adapter.element_types['N'] = 1, 0
+        with self.assertRaisesRegex(ValueError, 'model binding'):
+            adapter(self.start, .25, self.cond)
+        with self.assertRaisesRegex(ValueError, 'model binding'):
+            TorchVelocityAdapter(restored, element_types={'C': 1, 'N': 0}, bond_types={1.: 0})
+
+    def test_checkpoint_vocabulary_preflight_before_weight_copy(self):
+        from cyclopeptide.flow.torch_velocity import TorchAtomVelocity
+        for nested in (False, True):
+            for strict in (False, True):
+                for kind in ('missing', 'conflict', 'invalid', 'unbound'):
+                    with self.subTest(nested=nested, strict=strict, kind=kind):
+                        target = TorchAtomVelocity(2, 1, hidden=8).double()
+                        source = TorchAtomVelocity(2, 1, hidden=8).double()
+                        target.bind_vocabulary({'C': 0, 'N': 1}, {1.: 0})
+                        source.bind_vocabulary({'C': 1, 'N': 0}, {1.: 0})
+                        holder = torch.nn.Module()
+                        holder.add_module('velocity', target)
+                        source_holder = torch.nn.Module()
+                        source_holder.add_module('velocity', source)
+                        owner = holder if nested else target
+                        source_owner = source_holder if nested else source
+                        state = copy.deepcopy(source_owner.state_dict())
+                        key = 'velocity._extra_state' if nested else '_extra_state'
+                        if kind == 'missing':
+                            del state[key]
+                        elif kind == 'invalid':
+                            state[key] = {'version': 999, 'elements': {}, 'bonds': {}}
+                        elif kind == 'unbound':
+                            state[key] = {'version': 1, 'elements': None, 'bonds': None}
+                        before = copy.deepcopy(target.state_dict())
+                        with self.assertRaises(ValueError):
+                            owner.load_state_dict(state, strict=strict)
+                        after = target.state_dict()
+                        for name, expected in before.items():
+                            if isinstance(expected, torch.Tensor):
+                                self.assertTrue(torch.equal(after[name], expected), name)
+                            else:
+                                self.assertEqual(after[name], expected, name)
+
+    def test_nested_checkpoint_preserves_matching_binding(self):
+        from cyclopeptide.flow.torch_velocity import TorchAtomVelocity
+        source = torch.nn.Sequential(TorchAtomVelocity(2, 1, hidden=8).double())
+        source[0].bind_vocabulary({'C': 0, 'N': 1}, {1.: 0})
+        target = torch.nn.Sequential(TorchAtomVelocity(2, 1, hidden=8).double())
+        target.load_state_dict(source.state_dict())
+        self.assertEqual(target[0].get_extra_state(), source[0].get_extra_state())
+        for expected, actual in zip(source.parameters(), target.parameters()):
+            self.assertTrue(torch.equal(expected, actual))
 
 
 if __name__ == '__main__':
