@@ -7,7 +7,8 @@ context. Cached numbers are not evidence of molecular validity or binding.
 from dataclasses import dataclass
 from typing import Callable
 
-from .generation import CachedFailure, CachedScore, CandidateFailure, Individual, Proposal, run_generation
+from .generation import (CachedFailure, CachedScore, CandidateFailure, Individual, Proposal,
+                         _validate_conformer_dedup, run_generation)
 
 
 @dataclass(frozen=True)
@@ -33,7 +34,8 @@ def _positive_int(value, name, *, zero=False):
 
 def run_search(population, *, generations, population_target, parent_target,
                max_attempts, max_completed_scores, plan: Callable,
-               propose: Callable, score: Callable, allow_locked_breeding=True):
+               propose: Callable, score: Callable, allow_locked_breeding=True,
+               conformer_dedup=None):
     """Run bounded generations without recomputing an identical scored identity.
 
     `plan(g, population)` returns GenerationPlan with locked Individuals and
@@ -49,6 +51,15 @@ def run_search(population, *, generations, population_target, parent_target,
     reports physical score calls; cache hits do not consume its new-score budget.
     Initial duplicate individuals are collapsed before the first plan. Scope is
     one run_search call only.
+
+    ``conformer_dedup`` is an optional generation.ConformerDedupConfig passed
+    unchanged to every generation. Its metadata callback and any external state
+    it reads must be trusted, side-effect-free, and stable across the entire
+    search, consistent with each immutable identity and scoring context. Nearby
+    conformers never share cache entries: only exact keys and identity bytes
+    determine a cache hit. Static configuration checks run before any plan,
+    proposal, score, or metadata callback. Each generation also validates its
+    configuration. Late failures do not roll back earlier callbacks or scoring.
     """
     for value, name, zero in ((generations, 'generations', False),
                               (population_target, 'population_target', True),
@@ -60,6 +71,7 @@ def run_search(population, *, generations, population_target, parent_target,
         raise ValueError('plan, propose and score must be callable')
     if type(allow_locked_breeding) is not bool:
         raise ValueError('allow_locked_breeding must be bool')
+    _validate_conformer_dedup(conformer_dedup, population_target)
     try:
         population = tuple(population)
     except TypeError:
@@ -122,7 +134,8 @@ def run_search(population, *, generations, population_target, parent_target,
                                 max_completed_scores=max_completed_scores,
                                 propose=lambda parents, attempt: propose(generation, parents, attempt),
                                 score=cached_score,
-                                allow_locked_breeding=allow_locked_breeding)
+                                allow_locked_breeding=allow_locked_breeding,
+                                conformer_dedup=conformer_dedup)
         history.append(result)
         population = result.population
     return SearchResult(population, tuple(history), calls, hits, failures)

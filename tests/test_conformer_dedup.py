@@ -1,6 +1,10 @@
 """Synthetic tests only: no claim of chemical or stereochemical validation."""
 import math
 import itertools
+from decimal import Decimal
+from fractions import Fraction
+from numbers import Real
+import sys
 import unittest
 
 from cyclopeptide.evolution.conformer_dedup import (
@@ -143,6 +147,112 @@ class ConformerDedupTests(unittest.TestCase):
         nonzero = ((1e308, 1, 0), (-1e308, 0, 0))
         with self.assertRaisesRegex(ValueError, "difference"):
             run([c("a", points, symmetric), c("b", nonzero, symmetric)])
+
+    def test_exact_binary64_input_conversion_and_thresholds(self):
+        one = graph(("x",), ())
+        smallest = Fraction(1, 2**1074)
+        max_float = sys.float_info.max
+        exacts = (0, 2**53, 2**53 + 2, 2**1023, Fraction(1, 4),
+                  smallest, Fraction.from_float(max_float), 0.1, -0.0)
+        for value in exacts:
+            with self.subTest(value=value):
+                item = c("a", ((value, 0, 0),), one)
+                self.assertEqual(item.coordinates[0][0], float(value))
+                if value >= 0:
+                    run([], value)
+        invalid = (2**53 + 1, -(2**53 + 1), Fraction(1, 10),
+                   Fraction(1, 2**1075), Fraction(-1, 2**1075),
+                   Fraction(2**53 + 1, 2**53), 2**1024,
+                   Fraction.from_float(max_float) + 2**970)
+        for value in invalid:
+            with self.subTest(coordinate=value), self.assertRaisesRegex(ValueError, "representable"):
+                c("a", ((value, 0, 0),), one)
+            with self.subTest(threshold=value), self.assertRaisesRegex(ValueError, "representable"):
+                run([], value)
+        # Mixed int/float values are normalized only after exact conversion.
+        first = c("a", ((2**53, 0, 0),), one)
+        second = c("b", ((float(2**53 + 2), 0, 0),), one)
+        self.assertEqual(len(run([first, second], 0).retained), 2)
+        self.assertEqual(run([first, second], Fraction(2, 1)).merges[0].distance, 2)
+        a = c("a", ((0, 0, 0),), one)
+        b = c("b", ((1, 0, 0),), one)
+        self.assertEqual(len(run([a, b], Fraction(2**53 - 1, 2**53)).retained), 2)
+        with self.assertRaisesRegex(ValueError, "representable"):
+            run([a, b], Fraction(2**54 - 1, 2**54))
+        self.assertEqual(run([a, b], Fraction(1, 1)).merges[0].distance, 1)
+
+    def test_untrusted_numeric_types_are_rejected_without_conversion_or_equality(self):
+        class Liar:
+            def __float__(self):
+                raise AssertionError("must not convert foreign Real")
+            def __eq__(self, other):
+                raise AssertionError("must not trust foreign equality")
+        Real.register(Liar)
+        class EvilFloat(float):
+            def __float__(self):
+                raise AssertionError("must not convert subclass")
+            def __eq__(self, other):
+                raise AssertionError("must not trust subclass equality")
+        class EvilInt(int):
+            pass
+        class EvilFraction(Fraction):
+            pass
+        one = graph(("x",), ())
+        for value in (Liar(), EvilFloat(0), EvilInt(1), EvilFraction(1, 2), Decimal("0.5")):
+            with self.subTest(type=type(value).__name__), self.assertRaises(ValueError):
+                c("a", ((value, 0, 0),), one)
+            with self.subTest(threshold_type=type(value).__name__), self.assertRaises(ValueError):
+                run([], value)
+
+    def test_spoofed_string_subclasses_are_rejected(self):
+        class Liar(str):
+            def __eq__(self, other):
+                raise AssertionError("untrusted equality must not run")
+            def __hash__(self):
+                raise AssertionError("untrusted hash must not run")
+            def strip(self):
+                raise AssertionError("untrusted strip must not run")
+        fake = Liar("x")
+        for labels, edges in [((fake, "x"), ()),
+                              (("x", "x"), ((0, 1, fake),))]:
+            with self.subTest(labels=repr(labels), edges=repr(edges)), self.assertRaises(ValueError):
+                graph(labels, edges)
+        with self.assertRaises(ValueError):
+            Conformer(fake, "c", G, P)
+        with self.assertRaises(ValueError):
+            Conformer("g", fake, G, P)
+
+    def test_spoofed_integer_edge_indices_and_limits_are_rejected_first(self):
+        calls = []
+        class LiarInt(int):
+            def __hash__(self):
+                calls.append("hash")
+                return 999999  # disagrees with the hash of equal built-in int
+            def __eq__(self, other):
+                calls.append("eq")
+                return True
+            def __le__(self, other):
+                calls.append("le")
+                return True
+            def __ge__(self, other):
+                calls.append("ge")
+                return True
+
+        for edges in (((LiarInt(0), 1, "e"),), ((0, LiarInt(1), "e"),)):
+            with self.assertRaisesRegex(ValueError, "built-in int"):
+                graph(("x", "x", "x"), edges)
+        for kw in ({"max_nodes": LiarInt(10)}, {"max_attempts": LiarInt(1000)},
+                   {"target": LiarInt(1)}):
+            with self.assertRaisesRegex(ValueError, "built-in int"):
+                run([], **kw)
+        for kwargs in ({"max_nodes": LiarInt(3), "max_attempts": 20},
+                       {"max_nodes": 3, "max_attempts": LiarInt(20)}):
+            with self.assertRaisesRegex(ValueError, "built-in int"):
+                automorphisms(G, **kwargs)
+        self.assertEqual(calls, [])
+        ordinary = graph(("x", "x", "x"), ((0, 1, "e"),))
+        self.assertEqual(automorphisms(ordinary, max_nodes=3, max_attempts=100),
+                         ((0, 1, 2), (1, 0, 2)))
 
     def test_nontransitive_nearest_and_shortage(self):
         one = graph(("x",), ())

@@ -18,6 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Iterable
 
+from .conformer_dedup import Conformer, Merge, deduplicate
 from .selection import Candidate, SelectionResult, breeding_eligible, parent_pool, retain_population
 
 
@@ -86,7 +87,30 @@ class Attempt:
 
 
 @dataclass(frozen=True)
+class ConformerDedupConfig:
+    """Opt-in round-end deduplication using caller-certified structural metadata.
+
+    ``metadata`` receives each original scored Individual and returns a Conformer
+    with the same key. Its old/locked flags are ignored: provenance is derived
+    from the generation inputs. The callback must be pure and must faithfully
+    describe the structure covered by the Individual's identity and score.
+    Graph chemistry, numbered atoms, stereochemical certification, units, common
+    target frame and consistency with identity bytes are trusted, not verified.
+    """
+    metadata: Callable[[Individual], Conformer]
+    threshold: float
+    max_nodes: int
+    max_attempts: int
+
+
+@dataclass(frozen=True)
 class GenerationResult:
+    """One generation's result, including optional pre-selection merges.
+
+    Each merge's retained key is its representative at deduplication time. That
+    representative can itself be excluded by the subsequent Pareto selection;
+    a merge therefore does not guarantee that its retained key is in population.
+    """
     locked: tuple[Individual, ...]
     parents: tuple[Individual, ...]
     parent_shortage: int
@@ -96,6 +120,7 @@ class GenerationResult:
     attempts: tuple[Attempt, ...]
     score_calls: int
     stop_reason: str
+    merges: tuple[Merge, ...] = ()
 
 
 def _integer(value, name):
@@ -115,6 +140,22 @@ def _index(items: Iterable[Individual]):
     return result
 
 
+def _validate_conformer_dedup(config, target):
+    """Validate opt-in configuration; target=None checks only its callback.
+
+    The two-phase form preserves generation's existing validation order. A
+    caller with a validated population target should pass that target to check
+    the conformer primitive's static limits as well.
+    """
+    if config is None:
+        return
+    if not isinstance(config, ConformerDedupConfig) or not callable(config.metadata):
+        raise ValueError("conformer_dedup must have a callable metadata callback")
+    if target is not None:
+        deduplicate([], config.threshold, target=target, max_nodes=config.max_nodes,
+                    max_attempts=config.max_attempts)
+
+
 def run_generation(
     population: Iterable[Individual],
     locked: Iterable[Individual],
@@ -127,6 +168,7 @@ def run_generation(
     propose: Callable[[tuple[Individual, ...], int], Proposal],
     score: Callable[[Proposal], tuple[float, float]],
     allow_locked_breeding: bool = True,
+    conformer_dedup: ConformerDedupConfig | None = None,
 ) -> GenerationResult:
     """Run one generation with explicit tournaments and per-candidate callbacks.
 
@@ -147,6 +189,15 @@ def run_generation(
     Locks are original input records, not copied or re-evaluated. A short parent
     pool does not itself prevent the caller from proposing a single-parent or
     independent candidate. Empty/short output is reported without padding.
+
+    If enabled, deduplication runs only after the ordinary identity checks and
+    independent scoring, over all scored old and new individuals. Locked, then
+    old representatives take precedence; Pareto selection runs on survivors.
+    Scores and identity bytes are never transferred between nearby keys. This
+    uses the conformer primitive's fixed-frame and certification assumptions.
+    Metadata is trusted and must have no side effects. Failures, including late
+    metadata, locked-conflict or enumeration failures, do not roll back earlier
+    score calls. Static deduplication limits are validated before proposals.
     """
     for value, name in ((population_target, "population_target"),
                         (parent_target, "parent_target"),
@@ -155,6 +206,7 @@ def run_generation(
         _integer(value, name)
     if not callable(propose) or not callable(score):
         raise ValueError("propose and score must be callable")
+    _validate_conformer_dedup(conformer_dedup, None)
     pop = _index(population)
     locks = _index(locked)
     for key, item in locks.items():
@@ -169,6 +221,9 @@ def run_generation(
     pool: SelectionResult = parent_pool(tournaments, eligible=eligible, target=parent_target)
     parents = tuple(pop[c.key] for c in pool.selected)
     lock_originals = tuple(pop[c.key] for c in sorted(lock_candidates, key=lambda c: c.key))
+    # Check static arguments before callbacks; the actual graph and locked
+    # conflict checks necessarily happen after metadata and scoring.
+    _validate_conformer_dedup(conformer_dedup, population_target)
 
     # Includes failed evaluations: an evaluated identity is never evaluated twice.
     seen = {key: item.identity for key, item in pop.items()}
@@ -213,10 +268,29 @@ def run_generation(
             completed_scores += 1
         attempts.append(Attempt(number, "cached" if cached else "scored", proposal.key))
 
+    # Validate the complete scored population before any approximate filtering.
+    all_individuals = _index([*pop.values(), *offspring])
     retained = retain_population(pop_candidates, (i.candidate for i in offspring),
                                  lock_candidates, population_target)
-    all_individuals = dict(pop)
-    all_individuals.update((item.key, item) for item in offspring)
+    merges = ()
+    if conformer_dedup is not None:
+        conformers = []
+        for key, item in all_individuals.items():
+            metadata = conformer_dedup.metadata(item)
+            if not isinstance(metadata, Conformer) or metadata.key != key:
+                raise ValueError(f"conformer metadata must match individual {key!r}")
+            conformers.append(Conformer(*key, metadata.graph, metadata.coordinates,
+                                        old=key in pop, locked=key in locks))
+        dedup = deduplicate(conformers, conformer_dedup.threshold,
+                            target=population_target, max_nodes=conformer_dedup.max_nodes,
+                            max_attempts=conformer_dedup.max_attempts)
+        surviving = {item.key for item in dedup.retained}
+        retained = retain_population(
+            (item.candidate for key, item in pop.items() if key in surviving),
+            (item.candidate for item in offspring if item.key in surviving),
+            lock_candidates, population_target,
+        )
+        merges = dedup.merges
     return GenerationResult(
         locked=lock_originals, parents=parents, parent_shortage=pool.shortage,
         offspring=tuple(offspring),
@@ -224,4 +298,5 @@ def run_generation(
         shortage=retained.shortage, attempts=tuple(attempts), score_calls=score_calls,
         stop_reason=("completed_score_limit" if completed_scores >= max_completed_scores
                      else "attempt_limit"),
+        merges=merges,
     )

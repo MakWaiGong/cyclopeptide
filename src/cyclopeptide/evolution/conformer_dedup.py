@@ -11,10 +11,12 @@ or do not use this primitive. A caller's declaration is not verified here.
 This is not general chemical symmetry or stereochemistry handling. We neither
 infer chemistry nor canonicalize graphs across different graph keys. All
 comparisons use the entire explicitly labelled graph, not aligned peptides.
+Inputs must be trusted, ordinary data objects; type checks in this module are
+not a sandbox against arbitrary hostile Python objects.
 """
 from dataclasses import dataclass
+from fractions import Fraction
 from math import hypot, isfinite, sqrt
-from numbers import Real
 
 
 _MAX_NODES = 32
@@ -22,26 +24,36 @@ _MAX_ATTEMPTS = 1_000_000
 
 
 def _name(value, field):
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{field} must be a nonempty string")
+    if type(value) is not str or not value.strip():
+        raise ValueError(f"{field} must be a nonempty built-in str")
     return value
 
 
 def _integer(value, field, minimum, maximum):
-    if isinstance(value, bool) or not isinstance(value, int) or not minimum <= value <= maximum:
-        raise ValueError(f"{field} must be an integer in [{minimum}, {maximum}]")
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError(f"{field} must be a built-in int in [{minimum}, {maximum}]")
     return value
 
 
 def _real(value, field):
-    if isinstance(value, bool) or not isinstance(value, Real):
-        raise ValueError(f"{field} must be a finite real")
+    # Exact concrete types prevent a numeric subclass from spoofing equality,
+    # conversion or ratio methods. No third-party scalars are accepted implicitly.
+    if type(value) not in (float, int, Fraction):
+        raise ValueError(f"{field} must be a built-in float, int, or Fraction exactly representable as binary64")
     try:
         result = float(value)
     except (ValueError, OverflowError):
-        raise ValueError(f"{field} must be a finite real") from None
+        raise ValueError(f"{field} must be finite and exactly representable as binary64") from None
     if not isfinite(result):
-        raise ValueError(f"{field} must be a finite real")
+        raise ValueError(f"{field} must be finite and exactly representable as binary64")
+    if type(value) is not float:
+        numerator, denominator = result.as_integer_ratio()
+        if type(value) is int:
+            exact = numerator == value * denominator
+        else:
+            exact = numerator * value.denominator == value.numerator * denominator
+        if not exact:
+            raise ValueError(f"{field} must be finite and exactly representable as binary64")
     return result
 
 
@@ -50,7 +62,9 @@ class LabelledGraph:
     """An undirected simple graph with caller-defined string node/edge labels.
 
     Node numbers are tuple positions, starting at zero. Edges are (i, j, label)
-    with i < j; edge order must be lexicographic. Labels must encode every
+    with i < j; edge order must be lexicographic. Indices must be exact built-in
+    ints, not subclasses. Labels and graph/conformation keys must be exact
+    built-in str objects, not subclasses. Labels must encode every
     distinction that the caller wants preserved. A True declaration of
     ``stereo_automorphisms_certified`` is required for each graph: the caller
     certifies that *every* automorphism preserving these exact labels preserves
@@ -89,6 +103,12 @@ class LabelledGraph:
 
 @dataclass(frozen=True)
 class Conformer:
+    """Coordinates accept only exact builtin float, int, and Fraction types.
+
+    Integer and Fraction values must be exactly representable in binary64.
+    Subclasses and other numeric scalar types are rejected; callers must
+    explicitly validate and convert them themselves before constructing this.
+    """
     graph_key: str
     conformation_key: str
     graph: LabelledGraph
@@ -129,6 +149,7 @@ def automorphisms(graph, *, max_nodes, max_attempts):
     max_attempts counts every attempted source-to-target assignment, including
     rejected assignments, rather than just complete permutations. Both limits
     are per graph. They have hard ceilings of 32 nodes and 1,000,000 attempts.
+    Both budgets must be exact built-in ints, not subclasses.
     """
     if not isinstance(graph, LabelledGraph):
         raise ValueError("graph must be a LabelledGraph")
@@ -227,8 +248,12 @@ def deduplicate(conformers, threshold, *, target, max_nodes, max_attempts):
     Two locked items within threshold are an error. Different graph keys are
     never compared. `target` only reports shortage, it does not cap retained
     items or pad the result. Enumerating any graph beyond budget rejects the call.
+    Target and both budgets must be exact built-in ints, not subclasses.
     Threshold comparison uses computed floating-point RMSD without a tolerance;
     unrepresentable differences or norms raise rather than silently overflow.
+    Threshold has the same exact-input conversion and type rules as coordinates.
+    Even with exact input conversion, subsequent IEEE floating-point arithmetic
+    rounds; the computed RMSD and threshold decision are not mathematically exact.
     """
     threshold = _real(threshold, "threshold")
     if threshold < 0:
