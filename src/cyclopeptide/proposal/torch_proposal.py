@@ -134,11 +134,14 @@ def masked_cross_entropy(logits, legal_mask, target):
     """Stable differentiable scalar CE for one legal candidate index.
 
     Duplicate candidates are rejected by the scorer; this function operates on
-    already-validated logits. Mask before logsumexp, so masked entries receive
-    exactly zero gradient even if arbitrary finite logits were passed in.
+    already-validated logits. Masked entries may have arbitrary values and
+    receive exactly zero gradient. Supports float16, bfloat16, float32 and
+    float64 logits; a nonrepresentable loss is rejected.
     """
     if not isinstance(logits, torch.Tensor) or logits.ndim != 1 or not logits.is_floating_point() or logits.numel() == 0:
         raise ValueError("logits must be a nonempty floating vector")
+    if logits.dtype not in (torch.float16, torch.bfloat16, torch.float32, torch.float64):
+        raise ValueError("unsupported logits dtype")
     if not isinstance(legal_mask, torch.Tensor) or legal_mask.dtype != torch.bool or legal_mask.device != logits.device or legal_mask.shape != logits.shape or not bool(legal_mask.any()):
         raise ValueError("invalid legal mask")
     if type(target) is not int or not 0 <= target < logits.numel() or not bool(legal_mask[target]):
@@ -146,11 +149,24 @@ def masked_cross_entropy(logits, legal_mask, target):
     legal_logits = logits[legal_mask]
     if not bool(torch.isfinite(legal_logits).all()):
         raise ValueError("legal logits must be finite")
-    # log_softmax shifts before computing the normalizer, avoiding catastrophic
-    # cancellation when all legal logits share a very large common offset.
+    # Accumulate lower-precision inputs in float64, including differences that
+    # could overflow in their input dtype. Keep the returned dtype unchanged.
     legal_target = int(legal_mask[:target].sum().item())
-    loss = F.cross_entropy(legal_logits.unsqueeze(0),
-                           torch.tensor([legal_target], device=logits.device))
+    work = legal_logits.to(torch.float64)
+    target_logit = work[legal_target]
+    others = torch.cat((work[:legal_target], work[legal_target + 1:]))
+    if others.numel() == 0:
+        loss = target_logit * 0
+    else:
+        # Isolate the target so softplus preserves tiny losses and gradients.
+        # A detached shift avoids cancellation in the max class's gradient;
+        # the shifted exponent sum includes 1 and cannot underflow to zero.
+        shift = others.detach().max()
+        log_other = torch.log(torch.exp(others - shift).sum())
+        # A negative-infinite gap means an unrepresentably tiny loss; a
+        # positive-infinite gap is rejected by the finite check below.
+        loss = F.softplus((shift - target_logit) + log_other)
+    loss = loss.to(logits.dtype)
     if not bool(torch.isfinite(loss)):
         raise ValueError("cross entropy exceeds finite range")
     return loss

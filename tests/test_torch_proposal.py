@@ -1,4 +1,5 @@
 """Synthetic tests only: no claim of chemical legality or model performance."""
+import math
 import unittest
 
 try:
@@ -57,6 +58,96 @@ class TorchProposalTests(unittest.TestCase):
         self.assertAlmostEqual(equal_loss.item(), 0.69314718, places=6)
         equal_loss.backward()
         torch.testing.assert_close(huge.grad, torch.tensor([-0.5, 0.5]))
+
+    def test_cross_entropy_quantitative_loss_and_gradient(self):
+        # Independent scalar reference: remove the target from the sum and
+        # use fsum/log1p, rather than torch's cross entropy or softmax.
+        cases = [
+            (torch.float32, [0., 20.], 1),
+            (torch.float32, [-20., 0., -21., -23.], 1),
+            (torch.float64, [0., -40.], 0),
+            (torch.float64, [-40., 0., -41., -44.], 1),
+            (torch.float64, [2., -3., 1., 2.], 2),
+            (torch.float32, [1e30, 1e30, 1e30], 0),
+            (torch.float64, [1e300, 1e300, 1e300], 1),
+            (torch.float32, [0., 103.], 1),
+            (torch.float64, [0., 744.], 1),
+        ]
+        for dtype, values, target in cases:
+            with self.subTest(dtype=dtype, values=values, target=target):
+                logits = torch.tensor(values, dtype=dtype, requires_grad=True)
+                # Read back the actual represented input values.
+                actual_values = logits.detach().tolist()
+                maximum = max(actual_values)
+                terms = [math.exp(x - maximum) for x in actual_values]
+                total = math.fsum(terms)
+                other_sum = math.fsum(terms[i] for i in range(len(terms)) if i != target)
+                if actual_values[target] == maximum:
+                    expected_loss = math.log1p(other_sum)
+                else:
+                    expected_loss = (maximum - actual_values[target]) + math.log(total)
+                expected_grad = [t / total for t in terms]
+                expected_grad[target] = -other_sum / total
+                loss = masked_cross_entropy(logits, torch.ones(len(values), dtype=torch.bool), target)
+                loss.backward()
+                expected_loss = torch.tensor(expected_loss, dtype=dtype)
+                expected_grad = torch.tensor(expected_grad, dtype=dtype)
+                self.assertGreater(loss.item(), 0.)
+                self.assertLess(logits.grad[target].item(), 0.)
+                torch.testing.assert_close(loss, expected_loss, rtol=2e-6, atol=0)
+                torch.testing.assert_close(logits.grad, expected_grad, rtol=2e-6, atol=0)
+
+    def test_cross_entropy_masks_single_and_extreme_ranges(self):
+        for dtype in (torch.float32, torch.float64):
+            for invalid in (-float('inf'), float('inf'), float('nan'), 1e30):
+                with self.subTest(dtype=dtype, invalid=invalid):
+                    logits = torch.tensor([invalid, 0., 20., invalid], dtype=dtype, requires_grad=True)
+                    loss = masked_cross_entropy(logits, torch.tensor([False, True, True, False]), 2)
+                    loss.backward()
+                    expected = math.log1p(math.exp(-20.))
+                    self.assertAlmostEqual(loss.item() / expected, 1., places=6)
+                    self.assertEqual(logits.grad[[0, 3]].tolist(), [0., 0.])
+                    self.assertLess(logits.grad[2].item(), 0.)
+            single = torch.tensor([float('nan'), 5., -float('inf')], dtype=dtype, requires_grad=True)
+            loss = masked_cross_entropy(single, torch.tensor([False, True, False]), 1)
+            loss.backward()
+            self.assertEqual(loss.item(), 0.)
+            self.assertEqual(single.grad.tolist(), [0., 0., 0.])
+
+            limit = torch.finfo(dtype).max
+            for values, target, expected_grad in (
+                ([limit, limit], 0, [-0.5, 0.5]),
+                ([limit, -limit], 0, [0., 0.]),
+                ([limit, 0.], 1, [1., -1.]),
+                ([limit, limit, 0.], 2, [0.5, 0.5, -1.]),
+            ):
+                with self.subTest(dtype=dtype, values=values, target=target):
+                    logits = torch.tensor(values, dtype=dtype, requires_grad=True)
+                    loss = masked_cross_entropy(logits, torch.ones(len(values), dtype=torch.bool), target)
+                    self.assertTrue(torch.isfinite(loss))
+                    loss.backward()
+                    torch.testing.assert_close(logits.grad, torch.tensor(expected_grad, dtype=dtype), rtol=0, atol=0)
+            logits = torch.tensor([limit, -limit], dtype=dtype, requires_grad=True)
+            with self.assertRaisesRegex(ValueError, "exceeds finite range"):
+                masked_cross_entropy(logits, torch.tensor([True, True]), 1)
+
+    def test_cross_entropy_low_precision_cpu_and_float8_rejection(self):
+        for dtype in (torch.float16, torch.bfloat16):
+            with self.subTest(dtype=dtype):
+                logits = torch.tensor([0., 5., float('nan')], dtype=dtype, requires_grad=True)
+                loss = masked_cross_entropy(logits, torch.tensor([True, True, False]), 1)
+                loss.backward()
+                expected = math.exp(-5.) / (1. + math.exp(-5.))
+                self.assertEqual(loss.dtype, dtype)
+                torch.testing.assert_close(loss, torch.tensor(math.log1p(math.exp(-5.)), dtype=dtype), rtol=0, atol=0)
+                torch.testing.assert_close(logits.grad, torch.tensor([expected, -expected, 0.], dtype=dtype), rtol=0, atol=0)
+        for name in ("float8_e4m3fn", "float8_e4m3fnuz", "float8_e5m2", "float8_e5m2fnuz"):
+            dtype = getattr(torch, name, None)
+            if dtype is not None:
+                with self.subTest(dtype=dtype):
+                    logits = torch.tensor([0., 1.]).to(dtype)
+                    with self.assertRaisesRegex(ValueError, "unsupported logits dtype"):
+                        masked_cross_entropy(logits, torch.tensor([True, True]), 1)
 
     def test_permutations_and_equivalent_graph_edge_order(self):
         original = self.score()
