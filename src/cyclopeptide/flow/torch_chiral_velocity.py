@@ -22,8 +22,9 @@ from .torch_velocity import _finite, _float_like, _indices, _mlp, _tensor
 class TorchChiralAtomVelocity(nn.Module):
     """Learn a graph/typed-interface velocity with an oriented branch.
 
-    All constructor arguments are required. Vocabulary bindings are optional
-    metadata, not authenticated encoders; bind them explicitly before formal use.
+    All constructor arguments are required. Vocabulary and numeric bond-category
+    bindings are optional metadata, not authenticated encoders; bind them
+    explicitly before formal use, vocabularies first.
     One call contains one graph, no batching. ``forward`` returns velocity [N,3]
     and a bool validity mask [K] in the original tetrahedron row order.
 
@@ -80,6 +81,7 @@ class TorchChiralAtomVelocity(nn.Module):
         self.volume_eps = float(volume_eps)
         self.coordinate_unit = coordinate_unit
         self._vocabularies = None
+        self._bond_categories = None
         self.atom_embedding = nn.Embedding(num_atom_types, hidden)
         self.bond_embedding = nn.Embedding(num_bond_types, hidden)
         self.target_element_embedding = nn.Embedding(num_target_elements, hidden)
@@ -127,17 +129,46 @@ class TorchChiralAtomVelocity(nn.Module):
                                          target_elements=target_elements,
                                          target_residues=target_residues))
 
+    def _validate_bond_categories(self, value, vocabularies):
+        if vocabularies is None:
+            raise ValueError('vocabularies must be bound before bond categories')
+        if type(value) is not dict or not value:
+            raise ValueError('bond categories must be a nonempty dict')
+        if any(type(order) not in (int, float) or order not in (1, 1.5, 2, 3)
+               or type(category) is not str or not category.strip()
+               or category not in vocabularies['bonds']
+               for order, category in value.items()):
+            raise ValueError('bond categories must map supported numeric orders to bound bond categories')
+        if len(set(value.values())) != len(value):
+            raise ValueError('bond categories must be unique')
+        result = dict(value)
+        if self._bond_categories is not None and self._bond_categories != result:
+            raise ValueError('bond categories do not match the frozen binding')
+        return result
+
+    def bind_bond_categories(self, bond_categories):
+        """Freeze an explicit numeric-order mapping after binding vocabularies."""
+        self._bond_categories = self._validate_bond_categories(
+            bond_categories, self._vocabularies)
+
+    def check_bond_categories(self, bond_categories):
+        """Validate an explicit mapping and compare it to any existing binding."""
+        self._validate_bond_categories(bond_categories, self._vocabularies)
+
     def get_extra_state(self):
-        return {'version': 1, 'coordinate_unit': self.coordinate_unit,
+        return {'version': 2, 'coordinate_unit': self.coordinate_unit,
                 'length_eps': self.length_eps, 'area_eps': self.area_eps,
                 'volume_eps': self.volume_eps,
                 'vocabularies': None if self._vocabularies is None else
-                {key: dict(value) for key, value in self._vocabularies.items()}}
+                {key: dict(value) for key, value in self._vocabularies.items()},
+                'bond_categories': None if self._bond_categories is None else
+                dict(self._bond_categories)}
 
     def _validate_extra_state(self, state):
         if (type(state) is not dict or
-                set(state) != {'version', 'coordinate_unit', 'length_eps', 'area_eps', 'volume_eps', 'vocabularies'} or
-                type(state['version']) is not int or state['version'] != 1 or
+                set(state) != {'version', 'coordinate_unit', 'length_eps', 'area_eps',
+                               'volume_eps', 'vocabularies', 'bond_categories'} or
+                type(state['version']) is not int or state['version'] != 2 or
                 state['coordinate_unit'] != self.coordinate_unit or
                 state['length_eps'] != self.length_eps or state['area_eps'] != self.area_eps or
                 state['volume_eps'] != self.volume_eps):
@@ -146,11 +177,20 @@ class TorchChiralAtomVelocity(nn.Module):
         if vocabularies is None:
             if self._vocabularies is not None:
                 raise ValueError('cannot replace bound vocabularies with an unbound state')
-            return None
-        return self._validate_vocabularies(vocabularies)
+        else:
+            vocabularies = self._validate_vocabularies(vocabularies)
+        bond_categories = state['bond_categories']
+        if bond_categories is None:
+            if self._bond_categories is not None:
+                raise ValueError('cannot replace bound bond categories with an unbound state')
+        else:
+            bond_categories = self._validate_bond_categories(bond_categories, vocabularies)
+        return vocabularies, bond_categories
 
     def set_extra_state(self, state):
-        self._vocabularies = self._validate_extra_state(state)
+        vocabularies, bond_categories = self._validate_extra_state(state)
+        self._vocabularies = vocabularies
+        self._bond_categories = bond_categories
 
     def _load_from_state_dict(self, state_dict, prefix, local_metadata, strict,
                               missing_keys, unexpected_keys, error_msgs):
