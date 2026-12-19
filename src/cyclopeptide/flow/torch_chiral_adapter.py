@@ -242,26 +242,42 @@ class TorchChiralVelocityAdapter:
         if any(x[i] != position for i, position in retained.items()):
             raise ValueError('retained positions must match their start rows')
 
-    def __call__(self, coordinates, time, condition):
+    def _encode(self, inputs):
+        """Encode previously validated inputs identically for inference and training."""
         (x, graph, stereo, target, selected, mode, retained, atom_ids,
-         bond_ids, elements, residues) = self._inputs(coordinates, condition)
-        time = _time(time)
+         bond_ids, elements, residues) = inputs
         parameter = self.model.atom_embedding.weight
         device, dtype = parameter.device, parameter.dtype
         long = lambda value: torch.tensor(value, device=device, dtype=torch.long)
         floating = lambda value: torch.tensor(value, device=device, dtype=dtype)
         tetrahedra = tuple((row.center,) + row.neighbors for row in stereo.centers)
         signs = tuple(row.direction for row in stereo.centers)
-        edges = long([(bond.first, bond.second) for bond in graph.bonds]).reshape(-1, 2).T.contiguous()
-        retained_mask = torch.tensor([i in retained for i in range(len(x))], device=device, dtype=torch.bool)
-        retained_rows = [retained.get(i, (0.0, 0.0, 0.0)) for i in range(len(x))]
-        target_rows = [target.coordinates[i] for i in selected]
-        mask = torch.ones(len(selected), device=device, dtype=torch.bool)
+        shared = dict(
+            atom_types=long(atom_ids),
+            bond_index=long([(bond.first, bond.second) for bond in graph.bonds]).reshape(-1, 2).T.contiguous(),
+            bond_types=long(bond_ids),
+            target_coordinates=floating([target.coordinates[i] for i in selected]),
+            target_elements=long(elements), target_residues=long(residues),
+            interface_mask=torch.ones(len(selected), device=device, dtype=torch.bool),
+            tetrahedra=long(tetrahedra), target_sign=long(signs))
+        retained_mask = torch.tensor([i in retained for i in range(len(x))],
+                                     device=device, dtype=torch.bool)
+        retained_rows = floating([retained.get(i, (0.0, 0.0, 0.0)) for i in range(len(x))])
+        return shared, retained_rows, retained_mask, tetrahedra, signs
+
+    def __call__(self, coordinates, time, condition):
+        inputs = self._inputs(coordinates, condition)
+        time = _time(time)
+        x, _, _, _, _, mode, _, _, _, _, _ = inputs
+        shared, retained_rows, retained_mask, tetrahedra, signs = self._encode(inputs)
+        parameter = self.model.atom_embedding.weight
+        floating = lambda value: torch.tensor(value, device=parameter.device, dtype=parameter.dtype)
         with torch.no_grad():
             result, valid = self.model(
-                floating(x), long(atom_ids), edges, long(bond_ids), floating(target_rows),
-                long(elements), long(residues), mask, floating(time), mode,
-                floating(retained_rows), retained_mask, long(tetrahedra), long(signs))
+                floating(x), shared['atom_types'], shared['bond_index'], shared['bond_types'],
+                shared['target_coordinates'], shared['target_elements'], shared['target_residues'],
+                shared['interface_mask'], floating(time), mode, retained_rows, retained_mask,
+                shared['tetrahedra'], shared['target_sign'])
         if (not isinstance(valid, torch.Tensor) or valid.dtype != torch.bool or
                 tuple(valid.shape) != (len(tetrahedra),)):
             raise ValueError('model returned an invalid geometry-validity mask')
