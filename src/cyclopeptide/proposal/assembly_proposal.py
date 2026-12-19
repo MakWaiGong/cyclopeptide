@@ -1,9 +1,10 @@
 """Experimental scalar sampling over explicit immutable assembly states.
 
 This is independent of the older UnitGraph proposal API and is not a trained
-model or TorchGraphTransformer integration. Candidate enumeration, chemistry,
-feature provenance and equivalence are caller responsibilities. In particular,
-conditional policy acceptance is not authentication of chemical validity.
+model. A separate optional adapter can supply learned logits; it is not wired in
+automatically. Candidate enumeration, chemistry, feature provenance and
+equivalence are caller responsibilities. In particular, conditional policy
+acceptance is not authentication of chemical validity.
 
 All callbacks must be deterministic, pure and trusted; side effects, including
 mutations by callbacks or Random subclasses, cannot be rolled back. The sampler
