@@ -13,10 +13,10 @@
 | 构件图、原子图和映射 | 部分 | [subgraph.py](../../src/cyclopeptide/chemistry/subgraph.py) 与 [expansion.py](../../src/cyclopeptide/chemistry/expansion.py) 实现显式模板展开及原子归属；缺可信模板库、价态/成环/立体化学完整判定和图规范化。 |
 | 靶点条件图提案与初代 | 部分 | [graph.py](../../src/cyclopeptide/proposal/graph.py) 实现外部合法掩码、采样与监督损失；动作空间、可训练条件图提案网络与初代流水线未完成。 |
 | 正反交及变异 | 部分 | 构件交叉和 [mutation.py](../../src/cyclopeptide/chemistry/mutation.py) 实现显式单构件替换及桥边操作；真实化学规则、自动接缝搜索、插删片段与完整变异仍未完成。 |
-| 后代坐标初值与条件流 | 部分 | [flow/core.py](../../src/cyclopeptide/flow/core.py) 提供数值核心；[trainable.py](../../src/cyclopeptide/flow/trainable.py) 是仅使用靶点相对坐标的四参数合成原型，不读取图或真实化学，无真实训练权重、接缝粗摆放或正式生成能力。 |
+| 后代坐标初值与条件流 | 部分 | [flow/core.py](../../src/cyclopeptide/flow/core.py) 提供数值核心；[graph_velocity.py](../../src/cyclopeptide/flow/graph_velocity.py) 为利用原子边和靶点相对坐标的八参数线性原型，不编码原子类型、手性或真实化学；无真实训练权重、接缝粗摆放或正式生成能力。 |
 | 界面和几何终点评分 | 部分 | [geometry.py](../../src/cyclopeptide/scoring/geometry.py) 为固定参数几何评分原型，缺完整化学、立体化学、势能项及校准，不能作为正式基准的独立计分器。 |
 | 擂台及 Pareto 留存 | 部分 | [selection.py](../../src/cyclopeptide/evolution/selection.py) 和 [generation.py](../../src/cyclopeptide/evolution/generation.py) 实现外部回调驱动的有预算单代选择；身份规范化、跨代缓存和真实模型调用仍由调用方负责。 |
-| 全流程训练、推理和消融 | 缺失 | 尚无可运行的目标条件生成器；构件图原语、数值积分和合成测试不能替代模型运行。 |
+| 全流程训练、推理和消融 | 部分 | [training_data.py](../../src/cyclopeptide/flow/training_data.py) 构造合成全局/修复训练对，并按提供的复合物 ID 隔离；未验证输入原子身份、同源去重和真实数据来源。尚无真实数据训练的目标条件生成器；合成测试不能替代模型运行。 |
 
 本地镜像中的算法文档是 210 行版本；GitHub 在前次核查时的 `926bd766564d61f2ee322b2e24be3a66e2d0ad34` 中算法文档是更详细的 302 行版本。两者不应互相覆盖；同步时保留 GitHub 版本。本审计区分了该版本所要求的原子展开、合法性、训练网络及评分与目前原型之间的缺口。
 

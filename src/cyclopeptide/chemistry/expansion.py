@@ -105,6 +105,7 @@ class Atom:
     formal_charge: int
     stereochemistry: str
     unit_stereochemistry: str
+    unit_template: str
 
 
 @dataclass(frozen=True)
@@ -157,7 +158,8 @@ def expand_units(graph: UnitGraph, templates: Mapping[str, UnitTemplate],
             index = len(atoms)
             indices[(unit.id, atom.name)] = index
             atoms.append(Atom(index, unit.id, atom.name, atom.element,
-                              atom.formal_charge, atom.stereochemistry, unit.stereochemistry))
+                              atom.formal_charge, atom.stereochemistry, unit.stereochemistry,
+                              unit.template))
         for bond in template.bonds:
             bonds.append(Bond(indices[(unit.id, bond.first)], indices[(unit.id, bond.second)],
                               bond.order, 'template', 'template'))
