@@ -1,0 +1,45 @@
+group	label	ccd_id	status	note
+standard	L-Ala	ALA	unreviewed	
+standard	L-Arg	ARG	unreviewed	
+standard	L-Asn	ASN	unreviewed	
+standard	L-Asp	ASP	unreviewed	
+standard	L-Cys	CYS	unreviewed	
+standard	L-Gln	GLN	unreviewed	
+standard	L-Glu	GLU	unreviewed	
+standard	Gly	GLY	unreviewed	achiral
+standard	L-His	HIS	unreviewed	
+standard	L-Ile	ILE	unreviewed	stereochemistry_requires_review
+standard	L-Leu	LEU	unreviewed	
+standard	L-Lys	LYS	unreviewed	
+standard	L-Met	MET	unreviewed	
+standard	L-Phe	PHE	unreviewed	
+standard	L-Pro	PRO	unreviewed	
+standard	L-Ser	SER	unreviewed	
+standard	L-Thr	THR	unreviewed	stereochemistry_requires_review
+standard	L-Trp	TRP	unreviewed	
+standard	L-Tyr	TYR	unreviewed	
+standard	L-Val	VAL	unreviewed	
+d_candidate	D-Ala	DAL	unreviewed	
+d_candidate	D-Arg	DAR	unreviewed	
+d_candidate	D-Asn	DSG	unreviewed	
+d_candidate	D-Asp	DAS	unreviewed	
+d_candidate	D-Cys	DCY	unreviewed	
+d_candidate	D-Gln	DGN	unreviewed	
+d_candidate	D-Glu	DGL	unreviewed	
+d_candidate	D-His	DHI	unreviewed	
+d_candidate	D-Ile	DIL	unreviewed	both_stereocenters_require_review
+d_candidate	D-Leu	DLE	unreviewed	
+d_candidate	D-Lys	DLY	unreviewed	
+d_candidate	D-Met	MED	unreviewed	
+d_candidate	D-Phe	DPN	unreviewed	
+d_candidate	D-Pro	DPR	unreviewed	
+d_candidate	D-Ser	DSN	unreviewed	
+d_candidate	D-Thr	DTH	unreviewed	both_stereocenters_require_review
+d_candidate	D-Trp	DTR	unreviewed	
+d_candidate	D-Tyr	DTY	unreviewed	
+d_candidate	D-Val	DVA	unreviewed	
+other_candidate	L-Orn	ORN	unreviewed	
+other_candidate	L-alpha-Abu	ABA	unreviewed	not_Aib
+n_methyl_candidate	Sar	SAR	unreviewed	N-methyl-glycine
+n_methyl_candidate	NMe-L-Val	MVA	unreviewed	
+n_methyl_candidate	NMe-L-Leu	MLE	unreviewed	

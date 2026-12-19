@@ -1,0 +1,17 @@
+code	url	utc_time	http_status	bytes	sha256	failure_reason
+DAR	https://files.rcsb.org/ligands/download/DAR.cif	2026-12-19T11:32:44.7923371Z	200	7244	029e043bd7fa8aacf4e3b66c0506b1a28ebc91091c5eadba1259279e86890cfa	
+DSG	https://files.rcsb.org/ligands/download/DSG.cif	2026-12-19T11:32:45.4110121Z	200	5900	e27b9269f1e05455cb843aaa3b6145ff5b133d9551172d9e2265c1b1aabfded4	
+DAS	https://files.rcsb.org/ligands/download/DAS.cif	2026-12-19T11:32:45.8021372Z	200	5700	c2ea3c2dac4d47cd51a85e4d045086889d42fd9561b0097aab514479a45e48b3	
+DCY	https://files.rcsb.org/ligands/download/DCY.cif	2026-12-19T11:32:46.0958992Z	200	6277	c0fb630e40f660f669cd273fe42f47b88e5979e55410b7235d50df103857c58c	
+DGN	https://files.rcsb.org/ligands/download/DGN.cif	2026-12-19T11:32:46.3991173Z	200	6290	3bd523cbb266f225824feaa83a7b1d2229f50a548506c198a0372ce81368e29a	
+DGL	https://files.rcsb.org/ligands/download/DGL.cif	2026-12-19T11:32:46.7145482Z	200	6145	3f7252a57e487712eadf6a829e556fe9a3e1b2acac339cf910124c5ca837a73f	
+DHI	https://files.rcsb.org/ligands/download/DHI.cif	2026-12-19T11:32:47.0429773Z	200	6447	7b8a6c394cb922a04f403665416667803b455cd4f3bca30d27a84dbb537ba48d	
+DIL	https://files.rcsb.org/ligands/download/DIL.cif	2026-12-19T11:32:47.3910284Z	200	6470	e7d22b833dac31fa6e459fd659df2d057d29a206083267fb62494cbbd0ab552d	
+DLE	https://files.rcsb.org/ligands/download/DLE.cif	2026-12-19T11:32:47.7121297Z	200	7259	72846f8b753f82a298e9ebc10c91f32aae744b0c3ba74f815cbc306c150c579b	
+DLY	https://files.rcsb.org/ligands/download/DLY.cif	2026-12-19T11:32:48.0420799Z	200	6562	04e0a7d65750d25f94476811d9ead41fbff05f562d8ced3645aaaf06749d16e1	
+MED	https://files.rcsb.org/ligands/download/MED.cif	2026-12-19T11:32:48.3759695Z	200	6174	f879bd6bf7f3962110873f81ce3c04b779152958c6b9f202cfc1387d8007f1fb	
+DSN	https://files.rcsb.org/ligands/download/DSN.cif	2026-12-19T11:32:48.7353173Z	200	5426	a1de0d8310404a88d7ecac6856140518712e2dce3c05664dc7cd95d6bbee0d47	
+DTH	https://files.rcsb.org/ligands/download/DTH.cif	2026-12-19T11:32:49.0590446Z	200	5928	9be74da35e2f3e5895452030a29c8569928100b9834949017473ad684bf376f4	
+DTR	https://files.rcsb.org/ligands/download/DTR.cif	2026-12-19T11:32:49.3948645Z	200	7163	786165ea0c3e4455d3d21e1f344c748ee3a89d76dbf5d7cea78ecad9ce49c7fe	
+DTY	https://files.rcsb.org/ligands/download/DTY.cif	2026-12-19T11:32:49.7979491Z	200	6751	dc2f707ce5e6d6ea562cd99d7c35086abdf00333bc47c4c376ed675343f4a1e3	
+DVA	https://files.rcsb.org/ligands/download/DVA.cif	2026-12-19T11:32:50.1317674Z	200	6072	6ba2f061e81d0c98d25db79fa416d15e759083e7991a14bee41ead7beb5a8cc9	
