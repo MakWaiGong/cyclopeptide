@@ -1,0 +1,137 @@
+import copy
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from cyclopeptide.evaluation.comparison import canonical, digest, task_id
+from cyclopeptide.evaluation.sealed_synthetic import batch_id, build, verify
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True).encode('utf-8')
+
+
+class SealedSyntheticTests(unittest.TestCase):
+    def setUp(self):
+        self.truth = {'schema': 'cycle-truth/v2', 'values': {'case1': 10, 'case2': 5}}
+        self.task = dict(schema='cycle-task/v2', benchmark='demo', split='test',
+                         cases=['case1', 'case2'], evidence='synthetic', kind='prediction',
+                         input_policy='blind', selection='fixed', metric_version='v1',
+                         reference_sha256=digest(canonical(self.truth)), split_sha256='b' * 64,
+                         budget=dict(count=1, unit='samples', seconds_per_case=10),
+                         primary='mean', metric='absolute_error', unit='u', below={'one': 1})
+        self.task_bytes = encode(self.task)
+        self.task_stamp = task_id(self.task)
+        self.subs = []
+        for method, values in [('A', [9, 5]), ('B', [10, 4])]:
+            rows = [dict(case=c, status='ok', prediction=v, elapsed_s=1)
+                    for c, v in zip(self.task['cases'], values)]
+            self.subs.append(dict(schema='cycle-submission/v2', task_id=self.task_stamp,
+                                  method=method, version='v1', rows=rows, exposure='unknown',
+                                  run_sha256='c' * 64, weights_sha256=None, config_sha256='d' * 64))
+        self.raw = [encode(s) for s in self.subs]
+        self.kw = dict(expected_task=self.task_stamp,
+                       expected_batch=batch_id(self.task_bytes, self.raw, 'A', expected_task=self.task_stamp),
+                       truth_bytes=encode(self.truth))
+
+    def make(self, task=None, subs=None, baseline='A', **kw):
+        return build(self.task_bytes if task is None else task, self.raw if subs is None else subs,
+                     baseline, **dict(self.kw, **kw))
+
+    def test_build_and_verify_all_bytes(self):
+        files = self.make()
+        self.assertEqual(set(files), {'comparison.csv', 'report.md', 'result.json'})
+        result = json.loads(files['result.json'])
+        self.assertEqual(result['truth_independence'], 'not_verified')
+        self.assertEqual(result['scoring'], 'separate_numeric_truth')
+        self.assertIn('ordering not verified', result['integrity_scope'])
+        self.assertEqual(result['outputs'], {k: digest(v) for k, v in files.items() if k != 'result.json'})
+        self.assertTrue(verify(files, self.task_bytes, self.raw, 'A',
+                               expected_result=digest(files['result.json']), **self.kw))
+        for name in files:
+            altered = dict(files, **{name: files[name] + b' '})
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                verify(altered, self.task_bytes, self.raw, 'A',
+                       expected_result=digest(files['result.json']), **self.kw)
+        with self.assertRaises(ValueError):
+            verify(files, self.task_bytes, self.raw, 'A', expected_result='0' * 64, **self.kw)
+        with self.assertRaises(ValueError):
+            verify(dict(files, extra=b''), self.task_bytes, self.raw, 'A',
+                   expected_result=digest(files['result.json']), **self.kw)
+
+    def test_changed_task_submission_baseline_and_truth_fail(self):
+        changed_task = dict(self.task, selection='changed')
+        altered = copy.deepcopy(self.subs)
+        altered[1]['rows'][0]['prediction'] = 99
+        for kwargs in (dict(task=encode(changed_task)), dict(subs=[self.raw[0], encode(altered[1])]),
+                       dict(subs=[self.raw[0] + b' ', self.raw[1]]), dict(baseline='B'),
+                       dict(truth_bytes=encode(dict(self.truth, values={'case1': 9, 'case2': 5})))):
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.make(**kwargs)
+
+    def test_duplicate_keys_methods_and_missing_digest_fail(self):
+        duplicate = b'{"method":"A","method":"B"}'
+        for subs in ([duplicate, self.raw[1]], [self.raw[0], self.raw[0]]):
+            with self.assertRaises(ValueError):
+                self.make(subs=subs)
+        with self.assertRaises(ValueError):
+            self.make(expected_batch='')
+        with self.assertRaises(ValueError):
+            self.make(expected_task='0' * 64)
+        with self.assertRaises(ValueError):
+            self.make(task=self.task_bytes.replace(b'"schema":', b'"schema":"duplicate","schema":'))
+
+    def test_only_synthetic_and_no_archive_bypass(self):
+        for evidence in ('observed', 'published'):
+            t = dict(self.task, evidence=evidence)
+            with self.subTest(evidence=evidence), self.assertRaisesRegex(ValueError, 'only synthetic'):
+                batch_id(encode(t), self.raw, 'A', expected_task=digest(canonical(t)))
+
+    def test_own_gate_rejects_observed_with_permissive_task_id(self):
+        observed = dict(self.task, evidence='observed')
+        stamp = digest(canonical(observed))
+        with patch('cyclopeptide.evaluation.sealed_synthetic.task_id', return_value=stamp) as permissive:
+            with self.assertRaisesRegex(ValueError, 'only synthetic evidence'):
+                batch_id(encode(observed), self.raw, 'A', expected_task=stamp)
+            permissive.assert_not_called()
+            with self.assertRaisesRegex(ValueError, 'only synthetic evidence'):
+                self.make(task=encode(observed), expected_task=stamp)
+            permissive.assert_not_called()
+
+    def test_batch_excludes_truth_and_order_of_submissions(self):
+        self.assertEqual(self.kw['expected_batch'], batch_id(self.task_bytes, list(reversed(self.raw)),
+                                                             'A', expected_task=self.task_stamp))
+        self.assertEqual(self.make(), self.make(subs=list(reversed(self.raw))))
+        # Byte representation of truth may differ, but its canonical semantic hash must match.
+        different_bytes = json.dumps(self.truth, separators=(',', ':')).encode('utf-8')
+        self.assertNotEqual(different_bytes, self.kw['truth_bytes'])
+        self.assertNotEqual(self.make(), self.make(truth_bytes=different_bytes))
+
+    def test_batch_id_is_not_a_scorability_preflight(self):
+        incomplete = copy.deepcopy(self.subs)
+        incomplete[1]['rows'] = []
+        raw = [encode(s) for s in incomplete]
+        stamp = batch_id(self.task_bytes, raw, 'A', expected_task=self.task_stamp)
+        self.assertEqual(len(stamp), 64)
+        stdout, stderr = StringIO(), StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr), \
+             patch('cyclopeptide.evaluation.sealed_synthetic.report_files') as report:
+            with self.assertRaisesRegex(ValueError, 'incomplete ledger'):
+                self.make(subs=raw, expected_batch=stamp)
+        report.assert_not_called()
+        self.assertEqual((stdout.getvalue(), stderr.getvalue()), ('', ''))
+
+    def test_nonimmutable_and_nonfinite_inputs_rejected(self):
+        with self.assertRaises(ValueError):
+            self.make(task=bytearray(self.task_bytes))
+        with self.assertRaises(ValueError):
+            self.make(truth_bytes=b'{"x":NaN}')
+
+
+if __name__ == '__main__':
+    unittest.main()

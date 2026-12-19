@@ -110,7 +110,7 @@ class TorchGraphProposal(nn.Module):
         if sources:
             src = torch.tensor(sources, dtype=torch.long, device=device)
             dst = torch.tensor(destinations, dtype=torch.long, device=device)
-            aggregate = aggregate.index_add(0, dst, self.message(nodes[src]))
+            aggregate = aggregate.index_add(0, dst, self._edge_messages(graph, nodes, ports, src))
         nodes = torch.tanh(self.update(torch.cat((nodes, aggregate), dim=1)))
         pooled = nodes.sum(dim=0) if n else self.type_embedding.weight.new_zeros(self.type_embedding.embedding_dim)
         legal_indices = legal_mask.nonzero(as_tuple=True)[0]
@@ -124,6 +124,10 @@ class TorchGraphProposal(nn.Module):
         if not bool(torch.isfinite(values).all()):
             raise ValueError("nonfinite legal logits")
         return values.new_full((len(candidates),), -torch.inf).index_copy(0, legal_indices, values)
+
+    def _edge_messages(self, graph, nodes, ports, src):
+        """Return directed edge messages in the order constructed in forward."""
+        return self.message(nodes[src])
 
 
 def masked_cross_entropy(logits, legal_mask, target):
