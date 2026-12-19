@@ -1,6 +1,4 @@
 import copy
-from contextlib import redirect_stderr, redirect_stdout
-from io import StringIO
 import json
 from pathlib import Path
 import sys
@@ -9,7 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from cyclopeptide.evaluation.comparison import canonical, digest, task_id
-from cyclopeptide.evaluation.sealed_synthetic import batch_id, build, verify
+from cyclopeptide.evaluation.sealed_synthetic import _preflight, batch_id, build, verify
 
 
 def encode(value):
@@ -112,19 +110,96 @@ class SealedSyntheticTests(unittest.TestCase):
         self.assertNotEqual(different_bytes, self.kw['truth_bytes'])
         self.assertNotEqual(self.make(), self.make(truth_bytes=different_bytes))
 
-    def test_batch_id_is_not_a_scorability_preflight(self):
+    def test_incomplete_batch_rejected_before_truth(self):
         incomplete = copy.deepcopy(self.subs)
         incomplete[1]['rows'] = []
         raw = [encode(s) for s in incomplete]
-        stamp = batch_id(self.task_bytes, raw, 'A', expected_task=self.task_stamp)
-        self.assertEqual(len(stamp), 64)
-        stdout, stderr = StringIO(), StringIO()
-        with redirect_stdout(stdout), redirect_stderr(stderr), \
-             patch('cyclopeptide.evaluation.sealed_synthetic.report_files') as report:
+        with patch('cyclopeptide.evaluation.sealed_synthetic.report_files') as report:
             with self.assertRaisesRegex(ValueError, 'incomplete ledger'):
-                self.make(subs=raw, expected_batch=stamp)
+                batch_id(self.task_bytes, raw, 'A', expected_task=self.task_stamp)
         report.assert_not_called()
-        self.assertEqual((stdout.getvalue(), stderr.getvalue()), ('', ''))
+
+    def test_prediction_envelopes_rows_and_budget_are_preflighted(self):
+        bad = []
+        def add(change):
+            subs = copy.deepcopy(self.subs)
+            change(subs[1])
+            bad.append(subs)
+        add(lambda s: s.update(schema='wrong'))
+        add(lambda s: s.update(version=''))
+        add(lambda s: s.update(exposure='unverified'))
+        add(lambda s: s.update(config_sha256=None))
+        add(lambda s: s.update(extra='unexpected'))
+        add(lambda s: s['rows'].append(copy.deepcopy(s['rows'][0])))
+        add(lambda s: s['rows'][0].update(case='unplanned'))
+        add(lambda s: s['rows'][0].update(status='unknown'))
+        add(lambda s: s['rows'][0].update(status='error'))
+        add(lambda s: s['rows'][0].update(prediction=True))
+        add(lambda s: s['rows'][0].update(prediction=1e101))
+        add(lambda s: s['rows'][0].update(elapsed_s=-1))
+        add(lambda s: s['rows'][0].update(elapsed_s=11))
+        add(lambda s: s['rows'][0].update(extra=1))
+        for subs in bad:
+            with self.subTest(submission=subs[1]), self.assertRaises(ValueError):
+                batch_id(self.task_bytes, [encode(s) for s in subs], 'A', expected_task=self.task_stamp)
+
+    def test_prediction_preflight_does_not_guarantee_actual_error(self):
+        task = dict(self.task, metric='squared_error')
+        task_bytes = encode(task)
+        stamp = task_id(task)
+        subs = copy.deepcopy(self.subs)
+        for sub in subs:
+            sub['task_id'] = stamp
+            sub['rows'][0]['prediction'] = 1e100
+        raw = [encode(s) for s in subs]
+        sealed = batch_id(task_bytes, raw, 'A', expected_task=stamp)
+        with self.assertRaises(ValueError):
+            build(task_bytes, raw, 'A', expected_task=stamp, expected_batch=sealed,
+                  truth_bytes=encode(self.truth))
+
+    def test_preflight_does_not_mutate_parsed_inputs(self):
+        task, subs = copy.deepcopy(self.task), copy.deepcopy(self.subs)
+        before = copy.deepcopy((task, subs))
+        _preflight(task, subs, 'A')
+        self.assertEqual((task, subs), before)
+        subs[1]['rows'].append(copy.deepcopy(subs[1]['rows'][0]))
+        before = copy.deepcopy((task, subs))
+        with self.assertRaises(ValueError):
+            _preflight(task, subs, 'A')
+        self.assertEqual((task, subs), before)
+
+    def test_nonprediction_validation_including_ensemble_matrix_and_budget(self):
+        base = {k: v for k, v in self.task.items() if k not in ('metric', 'unit', 'below')}
+        examples = [
+            (dict(base, kind='errors', metric='err', unit='u', below={}),
+             [dict(case=c, status='ok', value=1, elapsed_s=1) for c in self.task['cases']]),
+            (dict(base, kind='scalar', metric='val', unit='u', direction='higher'),
+             [dict(case=c, status='ok', value=-1, elapsed_s=1) for c in self.task['cases']]),
+            (dict(base, kind='events', primary='joint_all', gates=['g'], k=[1], attempts=1),
+             [dict(case=c, status='ok', attempt=1, checks={'g': True}, elapsed_s=1)
+              for c in self.task['cases']]),
+            (dict(base, kind='ensemble', primary='cov_r', metric='distance', unit='u', threshold=1,
+                  sizes=[[1, 1], [1, 1]]),
+             [dict(case=c, status='ok', distances=[[1]], elapsed_s=1) for c in self.task['cases']]),
+        ]
+        for task, rows in examples:
+            stamp = task_id(task)
+            subs = [dict(s, task_id=stamp, rows=copy.deepcopy(rows)) for s in self.subs]
+            before = copy.deepcopy((task, subs))
+            _preflight(task, subs, 'A')
+            self.assertEqual((task, subs), before)
+            self.assertEqual(len(batch_id(encode(task), [encode(s) for s in subs], 'A',
+                                          expected_task=stamp)), 64)
+            broken = copy.deepcopy(subs)
+            broken[1]['rows'].append(copy.deepcopy(broken[1]['rows'][0]))
+            with self.subTest(kind=task['kind']), self.assertRaisesRegex(ValueError, 'duplicate planned slot'):
+                batch_id(encode(task), [encode(s) for s in broken], 'A', expected_task=stamp)
+            if task['kind'] == 'ensemble':
+                for matrix in ([], [[1], [2, 3]], [[-1]], [[1, 2]]):
+                    broken = copy.deepcopy(subs)
+                    broken[1]['rows'][0]['distances'] = matrix
+                    with self.subTest(matrix=matrix), self.assertRaises(ValueError):
+                        batch_id(encode(task), [encode(s) for s in broken], 'A', expected_task=stamp)
 
     def test_nonimmutable_and_nonfinite_inputs_rejected(self):
         with self.assertRaises(ValueError):

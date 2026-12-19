@@ -14,7 +14,7 @@ import json
 import re
 
 from .comparison import canonical, compare, digest, report_files, task_id
-from .metrics import check
+from .metrics import check, scalar
 from .protocol import token
 
 
@@ -41,6 +41,39 @@ def _expected(value, name):
           'invalid trusted ' + name)
 
 
+def _preflight(task, submissions, baseline):
+    """Reuse the comparator without exposing truth or modifying parsed inputs."""
+    if task['kind'] != 'prediction':
+        compare(task, submissions, baseline)
+        return
+
+    # The comparator requires truth before it even inspects prediction rows.
+    # Validate each original prediction, then check its shape and ledger through
+    # an errors-task surrogate with dummy values. Never interpret the discarded
+    # surrogate statistics as actual errors or evidence of scoreability.
+    surrogate = dict(task, kind='errors')
+    surrogate_id = task_id(surrogate)
+    converted = []
+    for sub in submissions:
+        clone = dict(sub, task_id=surrogate_id)
+        if type(sub.get('rows')) is list:
+            converted_rows = []
+            for row in sub['rows']:
+                check(type(row) is dict and set(row) ==
+                      {'case', 'status', 'prediction', 'elapsed_s'},
+                      'expected numeric prediction, not a score or label')
+                if row['status'] == 'ok':
+                    scalar(row['prediction'])
+                    value = 0
+                else:
+                    check(row['prediction'] is None, 'failed prediction must be null')
+                    value = None
+                converted_rows.append({k: v for k, v in row.items() if k != 'prediction'} | {'value': value})
+            clone['rows'] = converted_rows
+        converted.append(clone)
+    compare(surrogate, converted, baseline)
+
+
 def _batch(task_bytes, submission_bytes, baseline, expected_task):
     _expected(expected_task, 'task digest')
     task = _json(task_bytes)
@@ -60,18 +93,19 @@ def _batch(task_bytes, submission_bytes, baseline, expected_task):
         submissions.append(sub)
         hashes[method] = digest(raw)
     check(baseline in hashes, 'missing baseline')
+    _preflight(task, submissions, baseline)
     inputs = {'task': digest(task_bytes), 'submissions': dict(sorted(hashes.items())),
               'baseline': baseline}
     return task, submissions, inputs, digest(canonical(inputs))
 
 
 def batch_id(task_bytes, submission_bytes, baseline, *, expected_task):
-    """Fingerprint selected immutable bytes, without loading truth or scoring.
+    """Preflight and fingerprint immutable synthetic bytes without loading truth.
 
-    This is not a preflight or a scorable-submission check: submission schema,
-    row validity and completeness, and budget compliance are not fully checked.
-    A digest can therefore be returned for an incomplete or invalid batch. It
-    does not guarantee that a blinded sealing process is effective.
+    The comparator validates envelopes, planned slots, statuses, numeric inputs,
+    time budgets and ensemble matrices. Prediction errors depend on separate
+    truth and are not checked: passing does not guarantee eventual scoreability.
+    The check does not guarantee that a blinded sealing process is effective.
     Persist the returned digest using a trusted independent process. This
     function alone does not prove that persistence preceded unblinding.
     """
@@ -85,8 +119,8 @@ def build(task_bytes, submission_bytes, baseline, *, expected_task, expected_bat
     Truth is separate from the batch; the comparator checks its canonical digest
     against the reference in the frozen task. Returned values are bytes, not
     paths. An external process must record the result.json digest independently.
-    Submission completeness and budget checks happen inside the comparator,
-    after truth has been supplied; a batch ID is not a pre-unblinding validation.
+    The truth-free batch preflight does not validate truth or truth-dependent
+    prediction errors and does not guarantee that the batch can be scored.
     """
     _expected(expected_batch, 'batch digest')
     task, submissions, inputs, stamp = _batch(task_bytes, submission_bytes, baseline, expected_task)
