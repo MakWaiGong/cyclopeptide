@@ -1,6 +1,7 @@
 """Synthetic interface tests, not evidence of chemistry or model quality."""
 
 import random
+import types
 import unittest
 
 try:
@@ -106,6 +107,74 @@ class TorchGraphAdapterTests(unittest.TestCase):
         self.assertEqual([m.training for m in self.model.modules()], flags)
         with self.assertRaises(ValueError):
             adapter(self.empty, (), 0., 0.)
+
+    def test_restores_mixed_flags_on_feature_and_forward_hook_exceptions(self):
+        self.model.train()
+        self.model.message.eval()
+        flags = [m.training for m in self.model.modules()]
+
+        def fail_features(*args):
+            self.assertTrue(all(not m.training for m in self.model.modules()))
+            self.assertFalse(torch.is_grad_enabled())
+            raise RuntimeError('feature failure')
+
+        with self.assertRaisesRegex(RuntimeError, 'feature failure'):
+            TorchGraphLogits(self.model, fail_features)(self.empty, (self.a,), 0., 0.)
+        self.assertEqual([m.training for m in self.model.modules()], flags)
+
+        def fail_hook(module, inputs):
+            self.assertTrue(all(not m.training for m in self.model.modules()))
+            self.assertFalse(torch.is_grad_enabled())
+            raise RuntimeError('hook failure')
+
+        hook = self.model.register_forward_pre_hook(fail_hook)
+        try:
+            with self.assertRaisesRegex(RuntimeError, 'hook failure'):
+                TorchGraphLogits(self.model, self.features)(self.empty, (self.a,), 0., 0.)
+        finally:
+            hook.remove()
+        self.assertEqual([m.training for m in self.model.modules()], flags)
+
+    def test_rejects_custom_train_before_features_or_state_changes(self):
+        class SideEffectModule(torch.nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.train_calls = 0
+
+            def train(self, mode=True):
+                self.train_calls += 1
+                return super().train(mode)
+
+        adapter = TorchGraphLogits(self.model, self.features)
+        # Attach after adapter creation: the check must run on every call.
+        self.model.extra = SideEffectModule()
+        flags = [m.training for m in self.model.modules()]
+        with self.assertRaisesRegex(ValueError, 'must not override train'):
+            adapter(self.empty, (self.a,), 0., 0.)
+        self.assertEqual(self.model.extra.train_calls, 0)
+        self.assertEqual([m.training for m in self.model.modules()], flags)
+        self.assertEqual(self.features_calls, [])
+
+    def test_rejects_instance_train_override_and_bypasses_custom_eval(self):
+        calls = []
+
+        def custom_train(module, mode=True):
+            calls.append(mode)
+            return torch.nn.Module.train(module, mode)
+
+        self.model.train = types.MethodType(custom_train, self.model)
+        flags = [m.training for m in self.model.modules()]
+        adapter = TorchGraphLogits(self.model, self.features)
+        with self.assertRaisesRegex(ValueError, 'must not override train'):
+            adapter(self.empty, (self.a,), 0., 0.)
+        self.assertEqual(calls, [])
+        self.assertEqual(self.features_calls, [])
+        self.assertEqual([m.training for m in self.model.modules()], flags)
+
+        del self.model.train
+        self.model.eval = lambda: self.fail('custom eval must not be called')
+        self.assertEqual(len(adapter(self.empty, (self.a,), 0., 0.)), 1)
+        self.assertEqual([m.training for m in self.model.modules()], flags)
 
 
 if __name__ == '__main__':

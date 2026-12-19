@@ -13,6 +13,9 @@ zero is STOP and requires pointer=None; the caller owns all other semantics,
 legality, transitions, and complete-graph validation. Duplicate pairs are
 forbidden. Every graph edge contributes a message in both directions; port
 occupancy is derived from the actual graph in each unit's declared port order.
+The graph encoder does not encode edge connection rules or the port pairing
+on each edge: it uses only unit adjacency and per-unit port occupancy. These
+edge details can affect scores only if the caller supplies them in features.
 No 3D rotational invariance of arbitrary supplied features is promised.
 """
 from dataclasses import dataclass

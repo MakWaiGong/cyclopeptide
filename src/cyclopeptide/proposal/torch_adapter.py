@@ -22,9 +22,14 @@ class TorchGraphLogits:
     exactly these actions, return Python floats in the same order, and never
     perform sampling here. The sampler and its explicit RNG own sampling.
 
-    Model evaluation uses no autograd and restores all pre-existing per-module
-    training flags, including on an exception. Model parameters, RNGs and
-    existing gradients are not changed by this adapter.
+    Each call rejects any current module whose bound ``train`` method differs
+    from ``torch.nn.Module.train`` before changing flags or calling features.
+    Evaluation uses no autograd and restores pre-existing per-module training
+    flags, including on an exception. The model must not be used or modified
+    concurrently. This is not a guarantee about arbitrary custom module
+    behavior: features, model forward and forward hooks can have side effects
+    (including changes to parameters, RNGs, gradients or other state) that the
+    adapter does not undo.
     """
 
     def __init__(self, model, features):
@@ -38,9 +43,16 @@ class TorchGraphLogits:
     def __call__(self, graph, legal_actions, protein, region):
         if not isinstance(legal_actions, (tuple, list)) or not legal_actions:
             raise ValueError("legal_actions must be a nonempty tuple or list")
-        flags = [(module, module.training) for module in self.model.modules()]
+        modules = tuple(self.model.modules())
+        if any(getattr(module.train, "__func__", None) is not torch.nn.Module.train
+               or getattr(module.train, "__self__", None) is not module
+               for module in modules):
+            raise ValueError("model modules must not override train()")
+        flags = [(module, module.training) for module in modules]
         try:
-            self.model.eval()
+            # Do not dispatch an overridden model.eval(); the base train method
+            # has the same evaluation-mode effect for the checked module tree.
+            torch.nn.Module.train(self.model, False)
             with torch.no_grad():
                 type_ids, node_features, condition = self.features(graph, protein, region)
                 device = self.model.type_embedding.weight.device

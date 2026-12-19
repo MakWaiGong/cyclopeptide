@@ -80,6 +80,21 @@ class TorchProposalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.score(actions=[Action(0, 0)], mask=torch.tensor([True]))
 
+    def test_edge_rules_and_port_pairings_not_encoded(self):
+        # Same adjacency and occupied ports; only the port-to-port pairing or
+        # a connection rule differs. Supplied features remain identical.
+        def edge(a_port, b_port, rule="r"):
+            return Edge(Endpoint("a", a_port), Endpoint("b", b_port), rule)
+
+        original = UnitGraph(self.units, (edge("x", "x"), edge("y", "y")))
+        paired_differently = UnitGraph(self.units, (edge("x", "y"), edge("y", "x")))
+        different_rule = UnitGraph(self.units, (edge("x", "x", "other"), edge("y", "y")))
+        expected = self.score(original)
+        for graph in (paired_differently, different_rule):
+            with self.subTest(graph=graph):
+                self.assertNotEqual(graph, original)
+                torch.testing.assert_close(self.score(graph), expected, rtol=0, atol=0)
+
     def test_bad_inputs(self):
         bad_calls = [
             lambda: self.score(types=torch.tensor([0, 1, 3])),
