@@ -72,7 +72,7 @@ def account_backbone(
         raise ValueError("graph must be a UnitGraph")
     if not isinstance(n_to_c_unit_ids, tuple) or not n_to_c_unit_ids:
         raise ValueError("N-to-C unit IDs must be a nonempty tuple")
-    if any(type(unit_id) is not str or not unit_id for unit_id in n_to_c_unit_ids):
+    if any(not isinstance(unit_id, str) or not unit_id for unit_id in n_to_c_unit_ids):
         raise ValueError("N-to-C unit IDs must be nonempty strings")
     if len(set(n_to_c_unit_ids)) != len(n_to_c_unit_ids):
         raise ValueError("N-to-C unit IDs must not repeat")
