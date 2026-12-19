@@ -176,7 +176,7 @@ class TorchGraphTransformerProposal(TorchBoundGraphProposal):
         if not _same_typed_value(state, self.get_extra_state()):
             raise RuntimeError("missing or incompatible graph Transformer metadata")
 
-    def forward(self, graph, type_ids, node_features, condition, candidates, legal_mask):
+    def _validate_graph_inputs(self, graph, type_ids, node_features, condition):
         if (type(graph) is not UnitGraph or type(graph.units) is not tuple or
                 type(graph.edges) is not tuple or
                 any(type(unit) is not Unit for unit in graph.units) or
@@ -207,6 +207,13 @@ class TorchGraphTransformerProposal(TorchBoundGraphProposal):
                 raise ValueError(f"{name} must be finite and match model shape, device and dtype")
         if condition.requires_grad:
             raise ValueError("condition must be a detached external descriptor")
+        return n, device, dtype
+
+    def forward(self, graph, type_ids, node_features, condition, candidates, legal_mask):
+        # Preserve the original graph/input-before-candidates error precedence;
+        # encode_graph validates again when called as an independent entry point.
+        n, device, _ = TorchGraphTransformerProposal._validate_graph_inputs(
+            self, graph, type_ids, node_features, condition)
         if not isinstance(candidates, (tuple, list)) or not candidates:
             raise ValueError("candidates must be a nonempty list or tuple")
         if (not isinstance(legal_mask, torch.Tensor) or legal_mask.dtype != torch.bool or
@@ -225,6 +232,37 @@ class TorchGraphTransformerProposal(TorchBoundGraphProposal):
                 raise ValueError("duplicate action")
             seen.add(action)
 
+        nodes, pooled = TorchGraphTransformerProposal.encode_graph(
+            self, graph, type_ids, node_features, condition)
+        legal_indices = legal_mask.nonzero(as_tuple=True)[0]
+        selected = [candidates[i] for i in legal_indices.tolist()]
+        categories = torch.tensor([action.category for action in selected],
+                                  dtype=torch.long, device=device)
+        zero = pooled.new_zeros(pooled.shape)
+        pointed = torch.stack([zero if action.pointer is None else nodes[action.pointer]
+                               for action in selected])
+        inputs = torch.cat((self.action_embedding(categories), pointed,
+                            pooled.expand(len(selected), -1),
+                            condition.expand(len(selected), -1)), dim=1)
+        values = self.score(inputs).squeeze(-1)
+        if not bool(torch.isfinite(values).all()):
+            raise ValueError("nonfinite legal logits")
+        return values.new_full((len(candidates),), -torch.inf).index_copy(0, legal_indices, values)
+
+    def encode_graph(self, graph, type_ids, node_features, condition):
+        """Encode the current graph as node [N, H] and pooled [H] tensors.
+
+        Returned tensors retain their autograd connections when available. For an
+        empty graph the pooled vector is a model-dtype zero, as in forward.
+        Condition is validated for the scorer contract but does not influence
+        these representations; it is used only by the final scoring head.
+        This interface does not validate chemistry or feature provenance.
+        Overriding this method or the validation helper to alter the inherited
+        forward path is not part of the original proposal contract; forward
+        uses this class's implementations directly.
+        """
+        n, device, dtype = TorchGraphTransformerProposal._validate_graph_inputs(
+            self, graph, type_ids, node_features, condition)
         lookup = {unit.id: i for i, unit in enumerate(graph.units)}
         slots = [{port: i for i, port in enumerate(unit.ports)} for unit in graph.units]
         occupancy = node_features.new_zeros((n, self.max_ports))
@@ -270,17 +308,4 @@ class TorchGraphTransformerProposal(TorchBoundGraphProposal):
                 raise ValueError("pooled graph representation exceeds model dtype")
         else:
             pooled = self.type_embedding.weight.new_zeros(self.type_embedding.embedding_dim)
-        legal_indices = legal_mask.nonzero(as_tuple=True)[0]
-        selected = [candidates[i] for i in legal_indices.tolist()]
-        categories = torch.tensor([action.category for action in selected],
-                                  dtype=torch.long, device=device)
-        zero = pooled.new_zeros(pooled.shape)
-        pointed = torch.stack([zero if action.pointer is None else nodes[action.pointer]
-                               for action in selected])
-        inputs = torch.cat((self.action_embedding(categories), pointed,
-                            pooled.expand(len(selected), -1),
-                            condition.expand(len(selected), -1)), dim=1)
-        values = self.score(inputs).squeeze(-1)
-        if not bool(torch.isfinite(values).all()):
-            raise ValueError("nonfinite legal logits")
-        return values.new_full((len(candidates),), -torch.inf).index_copy(0, legal_indices, values)
+        return nodes, pooled

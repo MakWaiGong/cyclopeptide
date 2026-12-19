@@ -201,6 +201,12 @@ class TestGraphTransformerTrainingContract(unittest.TestCase):
         def root_forward(model):
             model.forward = lambda *args: None
 
+        def root_encode_graph(model):
+            model.encode_graph = lambda *args: None
+
+        def root_validate_graph_inputs(model):
+            model._validate_graph_inputs = lambda *args: None
+
         def submodule_forward(model):
             model.layers[0].query.forward = lambda *args: None
 
@@ -217,8 +223,8 @@ class TestGraphTransformerTrainingContract(unittest.TestCase):
         def extra_buffer(model):
             model.layers[0].register_buffer("extra", torch.zeros(1))
 
-        cases = (wrong_type, root_forward, submodule_forward, module_alias,
-                 parameter_alias, shared_storage, extra_buffer)
+        cases = (wrong_type, root_forward, root_encode_graph, root_validate_graph_inputs,
+                 submodule_forward, module_alias, parameter_alias, shared_storage, extra_buffer)
         for mutate in cases:
             with self.subTest(mutation=mutate.__name__):
                 model = make_model()

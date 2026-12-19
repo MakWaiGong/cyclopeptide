@@ -189,7 +189,8 @@ def _check_transformer(model):
                 any(name in module.__dict__ for name in
                     ("forward", "train", "_edge_messages", "_call_impl", "_wrapped_call_impl",
                      "parameters", "named_parameters", "modules", "named_modules", "children",
-                     "named_children", "get_extra_state", "_validate_edge_state", "__deepcopy__")) or
+                     "named_children", "get_extra_state", "_validate_edge_state", "encode_graph",
+                     "_validate_graph_inputs", "__deepcopy__")) or
                 any(value for name, value in module.__dict__.items() if name.endswith("_hooks"))):
             invalid()
         for name in children:
