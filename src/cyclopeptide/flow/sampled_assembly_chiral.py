@@ -8,16 +8,18 @@ provide a security boundary against hostile objects. Effects on the caller's RNG
 model, sink and other external objects are not rolled back.
 
 Only the projected interface is passed to sampling and preparation. The clash
-bridge receives the full declared target snapshot and constructs another target
-snapshot: equal declared values, not the same target object. The downstream
-pipeline's condition still contains that full TypedTarget and is subsequently
-copied; its standard TorchChiralVelocityAdapter selects only interface coordinate,
-element and residue rows for model tensors. The bridge cannot guarantee that
-other hooks or callbacks cannot observe non-interface data. Before sampling, target
-projection and proposal inputs are checked by their respective operations;
-three-dimensional generation inputs, row IDs, radii and other clash arguments
-are checked only if the downstream bridge is reached. A failed proposal therefore
-does not establish that those later inputs are valid.
+bridge receives the full declared target snapshot, creates another projection,
+uses its interface for the pipeline and its full snapshot for clash diagnostics.
+The pipeline independently projects its target again before constructing its
+condition; those interface values are separately copied, not identical objects.
+The standard adapter encodes selected interface coordinate, element and residue
+rows for model tensors. Results, closures, hooks and other caller-controlled paths
+can still expose full-target data; these interfaces do not prove absence of
+leakage. Before sampling, target projection and proposal inputs are checked by
+their respective operations; three-dimensional generation inputs, row IDs,
+radii and other clash arguments are checked only if the downstream bridge is
+reached. A failed proposal therefore does not establish that those later inputs
+are valid.
 
 Consistency checks before and after each downstream semantic callback traverse
 the state and full projection, including non-interface target rows. For E edges,

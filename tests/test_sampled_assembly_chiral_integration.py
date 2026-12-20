@@ -11,7 +11,7 @@ import unittest
 from math import dist
 from pathlib import Path
 from random import Random
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 
@@ -26,21 +26,25 @@ if torch is not None:
     from cyclopeptide.chemistry.expansion import Atom, AtomGraph, Bond
     from cyclopeptide.chemistry.subgraph import Endpoint, Unit
     from cyclopeptide.flow.assembly_chiral_clash import CandidateRowBinding
+    from cyclopeptide.flow.assembly_chiral_pipeline import run_assembly_chiral_pipeline
+    from cyclopeptide.flow.core import FlowCondition
     from cyclopeptide.flow.sampled_assembly_chiral import (
         PreparedSampledAssembly,
         run_sampled_assembly_chiral_with_clash,
     )
     from cyclopeptide.flow.stereo_condition import StereoCenterDeclaration, StereoCondition
-    from cyclopeptide.flow.torch_chiral_adapter import ChiralDiagnosticSink, DIRECTION_SEMANTICS
+    from cyclopeptide.flow.torch_chiral_adapter import (
+        ChiralDiagnosticSink, DIRECTION_SEMANTICS, TorchChiralVelocityAdapter,
+    )
     from cyclopeptide.flow.torch_chiral_velocity import TorchChiralAtomVelocity
-    from cyclopeptide.flow.typed_target import TypedTarget
+    from cyclopeptide.flow.typed_target import TargetBond, TypedTarget
     from cyclopeptide.proposal.assembly_proposal import (
         STOP, AssemblyProposalCallbacks, AssemblyProposalStatus,
     )
     from cyclopeptide.proposal.backbone_assembly import (
         AppendResidue, CloseMacrocycle, apply_assembly_action, start_assembly,
     )
-    from cyclopeptide.scoring.full_target_clash import RowRadius
+    from cyclopeptide.scoring.full_target_clash import RowRadius, diagnose_full_target_clashes
 
 
 @unittest.skipIf(torch is None, 'PyTorch is not importable')
@@ -61,19 +65,25 @@ class SyntheticSampledAssemblyIntegrationTests(unittest.TestCase):
         target = TypedTarget(
             coordinates=((10., 0., 0.), (.5, 0., 0.), (20., 0., 0.)),
             coordinate_unit='angstrom', coordinate_frame='synthetic-frame',
-            elements=('C', 'N', 'N'), residue_types=('B', 'B', 'A'),
+            elements=('C', 'X', 'N'), residue_types=('B', 'X0', 'A'),
             interface_mask=(True, False, True), interface_source='user-declared',
-            atom_ids=('visible0', 'masked-out', 'visible2'), residue_ids=None,
-            main_side_chain=None, bonds=None, formal_charges=None, aromatic=None,
-            hydrogen_bond_donor=None, hydrogen_bond_acceptor=None,
+            atom_ids=('visible-z', 'masked-out', 'visible-a'),
+            residue_ids=('residue-z', 'masked-residue', 'residue-a'),
+            main_side_chain=(None, 'excluded', 'side'),
+            bonds=(TargetBond(2, 0, 2), TargetBond(0, 1, 1)),
+            formal_charges=(0, 1, None), aromatic=(False, True, None),
+            hydrogen_bond_donor=(None, True, False),
+            hydrogen_bond_acceptor=(False, True, None),
         )
+        target_witness = copy.deepcopy(target)
         expected_interface = TypedTarget(
             coordinates=((10., 0., 0.), (20., 0., 0.)), coordinate_unit='angstrom',
             coordinate_frame='synthetic-frame', elements=('C', 'N'), residue_types=('B', 'A'),
             interface_mask=(True, True), interface_source='user-declared',
-            atom_ids=('visible0', 'visible2'), residue_ids=None, main_side_chain=None,
-            bonds=None, formal_charges=None, aromatic=None,
-            hydrogen_bond_donor=None, hydrogen_bond_acceptor=None,
+            atom_ids=('visible-z', 'visible-a'), residue_ids=('residue-z', 'residue-a'),
+            main_side_chain=(None, 'side'), bonds=(TargetBond(1, 0, 2),),
+            formal_charges=(0, None), aromatic=(False, None),
+            hydrogen_bond_donor=(None, False), hydrogen_bond_acceptor=(False, None),
         )
 
         # This fixed atom graph is a synthetic stand-in, not an authenticated
@@ -202,13 +212,20 @@ class SyntheticSampledAssemblyIntegrationTests(unittest.TestCase):
                                     'synthetic admission', 'admitted')
         with patch('cyclopeptide.flow.assembly_chiral_pipeline.admit_unit_graph',
                    return_value=admission) as admit, \
-             patch.object(model, 'forward', side_effect=synthetic_forward) as forward:
+             patch.object(model, 'forward', side_effect=synthetic_forward) as forward, \
+             patch('cyclopeptide.flow.assembly_chiral_clash.run_assembly_chiral_pipeline',
+                   wraps=run_assembly_chiral_pipeline) as pipeline, \
+             patch('cyclopeptide.flow.assembly_chiral_clash.diagnose_full_target_clashes',
+                   wraps=diagnose_full_target_clashes) as clash_diagnostic, \
+             patch('cyclopeptide.scoring.full_target_clash.dist', wraps=dist) as pair_dist, \
+             patch.object(TorchChiralVelocityAdapter, '__call__', autospec=True,
+                          side_effect=TorchChiralVelocityAdapter.__call__) as adapter_call:
             result = run_sampled_assembly_chiral_with_clash(
                 initial=initial, target=target, callbacks=callbacks, rng=Random(7),
                 max_steps=2, prepare=prepare,
-                target_row_ids=('visible0', 'masked-out', 'visible2'),
-                target_radii=(RowRadius('visible0', .125), RowRadius('masked-out', .125),
-                              RowRadius('visible2', .125)),
+                target_row_ids=('visible-z', 'masked-out', 'visible-a'),
+                target_radii=(RowRadius('visible-z', .125), RowRadius('masked-out', .125),
+                              RowRadius('visible-a', .125)),
                 tolerance=0., comparison='lt', cross_binding='noncovalent_declared',
             )
 
@@ -262,6 +279,55 @@ class SyntheticSampledAssemblyIntegrationTests(unittest.TestCase):
                             if name in {'edge', 'graph', 'direction'}))
 
         downstream = result.downstream
+        projection = downstream.target_projection
+        for full_target in (target, result.projection.target_snapshot,
+                            result.projection_snapshot.target_snapshot,
+                            downstream.target_snapshot, projection.target_snapshot):
+            self.assertIsNot(full_target, target_witness)
+            self.assertEqual(full_target, target_witness)
+        self.assertEqual(projection.original_row_indices, (0, 2))
+        self.assertIs(projection.target_snapshot, downstream.target_snapshot)
+        self.assertEqual(projection.target_snapshot, target)
+        self.assertEqual(projection.interface, expected_interface)
+        self.assertEqual(projection.interface, result.projection.interface)
+        self.assertIsNot(projection.interface, result.projection.interface)
+
+        pipeline.assert_called_once()
+        pipeline_target = pipeline.call_args.kwargs['target']
+        self.assertIs(pipeline_target, projection.interface)
+        self.assertIs(type(pipeline_target), TypedTarget)
+        self.assertEqual(pipeline_target, expected_interface)
+        adapter_call.assert_called_once()
+        condition = adapter_call.call_args.args[3]
+        self.assertIs(type(condition), FlowCondition)
+        self.assertIs(type(condition.data), dict)
+        self.assertEqual(set(condition.data), {'mode', 'target', 'stereo', 'retained_positions'})
+        condition_target = condition.data['target']
+        self.assertIs(type(condition_target), TypedTarget)
+        self.assertEqual(condition_target, expected_interface)
+        self.assertIsNot(condition_target, result.projection.interface)
+        self.assertIsNot(condition_target, pipeline_target)
+        self.assertEqual(condition_target.interface_mask, (True, True))
+        self.assertNotIn('masked-out', condition_target.atom_ids)
+        self.assertIs(type(condition_target.formal_charges[0]), int)
+        self.assertEqual(condition_target.formal_charges[0], 0)
+        self.assertIsNone(condition_target.formal_charges[1])
+        self.assertIs(condition_target.aromatic[0], False)
+        self.assertIsNone(condition_target.aromatic[1])
+        self.assertIsNone(condition_target.hydrogen_bond_donor[0])
+        self.assertIs(condition_target.hydrogen_bond_donor[1], False)
+        self.assertIs(condition_target.hydrogen_bond_acceptor[0], False)
+        self.assertIsNone(condition_target.hydrogen_bond_acceptor[1])
+        self.assertEqual(
+            tuple(zip(condition_target.atom_ids, condition_target.residue_ids,
+                      condition_target.elements, condition_target.residue_types,
+                      condition_target.coordinates)),
+            tuple((target.atom_ids[i], target.residue_ids[i], target.elements[i],
+                   target.residue_types[i], target.coordinates[i]) for i in (0, 2)),
+        )
+        clash_diagnostic.assert_called_once()
+        self.assertIs(clash_diagnostic.call_args.args[0], projection.target_snapshot)
+
         generation = downstream.generation
         self.assertEqual(generation.status, 'integration_completed')
         self.assertIs(generation.terminal.state, proposal.state)
@@ -298,7 +364,14 @@ class SyntheticSampledAssemblyIntegrationTests(unittest.TestCase):
         self.assertEqual(downstream.target_snapshot, target)
         self.assertEqual(downstream.candidate_bindings, bindings)
         self.assertEqual(downstream.clash.comparison_count, 12)
-        self.assertEqual(downstream.clash.target_row_ids, ('visible0', 'masked-out', 'visible2'))
+        # This checks synthetic pair traversal, not chemical validity.
+        self.assertEqual(
+            pair_dist.call_args_list,
+            [call(target_point, candidate_point)
+             for candidate_point in expected_endpoint
+             for target_point in target_witness.coordinates],
+        )
+        self.assertEqual(downstream.clash.target_row_ids, ('visible-z', 'masked-out', 'visible-a'))
         self.assertEqual(downstream.clash.candidate_row_ids,
                          ('candidate-0', 'candidate-1', 'candidate-2', 'candidate-3'))
         self.assertEqual(downstream.clash.target_coordinates, target.coordinates)

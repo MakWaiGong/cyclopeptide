@@ -1,6 +1,7 @@
 """Synthetic orchestration contracts, not chemistry or performance evidence.
 
-The positive and normal-failure cases run the real scalar proposal sampler on
+These tests were not executed for this static contract update. If run, the
+positive and normal-failure cases use the real scalar proposal sampler on
 fictional assembly actions. Most replace the *downstream* clash bridge; one runs
 that bridge's input validation with only its generation pipeline replaced. No
 model, admission, numerical integration or clash diagnostic runs in these tests.
@@ -379,9 +380,10 @@ class SampledAssemblyChiralContractTests(unittest.TestCase):
                 self.assertEqual(rng.count, 3)
 
     def test_actual_downstream_rejection_is_returned_as_rejection_not_success(self):
-        # The real clash bridge performs its declared snapshot/ID/radius checks.
-        # Only its generation pipeline is faked; this is NOT real admission,
-        # model inference, integration, or an evaluated clash diagnostic.
+        # If run, the clash bridge checks snapshot/IDs/radii, but its generation
+        # pipeline is faked: no admission, model inference, integration, or
+        # clash diagnostic runs. This update did not execute this test and does
+        # not prove real model behavior or chemistry.
         rejected = SimpleNamespace(status='terminal_rejected')
         with patch(CLASH + 'run_assembly_chiral_pipeline', return_value=rejected) as generation:
             result = run_sampled_assembly_chiral_with_clash(**self.options())
@@ -392,12 +394,18 @@ class SampledAssemblyChiralContractTests(unittest.TestCase):
         self.assertEqual(result.downstream.clash_status, 'not_evaluated')
         self.assertIsNone(result.downstream.clash)
         self.assertEqual(result.downstream.target_snapshot, self.target_witness)
+        self.assertEqual(result.downstream.target_snapshot, result.projection.target_snapshot)
+        self.assertIs(result.downstream.target_snapshot,
+                      result.downstream.target_projection.target_snapshot)
         self.assertEqual(result.downstream.target_snapshot.atom_ids, self.target_ids)
         self.assertEqual(result.downstream.clash_inputs.target_row_ids, self.target_ids)
         self.assertEqual(result.downstream.clash_inputs.target_radii, self.target_radii)
         self.assertEqual(result.downstream.clash_inputs.candidate_radii, self.candidate_radii)
         generation.assert_called_once()
-        self.assertEqual(generation.call_args.kwargs['target'], result.projection.target_snapshot)
+        self.assertEqual(result.downstream.target_projection.original_row_indices, (1, 3))
+        self.assertEqual(generation.call_args.kwargs['target'], result.projection.interface)
+        self.assertIs(generation.call_args.kwargs['target'],
+                      result.downstream.target_projection.interface)
         self.assertIs(generation.call_args.kwargs['state'], result.proposal.state)
         self.assertEqual(self.generation_args, {'sink': self.sink, 'model': self.model_marker})
 

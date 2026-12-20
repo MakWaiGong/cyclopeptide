@@ -1,9 +1,18 @@
 """Same-call assembly integration and all-supplied-target clash diagnostics.
 
-The generation model consumes only the target's declared interface rows; the
-clash diagnostic, when evaluated, consumes *all supplied* target rows. Neither
-the supplied target nor the row IDs authenticate a complete real target, source,
-coordinate frame, absence of leakage, implicit hydrogens, or physical identity.
+The target passed by this bridge to generation contains only declared interface
+rows; the clash diagnostic, when evaluated, consumes *all supplied* target rows.
+Both derive from one validated full snapshot. ``projection.original_row_indices``
+maps interface rows back to that snapshot's original row order. The projection
+itself retains the full target: do not pass it to the generation path. The pipeline
+may project or copy the interface again, so its condition target is not guaranteed
+to be the same object as this bridge's ``projection.interface``.
+
+These are declared-value relationships, not authentication of the caller's or a
+separate pipeline invocation's condition construction, information sources or
+absence of leakage, chemical closure, unit scale or coordinate frame, model
+weights, numerical accuracy, or completeness of a real target. Nor do the
+supplied target or row IDs establish implicit hydrogens or physical identity.
 The cross-molecule relationship is a separate caller declaration, not a finding.
 All-pairs diagnosis has O(target rows * candidate rows) time and, in the worst
 case, the same order of clash-result space; results are not truncated. Candidate
@@ -27,6 +36,7 @@ from ..chemistry.expansion import Atom
 from ..scoring.full_target_clash import RowRadius, diagnose_full_target_clashes
 from ..scoring.stereo_endpoint import _graph_snapshot
 from .assembly_chiral_pipeline import run_assembly_chiral_pipeline
+from .target_interface import project_target_interface
 from .typed_target import TargetBond, TypedTarget
 from ._snapshots import _lossless_coordinates, _ordered, _target_snapshot
 
@@ -57,7 +67,15 @@ class ClashInputSnapshot:
 
 @dataclass(frozen=True, slots=True)
 class AssemblyChiralClashResult:
-    """Generation evidence and either a diagnostic or explicit non-evaluation."""
+    """Generation evidence and either a diagnostic or explicit non-evaluation.
+
+    ``target_projection`` retains the full target as well as its interface. Its
+    default preserves seven-argument construction, but adding this dataclass field
+    changes field enumeration, equality, serialization and ``__match_args__``.
+    It records the projection used to construct the pipeline target argument, not
+    independent authentication of condition values at each model forward. It does
+    not prevent callback mutation or subsequent tampering.
+    """
 
     generation: object
     target_snapshot: TypedTarget
@@ -66,6 +84,7 @@ class AssemblyChiralClashResult:
     clash_status: str
     clash: object
     clash_inputs: ClashInputSnapshot
+    target_projection: object = None
 
 
 class AssemblyChiralClashError(RuntimeError):
@@ -74,10 +93,11 @@ class AssemblyChiralClashError(RuntimeError):
     ``stage`` is status_validation, endpoint_validation, or clash_diagnostic.
     The triggering exception is retained as ``__cause__``; callers must not
     automatically retry operations with potentially side-effecting callbacks.
+    ``target_projection`` retains the full target, not just the interface.
     """
 
     def __init__(self, stage, generation, target_snapshot, candidate_bindings,
-                 cross_binding, clash_inputs):
+                 cross_binding, clash_inputs, target_projection=None):
         super().__init__(f'assembly clash bridge failed during {stage}')
         self.stage = stage
         self.generation = generation
@@ -85,6 +105,7 @@ class AssemblyChiralClashError(RuntimeError):
         self.candidate_bindings = candidate_bindings
         self.cross_binding = cross_binding
         self.clash_inputs = clash_inputs
+        self.target_projection = target_projection
 
 
 def _text(value, name):
@@ -241,11 +262,22 @@ def run_assembly_chiral_with_clash(
 
     ``generation_args`` must be an exact dict without ``target``; its other
     entries pass unchanged to the existing pipeline. Before calling it, this
-    entry point deep-copies and revalidates the entire TypedTarget, and snapshots
-    and validates all static IDs, bindings, radii, tolerance, comparison and the
-    relationship declaration. Thus even a terminal/admission rejection or a
-    non-evaluated relationship can be preceded by an input validation error.
-    Binding-to-actual-atom and endpoint checks necessarily occur afterwards.
+    entry point projects one deep-copied, revalidated full TypedTarget and
+    snapshots and validates all static IDs, bindings, radii, tolerance, comparison
+    and the relationship declaration. The pipeline receives only the projection's
+    interface; target IDs, radii, frame checks and clash diagnosis use the full
+    snapshot. Thus even a terminal/admission rejection or a non-evaluated
+    relationship can be preceded by an input validation error. Binding-to-actual-
+    atom and endpoint checks necessarily occur afterwards.
+
+    The returned projection retains the full snapshot. Its
+    ``original_row_indices`` maps interface rows to full-snapshot rows; it must
+    not itself be supplied to generation. The pipeline may independently project
+    or copy its input, so its eventual condition target need not be identical to
+    ``target_projection.interface``. These relationships concern declared values,
+    not a security boundary or a certification of caller-built or standalone
+    pipeline conditions, sources, closure, units, weights, numerical accuracy,
+    or real-target completeness.
 
     Only ``noncovalent_declared`` runs the all-pairs, no-exclusion diagnostic;
     ``unknown`` and ``covalent`` mean not evaluated, never zero clashes. An
@@ -272,7 +304,8 @@ def run_assembly_chiral_with_clash(
     if type(cross_binding) is not str or cross_binding not in (
             'noncovalent_declared', 'unknown', 'covalent'):
         raise ValueError('invalid cross_binding declaration')
-    target_snapshot = _target_snapshot(target)
+    projection = project_target_interface(target)
+    target_snapshot = projection.target_snapshot
     bindings = _bindings_snapshot(candidate_bindings)
     candidate_ids = tuple(binding.row_id for binding in bindings)
     target_ids = _row_ids(target_row_ids, len(target_snapshot.coordinates), 'target_row_ids')
@@ -286,7 +319,7 @@ def run_assembly_chiral_with_clash(
     inputs = ClashInputSnapshot(target_ids, target_rs, candidate_rs,
                                 normalized_tolerance, comparison)
 
-    generation = run_assembly_chiral_pipeline(target=target_snapshot, **generation_args)
+    generation = run_assembly_chiral_pipeline(target=projection.interface, **generation_args)
     stage = 'status_validation'
     try:
         status = generation.status
@@ -295,12 +328,14 @@ def run_assembly_chiral_with_clash(
             raise ValueError('unknown generation status')
         if status in ('terminal_rejected', 'admission_rejected'):
             return AssemblyChiralClashResult(generation, target_snapshot, bindings,
-                                             cross_binding, 'not_evaluated', None, inputs)
+                                             cross_binding, 'not_evaluated', None, inputs,
+                                             projection)
         stage = 'endpoint_validation'
         points, unit, frame = _completed_snapshot(generation, target_snapshot, bindings)
         if cross_binding != 'noncovalent_declared':
             return AssemblyChiralClashResult(generation, target_snapshot, bindings,
-                                             cross_binding, 'not_evaluated', None, inputs)
+                                             cross_binding, 'not_evaluated', None, inputs,
+                                             projection)
         stage = 'clash_diagnostic'
         clash = diagnose_full_target_clashes(
             target_snapshot, points, target_row_ids=inputs.target_row_ids,
@@ -309,7 +344,7 @@ def run_assembly_chiral_with_clash(
             candidate_radii=inputs.candidate_radii, tolerance=inputs.tolerance,
             comparison=inputs.comparison)
         return AssemblyChiralClashResult(generation, target_snapshot, bindings,
-                                         cross_binding, 'evaluated', clash, inputs)
+                                         cross_binding, 'evaluated', clash, inputs, projection)
     except Exception as exc:
         raise AssemblyChiralClashError(stage, generation, target_snapshot, bindings,
-                                       cross_binding, inputs) from exc
+                                       cross_binding, inputs, projection) from exc

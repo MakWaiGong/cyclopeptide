@@ -1,10 +1,12 @@
 """Synthetic bridge contracts, not chemistry, provenance, or complete-target proof.
 
-Most tests use an explicitly fake generation result and run only the endpoint
-fixture diagnostic and/or the all-supplied-row clash diagnostic. They do not
-run admission, the model, or integration. One separately labelled test exercises
-the real pipeline with synthetic admission and a controlled model forward.
-All coordinates, identities, cross-binding and radii are caller declarations.
+These tests were not executed for this static contract update. If run, most use
+an explicitly fake generation result and run only the endpoint fixture
+diagnostic and/or the all-supplied-row clash diagnostic, not admission, the model
+or integration. One separately labelled test uses the real pipeline with
+synthetic admission and a controlled model forward; it does not establish real
+model behavior or chemistry. All coordinates, identities, cross-binding and
+radii are caller declarations.
 """
 import copy
 import unittest
@@ -24,7 +26,7 @@ if torch is not None:
     from cyclopeptide.chemistry.expansion import Atom, AtomGraph, Bond
     from cyclopeptide.chemistry.subgraph import Endpoint, Unit
     from cyclopeptide.flow.assembly_chiral_clash import (
-        AssemblyChiralClashError, CandidateRowBinding,
+        AssemblyChiralClashError, AssemblyChiralClashResult, CandidateRowBinding,
         run_assembly_chiral_with_clash,
     )
     from cyclopeptide.flow.assembly_chiral_pipeline import (
@@ -96,6 +98,26 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
             tolerance=0, comparison='lt', cross_binding='noncovalent_declared',
         )
 
+    def assert_projection_evidence(self, evidence, generation):
+        projection = evidence.target_projection
+        self.assertIs(evidence.target_snapshot, projection.target_snapshot)
+        self.assertEqual(projection.target_snapshot, self.target)
+        self.assertEqual(projection.original_row_indices, (0,))
+        self.assertEqual(projection.interface.coordinates, (self.target.coordinates[0],))
+        self.assertEqual(projection.interface.atom_ids, ('t0',))
+        self.assertIs(generation.call_args.kwargs['target'], projection.interface)
+
+    def test_legacy_result_and_error_construction_default_projection_to_none(self):
+        inputs = object()
+        result = AssemblyChiralClashResult(
+            self.fake_generation, self.target, self.bindings, 'unknown',
+            'not_evaluated', None, inputs)
+        error = AssemblyChiralClashError(
+            'status_validation', self.fake_generation, self.target, self.bindings,
+            'unknown', inputs)
+        self.assertIsNone(result.target_projection)
+        self.assertIsNone(error.target_projection)
+
     def test_fake_generation_all_supplied_rows_and_lt_le_boundary(self):
         # The sole inside clash is on the row excluded by the model mask;
         # three further pairs lie exactly at the declared threshold of 1.
@@ -128,7 +150,7 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
             with self.subTest(declaration=declaration):
                 options = self.options()
                 options['cross_binding'] = declaration
-                with patch(BRIDGE + 'run_assembly_chiral_pipeline', return_value=self.fake_generation), \
+                with patch(BRIDGE + 'run_assembly_chiral_pipeline', return_value=self.fake_generation) as generation, \
                      patch(BRIDGE + 'diagnose_full_target_clashes') as clash:
                     result = run_assembly_chiral_with_clash(**options)
                 clash.assert_not_called()
@@ -138,6 +160,7 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
                 self.assertIsNone(result.clash)  # unknown, not zero collisions
                 self.assertEqual(result.candidate_bindings, self.bindings)
                 self.assertEqual(result.target_snapshot, self.target)
+                self.assert_projection_evidence(result, generation)
                 self.assertEqual(result.clash_inputs.target_row_ids, ('t0', 't1'))
                 self.assertEqual(result.clash_inputs.target_radii,
                                  (RowRadius('t0', 1.), RowRadius('t1', 1.)))
@@ -320,7 +343,7 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
     def test_endpoint_frame_mismatch_keeps_fake_generation_and_original_cause(self):
         diagnostic = replace(self.fake_generation.endpoint_diagnostic, coordinate_frame='other')
         fake = replace(self.fake_generation, endpoint_diagnostic=diagnostic)
-        with patch(BRIDGE + 'run_assembly_chiral_pipeline', return_value=fake), \
+        with patch(BRIDGE + 'run_assembly_chiral_pipeline', return_value=fake) as generation, \
              patch(BRIDGE + 'diagnose_full_target_clashes') as clash:
             with self.assertRaises(AssemblyChiralClashError) as caught:
                 run_assembly_chiral_with_clash(**self.options())
@@ -328,6 +351,7 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
         self.assertEqual(caught.exception.stage, 'endpoint_validation')
         self.assertIs(caught.exception.generation, fake)
         self.assertEqual(caught.exception.target_snapshot, self.target)
+        self.assert_projection_evidence(caught.exception, generation)
         self.assertIsInstance(caught.exception.__cause__, ValueError)
 
     def test_completed_endpoint_rows_and_diagnostic_evidence_must_match(self):
@@ -358,7 +382,7 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
 
     def test_unknown_generation_status_retains_fake_evidence(self):
         fake = replace(self.fake_generation, status='invented_status')
-        with patch(BRIDGE + 'run_assembly_chiral_pipeline', return_value=fake), \
+        with patch(BRIDGE + 'run_assembly_chiral_pipeline', return_value=fake) as generation, \
              patch(BRIDGE + 'diagnose_full_target_clashes') as clash:
             with self.assertRaises(AssemblyChiralClashError) as caught:
                 run_assembly_chiral_with_clash(**self.options())
@@ -366,6 +390,7 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
         self.assertEqual(caught.exception.stage, 'status_validation')
         self.assertIs(caught.exception.generation, fake)
         self.assertEqual(caught.exception.target_snapshot, self.target)
+        self.assert_projection_evidence(caught.exception, generation)
         self.assertIsInstance(caught.exception.__cause__, ValueError)
 
     def test_pipeline_failure_propagates_without_invented_generation(self):
@@ -407,7 +432,7 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
 
     def test_clash_failure_keeps_fake_generation_snapshot_and_exact_cause(self):
         failure = ValueError('fake diagnostic failure')
-        with patch(BRIDGE + 'run_assembly_chiral_pipeline', return_value=self.fake_generation), \
+        with patch(BRIDGE + 'run_assembly_chiral_pipeline', return_value=self.fake_generation) as generation, \
              patch(BRIDGE + 'diagnose_full_target_clashes', side_effect=failure) as clash:
             with self.assertRaises(AssemblyChiralClashError) as caught:
                 run_assembly_chiral_with_clash(**self.options())
@@ -415,12 +440,15 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
         self.assertEqual(caught.exception.stage, 'clash_diagnostic')
         self.assertIs(caught.exception.generation, self.fake_generation)
         self.assertEqual(caught.exception.target_snapshot, self.target)
+        self.assert_projection_evidence(caught.exception, generation)
+        self.assertIs(clash.call_args.args[0], caught.exception.target_projection.target_snapshot)
         self.assertIs(caught.exception.__cause__, failure)
 
-    def test_real_pipeline_with_controlled_admission_and_forward_uses_one_target_snapshot(self):
-        # This executes the real terminal/pipeline, binder, adapter, integrator,
-        # endpoint and clash paths. Admission and forward are synthetic: this is
-        # not real chemistry, a real target, model quality, or binding evidence.
+    def test_real_pipeline_with_controlled_admission_and_forward_uses_interface_and_full_from_one_snapshot(self):
+        # If run, this exercises the real terminal/pipeline, binder, adapter,
+        # integrator, endpoint and clash paths; it was not run for this update.
+        # Synthetic admission and forward prove neither real model behavior nor
+        # chemistry, a real target, model quality, or binding.
         unit = lambda name: Unit(name, 'fictional', 'unverified', ('in', 'out', 'link'), True)
         endpoint = lambda name, port: Endpoint(name, port)
         state = start_assembly(unit('a'))
@@ -465,16 +493,18 @@ class AssemblyChiralClashContractTests(unittest.TestCase):
             result = run_assembly_chiral_with_clash(**options)
         self.assertEqual(result.generation.status, 'integration_completed')
         self.assertEqual(result.clash_status, 'evaluated')
-        self.assertEqual(observed, [[[10., 0., 0.]]])  # only mask-selected row reaches model
+        self.assertEqual(observed, [[[10., 0., 0.]]])  # only projected row reaches model
         self.assertEqual(tuple((p.target_row, p.candidate_row) for p in result.clash.clashes), ((1, 0),))
         self.assertEqual(result.clash.comparison_count, 8)
         self.assertIsNot(result.target_snapshot, self.target)
-        self.assertIs(generate.call_args.kwargs['target'], result.target_snapshot)
-        self.assertIs(clash.call_args.args[0], result.target_snapshot)
+        self.assertIs(generate.call_args.kwargs['target'], result.target_projection.interface)
+        self.assertIs(clash.call_args.args[0], result.target_projection.target_snapshot)
+        self.assertIs(result.target_snapshot, result.target_projection.target_snapshot)
+        self.assertEqual(result.target_projection.original_row_indices, (0,))
         self.assertEqual(result.target_snapshot, self.target)
 
-        # Actual terminal rejection with fresh sink: neither admission nor clash
-        # runs, and the original terminal policy evidence remains in generation.
+        # If run, terminal rejection with a fresh sink skips admission and clash;
+        # the original terminal policy evidence remains in generation.
         rejected = dict(options, generation_args=dict(
             args, sink=ChiralDiagnosticSink(), edge_semantics=lambda *a: False))
         with patch('cyclopeptide.flow.assembly_chiral_pipeline.admit_unit_graph') as admit, \

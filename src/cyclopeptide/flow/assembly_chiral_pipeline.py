@@ -9,10 +9,10 @@ Atom-labelled start records are rebound and compared with the supplied rows;
 the labels themselves do not authenticate the coordinates or their source.
 Each start or record coordinate sequence is normalized once; the resulting
 immutable rows are reused for binding, comparison, diagnosis and integration.
-Coordinates are normalized to binary64 floats before comparison and initial
-diagnosis, as in the numerical core. Each conversion must preserve the exact
-numeric value; unrepresentable values such as 2**53+1 are rejected. Numeric
-equality does not assert the same scalar type or physical coordinate provenance.
+Start and record coordinates are normalized to binary64 floats before comparison
+and initial diagnosis, as in the numerical core. Each conversion must preserve
+the exact numeric value; unrepresentable values such as 2**53+1 are rejected.
+Numeric equality does not assert the same scalar type or physical provenance.
 Coordinate sequences and rows must be ordered and reusable: mappings, sets and
 one-shot iterators are rejected. Non-integral Real scalars must expose an
 integer as_integer_ratio() for the exact-conversion check; unsupported forms
@@ -22,8 +22,22 @@ binary64 representation. The adapter subsequently converts values to the model
 parameter dtype (for example float32 or float16), which may round or overflow.
 This interface does not validate model-dtype precision or the coordinate unit
 scale and makes no end-to-end losslessness claim.
-Only target rows selected by TypedTarget.interface_mask, their coordinates,
-elements and residue types are used by the model.
+Target coordinates have already been normalized when TypedTarget is constructed;
+the precision of its original source coordinates cannot be recovered here.
+Only rows selected by TypedTarget.interface_mask enter FlowCondition.data['target'];
+it contains the interface-only TypedTarget, not the complete projection. Selected
+coordinates, elements, residue types and other per-row fields retain their declared
+order. The projected mask is all True; only declared bonds with both endpoints
+selected remain, in their original order with endpoints renumbered to projected
+rows. Other bonds, including cross-boundary bonds, are discarded; unknown bonds
+remain unknown. Callers inspecting the condition may now see fewer rows, an
+all-True mask and renumbered bonds; the adapter already restricted model inputs
+to selected coordinates, elements and residue types. The whole target is now
+snapshotted and revalidated before filtering, after adapter construction, which
+may introduce errors even in fields of omitted rows and can precede later inference
+checks.
+This snapshot does not authenticate the target or establish the safety of the
+target, callbacks or their closures.
 
 Semantic and compatibility callbacks must be trusted and pure. This bridge does
 not detect or roll back mutations or other side effects of callbacks, including
@@ -47,6 +61,7 @@ from ..proposal.backbone_assembly import check_assembly_terminal
 from ..scoring.stereo_endpoint import diagnose_stereo_endpoint
 from .core import _coordinates
 from .inference import generate_fixed_graph
+from .target_interface import project_target_interface
 from .torch_chiral_adapter import ChiralDiagnosticSink, TorchChiralVelocityAdapter
 from ._snapshots import _lossless_coordinates
 
@@ -82,6 +97,13 @@ def run_assembly_chiral_pipeline(
     status is retained without treating intermediate model masks as endpoint checks.
     Geometry thresholds here are explicitly supplied diagnostic thresholds; model
     mask thresholds are separately bound and checked by the adapter.
+    On a direct call, the target snapshot and projection are validated only after
+    accepted terminal and admission decisions, a successful start diagnostic, and
+    successful adapter construction, before inference. Projection exceptions
+    propagate unchanged from this pipeline. Higher-level sampler and clash bridges
+    have their own validation timing and exception handling. Restricting this
+    condition does not establish absence of leakage through other arguments,
+    callback closures, external state or other information available to callers.
     On an exception no partial stage result is returned; the caller-owned sink
     retains any previously recorded model evaluations.
     """
@@ -146,8 +168,8 @@ def run_assembly_chiral_pipeline(
         target_elements=target_elements, target_residues=target_residues,
         bond_categories=bond_categories,
         required_center_indices=required_center_indices, sink=sink)
-    condition_data = dict(mode='glob', target=target, stereo=stereo,
-                          retained_positions={})
+    condition_data = dict(mode='glob', target=project_target_interface(target).interface,
+                          stereo=stereo, retained_positions={})
     reviewed_snapshot = deepcopy(reviewed_graph)
     admitted_snapshot = deepcopy(graph)
     condition_snapshot = deepcopy(condition_data)
