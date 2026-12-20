@@ -12,9 +12,9 @@ must be trusted and must prevent concurrent mutation.
 All cross-boundary bonds are discarded. The remaining bonds are merely the
 induced subset of the caller's declaration: this does not establish a complete
 closed-assembly bond set, a chemically complete subgraph, or physical identity.
-No identity or connectivity is inferred from atom or residue IDs. This is a
-building block for future same-call integration, not evidence of integration,
-sampling, or real-world performance.
+No identity or connectivity is inferred from atom or residue IDs. The projection
+alone is not evidence that sampling or same-call integration occurred, nor of
+real-world performance.
 """
 
 from dataclasses import dataclass
