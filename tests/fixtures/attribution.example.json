@@ -1,0 +1,15 @@
+{
+  "schema": "numeric-attribution/v1",
+  "evidence": "synthetic",
+  "analyses": {
+    "risk_partition": {"groups": {"one": {"values": [-1, 1], "prediction": 0}}},
+    "decompose": {
+      "bounds": [0, 1],
+      "before": {"A": {"n": 2, "mean": 0.90}, "B": {"n": 8, "mean": 0.30}},
+      "after": {"A": {"n": 8, "mean": 0.80}, "B": {"n": 2, "mean": 0.20}}
+    },
+    "factorial": {"cells": {"00": 0.20, "10": 0.40, "01": 0.50, "11": 0.60}},
+    "frechet": {"p": 0.60, "q": 0.60},
+    "joint_counts": {"planned": 100, "completed": 60, "a": 40, "b": 45, "both": 30}
+  }
+}

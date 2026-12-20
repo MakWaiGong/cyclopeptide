@@ -33,7 +33,7 @@ def _series(rows, metric, selection, pair=None):
     return stats
 
 
-def _cabs(doc, series, notes):
+def cabs_columns(doc):
     # Adapted from the local 2026-12 offline audit. S11/12 contain two PRIME
     # columns per method: only the first (full structure) belongs here.
     indices = {11: (2, 6, 10, 14, 16), 12: (2, 6, 10, 14, 18, 20), 13: tuple(range(2, 11))}
@@ -49,10 +49,15 @@ def _cabs(doc, series, notes):
         check(len(names) == len(set(names)), 'duplicate CABS method')
         raw[idx] = _keyed(grid[1 if idx == 13 else 2:-1], {11: 34, 12: 28, 13: 21}[idx])
         scores[idx] = {k: {m: _number(r[i]) for m, i in zip(names, cols)} for k, r in raw[idx].items()}
-    a, b, c = (scores[i] for i in (11, 12, 13))
-    five = list(next(iter(a.values())))
     flag = {k for k, r in raw[12].items() if r[0].endswith('*')}
     alt = {k: r[1].upper() for k, r in raw[13].items() if r[1] != '-'}
+    return scores, flag, alt, _number(grid[-1][-1])
+
+
+def _cabs(doc, series, notes):
+    scores, flag, alt, footer = cabs_columns(doc)
+    a, b, c = (scores[i] for i in (11, 12, 13))
+    five = list(next(iter(a.values())))
     check(not a.keys() & b.keys() and c.keys() <= b.keys(), 'CABS subset drift')
     check(all(c[k][m] == b[k][m] for k in c for m in five), 'shared CABS scores changed')
     for name, table, excluded in [('S11', a, set()), ('S12', b, set()), ('S12_unflagged', b, flag)]:
@@ -68,21 +73,26 @@ def _cabs(doc, series, notes):
         'S13_alternative_reference': len(alt), 'S13_APPTEST_training_flags': len(flag & c.keys()),
         'S12_contacts_with_author_fallback': mean(r[rx] if r[rx] is not None else r['CABS-flex de novo']
                                                   for r in b.values()),
-        'S13_MODPEP_footer': _number(grid[-1][-1]),
+        'S13_MODPEP_footer': footer,
         'S13_MODPEP_mean_decimal_comma_normalized': mean(r['MODPEP2.0'] for r in c.values())}
     # Crosswalk is used only to flag reused published numbers, not to equate structures.
     return set(a) | set(b), {alt.get(k, k): r[rx] for k, r in c.items()}
 
 
+def tao_measurements(book, name, n):
+    header, *rows = book['Table ' + name].iter_rows(min_row=3, values_only=True)
+    check(header[5] == 'Cutoff' and len(rows) == len({r[1:3] for r in rows}) == n,
+          'Tao input mismatch')
+    check(len(set(header[6:])) == 6 and all(x.startswith('Top') for x in header[6:]),
+          'Tao budget labels changed')
+    cutoffs = [_number(row[5]) for row in rows]
+    measurements = [{key: _number(row[i]) for i, key in enumerate(header[6:], 6)} for row in rows]
+    return measurements, cutoffs, {str(r[1]).upper() for r in rows}
+
+
 def _tao(book, series, notes, previous):
     for name, n in [('S3', 193), ('S4', 9)]:
-        header, *rows = book['Table ' + name].iter_rows(min_row=3, values_only=True)
-        check(header[5] == 'Cutoff' and len(rows) == len({r[1:3] for r in rows}) == n,
-              'Tao input mismatch')
-        check(len(set(header[6:])) == 6 and all(x.startswith('Top') for x in header[6:]),
-              'Tao budget labels changed')
-        cutoffs = [_number(row[5]) for row in rows]
-        measurements = [{key: _number(row[i]) for i, key in enumerate(header[6:], 6)} for row in rows]
+        measurements, cutoffs, accessions = tao_measurements(book, name, n)
         stats = _series(measurements, 'ca_rmsd', 'retrospective_best_of_K')
         for key, item in stats['methods'].items():
             hits = sum(row[key] <= cut for row, cut in zip(measurements, cutoffs))
@@ -90,10 +100,11 @@ def _tao(book, series, notes, previous):
         # Each column is a budget of the same method, never a distinct model.
         stats['axis'] = 'MODPEP2.0_budget'
         series['tao.' + name] = stats
-        notes['tao.' + name] = {'shared_accessions_with_cabs': len({str(r[1]).upper() for r in rows} & previous)}
+        notes['tao.' + name] = {'shared_accessions_with_cabs': len(accessions & previous)}
 
 
-def _highfold(doc24, doc25, series, notes, previous, mapped):
+def highfold_columns(doc24):
+    """Read the two published numerical columns in their confidence order."""
     tables = {}
     for name, index in [('HighFold', 2), ('AfCycDesign', 4)]:
         grid = _grid(doc24, index)
@@ -102,10 +113,17 @@ def _highfold(doc24, doc25, series, notes, previous, mapped):
         tables[name] = {k: list(map(_number, r[1:6])) for k, r in _keyed(grid[2:], 63).items()}
     cohort = tables['HighFold'].keys()
     check(cohort == tables['AfCycDesign'].keys(), '2024 cohort mismatch')
-    for selection, reduce in [('rank1', lambda v: v[0]), ('oracle5', min)]:
-        rows = [{m: reduce(scores[k]) for m, scores in tables.items()} for k in cohort]
-        series['hf24.' + selection] = _series(rows, 'ca_rmsd', selection, ('HighFold', 'AfCycDesign'))
+    return tables
 
+
+def highfold_errors(tables):
+    """The two *historical* error summaries, keyed only for pairing inside the reader."""
+    return {name: {k: {m: reduce(column[k]) for m, column in tables.items()}
+                   for k in tables['HighFold']}
+            for name, reduce in [('rank1', lambda v: v[0]), ('oracle5', min)]}
+
+
+def highfold3_columns(doc25):
     # The Word document includes an extra algorithm table before S1.
     pairs = {}
     for index, method, n in [(5, 'CABS-flex', 21), (6, 'ESMFold', 63), (7, 'HelixFold', 63)]:
@@ -116,19 +134,33 @@ def _highfold(doc24, doc25, series, notes, previous, mapped):
     check(esm.keys() == helix.keys() and subset.keys() <= esm.keys(), '2025 cohort mismatch')
     check(all(esm[k][0] == values[0] for pair in (subset, helix) for k, values in pair.items()),
           'incompatible HighFold3 columns')
-    rows = [{'HighFold3': v[0], 'ESMFold': v[1], 'HelixFold': helix[k][1]} for k, v in esm.items()]
+    return {'HighFold3': {k: v[0] for k, v in esm.items()},
+            'ESMFold': {k: v[1] for k, v in esm.items()},
+            'HelixFold': {k: v[1] for k, v in helix.items()}}, subset
+
+
+def _highfold(doc24, doc25, series, notes, previous, mapped):
+    tables = highfold_columns(doc24)
+    cohort = tables['HighFold'].keys()
+    for selection, grouped in highfold_errors(tables).items():
+        rows = list(grouped.values())
+        series['hf24.' + selection] = _series(rows, 'ca_rmsd', selection, ('HighFold', 'AfCycDesign'))
+
+    columns, subset = highfold3_columns(doc25)
+    ids = columns['HighFold3'].keys()
+    rows = [{m: values[k] for m, values in columns.items()} for k in ids]
     series['hf25.S5_S6'] = _series(rows, 'ca_rmsd', 'as_reported')
     # S4 labels its metric as C-alpha, but its second column reproduces older
     # contact-assisted full structure scores. No paired winner is computed here.
     series['hf25.S4_diagnostic'] = _series([{'HighFold3': v[0], 'CABS-flex': v[1]}
                                             for v in subset.values()], 'unresolved_rmsd', 'audit_only')
     notes['highfold'] = {
-        'same_ids_2024_2025': len(cohort & esm.keys()), 'S4_subset_of_S5': len(subset),
+        'same_ids_2024_2025': len(cohort & ids), 'S4_subset_of_S5': len(subset),
         '2024_shared_ids_with_cabs': len(cohort & previous),
         'S4_equal_cabs_contact_values_after_alias_mapping': sum(mapped.get(k) == v[1] for k, v in subset.items()),
         'S4_metric_compatibility': 'unresolved; exclude from performance comparisons',
         '2024_HighFold_rank1_below_1.5': sum(v[0] < 1.5 for v in tables['HighFold'].values()),
-        '2025_HighFold3_S5_below_1.5': sum(v[0] < 1.5 for v in esm.values())}
+        '2025_HighFold3_S5_below_1.5': sum(v < 1.5 for v in columns['HighFold3'].values())}
 
 
 def published(root):

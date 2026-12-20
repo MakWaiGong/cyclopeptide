@@ -1,0 +1,18 @@
+{
+  "schema": "cycle-task/v2",
+  "benchmark": "demo-events",
+  "split": "fixture",
+  "evidence": "synthetic",
+  "kind": "events",
+  "cases": ["case1", "case2"],
+  "attempts": 2,
+  "k": [1, 2],
+  "gates": ["a", "b"],
+  "primary": "joint_all",
+  "input_policy": "anonymous-demo",
+  "selection": "original-order",
+  "budget": {"unit": "slots", "count": 2, "seconds_per_case": 3},
+  "metric_version": "demo-v1",
+  "split_sha256": "fe60f2450074ae9f1d37725fe1b2100e50adac0e1eee71301fd7067753262251",
+  "reference_sha256": "0473ef2dc0d324ab659d3580c1134e9d812035905c4781fdd6d529b0c6860e13"
+}

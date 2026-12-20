@@ -1,0 +1,14 @@
+{
+  "schema": "cycle-submission/v2",
+  "task_id": "5277079c6a03817bd8e487d31dbcdee4b7c4bf16adc1dc146415de9cdbb88b36",
+  "method": "B", "version": "v1", "exposure": "unknown",
+  "run_sha256": "1a600416c6848709a406eb24e9fa49eaa15737916ba3bd7a35e3c72beae11b59",
+  "config_sha256": "2f7f7ce585c9e013492729e186fd556e7c61dcfff81549a911f4ecafda6f0c34",
+  "weights_sha256": null,
+  "rows": [
+    {"case":"case1","attempt":1,"status":"ok","checks":{"a":true,"b":true},"elapsed_s":0.3},
+    {"case":"case1","attempt":2,"status":"invalid","checks":null,"elapsed_s":0.2},
+    {"case":"case2","attempt":1,"status":"no_output","checks":null,"elapsed_s":0.1},
+    {"case":"case2","attempt":2,"status":"error","checks":null,"elapsed_s":0.4}
+  ]
+}

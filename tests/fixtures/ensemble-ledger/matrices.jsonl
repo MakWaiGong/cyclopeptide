@@ -1,0 +1,7 @@
+{"schema":"ensemble-matrices/v1","manifest_id":null,"measurement_sha256":"5555555555555555555555555555555555555555555555555555555555555555","metric":"demo-distance","metric_version":"v1","unit":"demo-units"}
+{"case":"one","method":"A","rows":["r1","r2"],"columns":["a1"],"distances":[[1],[3]]}
+{"case":"one","method":"B","rows":["r1","r2"],"columns":["b2","b1"],"distances":[[2,0.5],[1,3]]}
+{"case":"two","method":"A","rows":["r3"],"columns":["a2"],"distances":[[0.25]]}
+{"case":"two","method":"B","rows":["r3"],"columns":[],"distances":null}
+{"case":"three","method":"A","rows":["r4"],"columns":[],"distances":null}
+{"case":"three","method":"B","rows":["r4"],"columns":["b5"],"distances":[[null]]}
