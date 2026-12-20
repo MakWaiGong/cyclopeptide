@@ -12,6 +12,8 @@ from math import isfinite
 from numbers import Real
 from typing import Any, Callable, Optional
 
+from .._numeric import unit_interval
+
 
 def _text(value, name):
     if not isinstance(value, str) or not value.strip():
@@ -24,18 +26,7 @@ def _identity(value, name):
 
 
 def _axis(value, name):
-    if isinstance(value, bool) or not isinstance(value, Real):
-        raise ValueError(f"{name} must be a finite real in [0, 1]")
-    try:
-        # Check before conversion: rounding can hide a value outside the range.
-        if not 0 <= value <= 1:
-            raise ValueError(f"{name} must be a finite real in [0, 1]")
-        value = float(value)
-    except (TypeError, OverflowError, ValueError):
-        raise ValueError(f"{name} must be a finite real in [0, 1]") from None
-    if not isfinite(value) or not 0 <= value <= 1:
-        raise ValueError(f"{name} must be a finite real in [0, 1]")
-    return value
+    return unit_interval(value, f"{name} must be a finite real in [0, 1]")
 
 
 @dataclass(frozen=True)

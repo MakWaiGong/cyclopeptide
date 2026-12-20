@@ -115,7 +115,9 @@ def chiral_cfm_loss(model, *, condition, vocabularies, bond_categories,
     explicit numeric-order-to-bond-category mapping, also previously bound to
     the model and required to match. Actual bond IDs must belong to the mapped
     categories. These checks cannot authenticate each bond's true numeric order,
-    the semantics of sample IDs, or their provenance.
+    the semantics of sample IDs, or their provenance. A direct call does not
+    accept or check a PairedChiralSample encoding binding; the caller must ensure
+    that every tensor's encoding and coordinate unit match the model declaration.
     ``alpha`` is a finite Python int/float (not bool) in [0,1]. Repair must have
     both retained and new atoms, as in the existing CFM loss. Retained positions
     come from the actual repair start; global has an empty retained mask. Neither

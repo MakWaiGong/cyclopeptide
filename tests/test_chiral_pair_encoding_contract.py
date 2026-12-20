@@ -17,14 +17,16 @@ except ImportError:
 if torch is not None:
     from cyclopeptide.chemistry.coordinates import BoundCoordinates
     from cyclopeptide.chemistry.expansion import Atom, AtomGraph, Bond
+    from cyclopeptide.flow.chiral_encoding_binding import ChiralEncodingBinding
     from cyclopeptide.flow.chiral_pair_encoding import build_paired_chiral_sample
     from cyclopeptide.flow.core import FlowCondition
+    from cyclopeptide.flow.split_scoped_loading import ManifestEntry
     from cyclopeptide.flow.stereo_condition import StereoCenterDeclaration, StereoCondition
     from cyclopeptide.flow.torch_chiral_adapter import (
         ChiralDiagnosticSink, DIRECTION_SEMANTICS, TorchChiralVelocityAdapter,
     )
     from cyclopeptide.flow.torch_chiral_loss import ChiralCondition, chiral_cfm_loss
-    from cyclopeptide.flow.torch_chiral_training import _objective
+    from cyclopeptide.flow.torch_chiral_training import _objective, train_torch_chiral_velocity
     from cyclopeptide.flow.torch_chiral_velocity import TorchChiralAtomVelocity
     from cyclopeptide.flow.typed_target import TypedTarget
 
@@ -87,7 +89,7 @@ class ChiralPairEncodingContractTests(unittest.TestCase):
             'retained_positions': retained,
         })
 
-    def build(self, **changes):
+    def build(self, *, adapter=None, **changes):
         options = dict(
             source_id='source', parent_id='parent',
             condition_global=self.global_condition, condition_repair=self.repair_condition,
@@ -96,7 +98,157 @@ class ChiralPairEncodingContractTests(unittest.TestCase):
             raw_endpoint_order_matches_graph=True,
         )
         options.update(changes)
-        return build_paired_chiral_sample(self.adapter, **options)
+        return build_paired_chiral_sample(self.adapter if adapter is None else adapter, **options)
+
+    def test_builder_binding_is_independent_adapter_encoding_snapshot(self):
+        sample = self.build()
+        independently_constructed = ChiralEncodingBinding(
+            coordinate_unit='angstrom', vocabularies=copy.deepcopy(self.vocab),
+            bond_categories=dict(self.categories))
+        adapter_binding = ChiralEncodingBinding(
+            coordinate_unit=self.adapter._unit,
+            vocabularies=copy.deepcopy(self.adapter._vocabularies),
+            bond_categories=dict(self.adapter._bond_categories))
+        self.assertEqual(sample.encoding_binding, independently_constructed)
+        self.assertEqual(sample.encoding_binding, adapter_binding)
+        self.assertIsNot(sample.encoding_binding.vocabularies, self.adapter._vocabularies)
+        self.assertIsNot(sample.encoding_binding.bond_categories, self.adapter._bond_categories)
+
+        # Mutating the caller's dictionaries, a model metadata copy, and later
+        # the adapter's own dictionaries cannot rewrite an existing sample.
+        metadata = self.model.get_extra_state()
+        self.vocab['atoms']['C'] = 1
+        self.vocab['target_residues']['A'] = 1
+        self.categories[1] = 'changed'
+        metadata['vocabularies']['target_elements']['C'] = 1
+        metadata['bond_categories'][1] = 'changed'
+        self.adapter._vocabularies['target_elements']['C'] = 1
+        self.adapter._bond_categories[1] = 'changed'
+        self.assertEqual(sample.encoding_binding, independently_constructed)
+        self.assertEqual(sample.encoding_binding, adapter_binding)
+
+    def test_builder_rechecks_adapter_model_metadata_before_binding(self):
+        metadata = self.model.get_extra_state()
+        metadata['vocabularies']['target_elements'] = {'C': 1, 'N': 0}
+        with patch.object(self.model, 'get_extra_state', return_value=metadata), \
+             patch.object(self.model, 'forward') as forward:
+            with self.assertRaisesRegex(ValueError, 'vocabulary binding.*adapter'):
+                self.build()
+        forward.assert_not_called()
+        self.assertEqual(self.sink.records, ())
+
+    def test_builder_rejects_boolean_model_metadata_before_forward_or_sink(self):
+        for corruption in ('boolean-index', 'boolean-bond-order'):
+            with self.subTest(corruption=corruption):
+                original_vocab = copy.deepcopy(self.model._vocabularies)
+                original_categories = dict(self.model._bond_categories)
+                try:
+                    if corruption == 'boolean-index':
+                        self.model._vocabularies['target_elements']['N'] = True
+                        self.assertIs(self.model._vocabularies['target_elements']['N'], True)
+                        self.assertEqual(self.model._vocabularies, self.vocab)
+                    else:
+                        category = self.model._bond_categories.pop(1)
+                        self.model._bond_categories[True] = category
+                        self.assertTrue(any(type(order) is bool
+                                            for order in self.model._bond_categories))
+                        self.assertEqual(self.model._bond_categories, self.categories)
+                    with patch.object(self.model, 'forward') as forward:
+                        with self.assertRaises((TypeError, ValueError)) as error:
+                            self.build()
+                    self.assertTrue(str(error.exception).strip())
+                    forward.assert_not_called()
+                    self.assertEqual(self.sink.records, ())
+                finally:
+                    self.model._vocabularies = original_vocab
+                    self.model._bond_categories = original_categories
+
+    def test_builder_accepts_equal_integral_float_model_bond_order(self):
+        self.model._bond_categories = {1.0: 'single'}
+        self.assertIs(type(next(iter(self.model._bond_categories))), float)
+        self.assertEqual(self.model._bond_categories, self.categories)
+        sample = self.build()
+        self.assertEqual(sample.encoding_binding, ChiralEncodingBinding(
+            coordinate_unit='angstrom', vocabularies=self.vocab,
+            bond_categories=self.categories))
+        self.assertEqual(self.sink.records, ())
+
+    def test_builder_a_sample_rejected_by_differently_bound_trainer_b(self):
+        # Build real records from two independently bound adapters. The target
+        # labels are permuted, while their integer range is identical.
+        vocab_b = copy.deepcopy(self.vocab)
+        vocab_b['target_elements'] = {'C': 1, 'N': 0}
+        self.assertEqual(set(vocab_b['target_elements'].values()),
+                         set(self.vocab['target_elements'].values()))
+        model_b = TorchChiralAtomVelocity(
+            num_atom_types=2, num_bond_types=2, num_target_elements=2,
+            num_target_residues=2, hidden=8, length_eps=1e-8,
+            area_eps=1e-8, volume_eps=1e-8, coordinate_unit='angstrom').double()
+        model_b.bind_vocabularies(**vocab_b)
+        model_b.bind_bond_categories(self.categories)
+        adapter_b = TorchChiralVelocityAdapter(
+            model_b, graph=self.graph, stereo=self.stereo,
+            coordinate_unit='angstrom', coordinate_frame='frame',
+            **vocab_b, bond_categories=self.categories,
+            required_center_indices=(0,), sink=ChiralDiagnosticSink())
+        sample_a, sample_b = self.build(), self.build(adapter=adapter_b)
+        self.assertNotEqual(sample_a.encoding_binding, sample_b.encoding_binding)
+        self.assertEqual(sample_a.condition.target_elements.tolist(), [0, 1])
+        self.assertEqual(sample_b.condition.target_elements.tolist(), [1, 0])
+        self.assertEqual(sample_b.encoding_binding, ChiralEncodingBinding(
+            coordinate_unit='angstrom', vocabularies=vocab_b,
+            bond_categories=self.categories))
+        manifest = (ManifestEntry('train-id', 'train-parent', 'train'),
+                    ManifestEntry('test-id', 'test-parent', 'test'),
+                    ManifestEntry('val-id', 'val-parent', 'val'))
+
+        # Positive wiring control only: this deliberately reuses a synthetic
+        # pair with two declared identities and is not evidence of split quality.
+        records = {
+            source: replace(sample_b, source_id=source, parent_id=parent)
+            for source, parent in (('train-id', 'train-parent'), ('val-id', 'val-parent'))
+        }
+        calls = []
+
+        def fetch_b(source_id):
+            calls.append(source_id)
+            return records[source_id]
+
+        result = train_torch_chiral_velocity(
+            manifest, fetcher=fetch_b, model=model_b, vocabularies=vocab_b,
+            bond_categories=self.categories, epochs=1, learning_rate=.01, alpha=.4)
+        self.assertEqual(calls, ['train-id', 'val-id'])
+        self.assertEqual(len(result.train), result.epochs + 1)
+
+        for wrong_id in ('train-id', 'val-id'):
+            with self.subTest(wrong_id=wrong_id):
+                records = {
+                    source: replace(sample_a if source == wrong_id else sample_b,
+                                    source_id=source, parent_id=parent)
+                    for source, parent in (('train-id', 'train-parent'),
+                                           ('val-id', 'val-parent'))
+                }
+                calls = []
+
+                def fetch(source_id):
+                    calls.append(source_id)
+                    return records[source_id]
+
+                with patch.object(TorchChiralAtomVelocity, 'forward',
+                                  side_effect=AssertionError('forward was called')) as forward, \
+                     patch.object(torch.optim.SGD, 'step',
+                                  side_effect=AssertionError('optimizer step was called')) as step, \
+                     patch.object(torch.optim, 'SGD',
+                                  side_effect=AssertionError('optimizer was constructed')) as optimizer:
+                    with self.assertRaisesRegex(ValueError, 'encoding.*binding'):
+                        train_torch_chiral_velocity(
+                            manifest, fetcher=fetch, model=model_b, vocabularies=vocab_b,
+                            bond_categories=self.categories, epochs=1, learning_rate=.01, alpha=.4)
+                self.assertEqual(calls, ['train-id'] if wrong_id == 'train-id'
+                                 else ['train-id', 'val-id'])
+                forward.assert_not_called()
+                optimizer.assert_not_called()
+                step.assert_not_called()
 
     def test_pair_values_selected_rows_and_no_model_or_sink_side_effect(self):
         with patch.object(self.model, 'forward', wraps=self.model.forward) as forward:

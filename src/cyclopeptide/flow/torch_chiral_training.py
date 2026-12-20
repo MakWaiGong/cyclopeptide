@@ -14,6 +14,7 @@ import math
 
 import torch
 
+from .chiral_encoding_binding import ChiralEncodingBinding, _snapshot_encoding_binding
 from .split_scoped_loading import ManifestEntry, fetch_authorized
 from .torch_chiral_loss import ChiralCondition, chiral_cfm_loss
 from .torch_chiral_velocity import TorchChiralAtomVelocity
@@ -25,6 +26,11 @@ class PairedChiralSample:
 
     Tensor values, including all condition fields, must be leaves with
     requires_grad=False. The record itself does not freeze tensor contents.
+    ``encoding_binding`` is a caller declaration, not proof of actual tensor
+    encodings or units. The optional default preserves old construction calls,
+    but training now rejects a missing or mismatched binding: migrating old
+    training records is a breaking change. The appended dataclass field also
+    changes field introspection and serialized representations.
     """
 
     source_id: str
@@ -36,6 +42,7 @@ class PairedChiralSample:
     t_global: torch.Tensor
     t_repair: torch.Tensor
     retained_mask: torch.Tensor
+    encoding_binding: ChiralEncodingBinding | None = None
 
 
 @dataclass(frozen=True)
@@ -121,7 +128,7 @@ def _tensor_snapshot(value, name):
     return value.detach().clone()
 
 
-def _sample_snapshot(value, entry):
+def _sample_snapshot(value, entry, expected_binding):
     if type(value) is not PairedChiralSample:
         raise TypeError('fetcher must return PairedChiralSample values')
     if value.source_id != entry.source_id or value.parent_id != entry.parent_id:
@@ -137,7 +144,11 @@ def _sample_snapshot(value, entry):
     names = ('start_global', 'start_repair', 'endpoint', 't_global', 't_repair',
              'retained_mask')
     data = {name: _tensor_snapshot(getattr(value, name), name) for name in names}
-    return PairedChiralSample(entry.source_id, entry.parent_id, condition, **data)
+    binding = _snapshot_encoding_binding(getattr(value, 'encoding_binding', None))
+    if binding != expected_binding:
+        raise ValueError('sample encoding binding does not match the training model')
+    return PairedChiralSample(entry.source_id, entry.parent_id, condition,
+                              **data, encoding_binding=binding)
 
 
 def _finite_parameters(model, *, gradients=False):
@@ -186,9 +197,15 @@ def train_torch_chiral_velocity(manifest, *, fetcher, model, vocabularies,
     only train/val via fetch_authorized and compare each returned record's IDs.
     Both splits require at least one sample. No test body is requested. The
     fetcher remains trusted and can read test independently. The split and IDs
-    are declarations and are not authenticated. Snapshot each returned record
+    are declarations and are not authenticated. Each sample must explicitly
+    declare an encoding binding matching the copied model's unit, vocabularies
+    and bond categories; it is never inferred for old records. Declaration
+    equality cannot establish the actual tensor encodings, coordinate units or
+    provenance. Independently snapshot each returned binding and record
     immediately; all its tensors must be no-grad leaves. A condition created
     from a grad-requiring tensor can contain non-leaves and will be rejected.
+    This trainer does not compare frames between samples. Direct calls to the
+    lower-level loss do not check the sample's encoding binding.
 
     One chiral_cfm_loss call per graph and objective pass uses the same endpoint
     for both branches. Average each 3N branch loss across graphs, then use
@@ -238,11 +255,14 @@ def train_torch_chiral_velocity(manifest, *, fetcher, model, vocabularies,
     work.check_bond_categories(bond_categories)
     if state['vocabularies'] != vocabularies or state['bond_categories'] != bond_categories:
         raise ValueError('explicit mappings must match model bindings')
+    expected_binding = ChiralEncodingBinding(
+        coordinate_unit=state['coordinate_unit'], vocabularies=state['vocabularies'],
+        bond_categories=state['bond_categories'])
     _finite_parameters(work)
     entries = {entry.source_id: entry for entry in manifest if entry.split != 'test'}
 
     def fetch_snapshot(source_id):
-        return _sample_snapshot(fetcher(source_id), entries[source_id])
+        return _sample_snapshot(fetcher(source_id), entries[source_id], expected_binding)
 
     loaded = fetch_authorized(manifest, authorized_splits=('train', 'val'),
                               fetcher=fetch_snapshot)

@@ -1,8 +1,10 @@
 from dataclasses import FrozenInstanceError
+from fractions import Fraction
 import math
 from pathlib import Path
 import sys
 import unittest
+from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from cyclopeptide.evolution.generation import (
@@ -141,6 +143,38 @@ class GenerationTests(unittest.TestCase):
                 run(score=lambda p: value)
         with self.assertRaises(TypeError):
             run(score=lambda p: None)
+
+    def test_fraction_score_failure_stops_generation_after_one_call(self):
+        invalid = (('below', Fraction(-1, 2**1075)),
+                   ('above', Fraction(2**54 + 1, 2**54)))
+        for axis in ('interface', 'geometry'):
+            for label, value in invalid:
+                with self.subTest(axis=axis, boundary=label):
+                    axes = {'interface': .5, 'geometry': .5}
+                    axes[axis] = value
+                    propose = Mock(side_effect=lambda parents, n: proposal(f'child-{n}'))
+                    score = Mock(return_value=(axes['interface'], axes['geometry']))
+                    with self.assertRaises(ValueError) as raised:
+                        run(parent_target=0, max_attempts=2, max_completed_scores=2,
+                            propose=propose, score=score)
+                    self.assertEqual(str(raised.exception),
+                                     f'{axis} must be a finite real number in [0, 1]')
+                    propose.assert_called_once_with((), 1)
+                    score.assert_called_once_with(proposal('child-1'))
+
+    def test_fraction_tournament_weight_rejected_before_callbacks(self):
+        parent = individual('parent')
+        for label, weight in (('below', Fraction(-1, 2**1075)),
+                              ('above', Fraction(2**54 + 1, 2**54))):
+            with self.subTest(boundary=label):
+                propose, score = Mock(), Mock()
+                with self.assertRaises(ValueError) as raised:
+                    run([parent], tournaments=[([parent.candidate], weight)],
+                        propose=propose, score=score)
+                self.assertEqual(str(raised.exception),
+                                 'weight must be a finite real number in [0, 1]')
+                propose.assert_not_called()
+                score.assert_not_called()
 
     def test_tournaments_validation_breeding_policy_and_immutable_identity(self):
         lock, other = individual('lock', .9, .9), individual('other', .4, .4)

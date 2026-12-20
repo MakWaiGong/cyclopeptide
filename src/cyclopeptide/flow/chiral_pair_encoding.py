@@ -12,6 +12,7 @@ from collections import Counter
 import torch
 
 from ..chemistry.coordinates import BoundCoordinates
+from .chiral_encoding_binding import ChiralEncodingBinding
 from .core import _coordinates, _time
 from .torch_chiral_adapter import TorchChiralVelocityAdapter
 from .torch_chiral_loss import ChiralCondition
@@ -44,7 +45,11 @@ def build_paired_chiral_sample(adapter, *, source_id, parent_id,
     The caller must enforce uniqueness across calls (one pair per source) and
     verify all data access, split, provenance and chemistry requirements. This
     function does not execute the model or write its diagnostic sink. Returned
-    tensors are independent no-grad leaves but remain mutable.
+    tensors are independent no-grad leaves but remain mutable. The returned
+    encoding binding independently snapshots the adapter's unit, vocabularies
+    and bond categories and checks them against the model's own declarations.
+    These are declarations, not proof of the tensor values or their provenance.
+    Callbacks are trusted and concurrent use is unsupported.
     """
     if type(adapter) is not TorchChiralVelocityAdapter:
         raise ValueError('adapter must be a TorchChiralVelocityAdapter')
@@ -74,6 +79,16 @@ def build_paired_chiral_sample(adapter, *, source_id, parent_id,
     if not (Counter(endpoint) - Counter(target_g.coordinates)):
         raise ValueError('target contains every clean endpoint coordinate')
     t_global, t_repair = _time(t_global), _time(t_repair)
+    encoding_binding = ChiralEncodingBinding(
+        coordinate_unit=adapter._unit, vocabularies=adapter._vocabularies,
+        bond_categories=adapter._bond_categories)
+    model_state = adapter.model.get_extra_state()
+    model_binding = ChiralEncodingBinding(
+        coordinate_unit=model_state['coordinate_unit'],
+        vocabularies=model_state['vocabularies'],
+        bond_categories=model_state['bond_categories'])
+    if encoding_binding != model_binding:
+        raise ValueError('adapter encoding binding does not match the model binding')
     shared, _, _, _, _ = adapter._encode(global_inputs)
     _, _, retained_mask, _, _ = adapter._encode(repair_inputs)
     parameter = adapter.model.atom_embedding.weight
@@ -99,4 +114,5 @@ def build_paired_chiral_sample(adapter, *, source_id, parent_id,
         source_id=source_id, parent_id=parent_id, condition=condition,
         start_global=floating(xg, 'start_global'), start_repair=floating(xr, 'start_repair'),
         endpoint=endpoint_tensor, t_global=floating(t_global, 't_global'),
-        t_repair=floating(t_repair, 't_repair'), retained_mask=retained_mask)
+        t_repair=floating(t_repair, 't_repair'), retained_mask=retained_mask,
+        encoding_binding=encoding_binding)

@@ -1,7 +1,9 @@
 """Synthetic tests of multi-generation cache, not molecular performance."""
 import sys
 import unittest
+from fractions import Fraction
 from pathlib import Path
+from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from cyclopeptide.evolution.generation import CachedFailure, CandidateFailure, Individual, Proposal
@@ -85,6 +87,44 @@ class SearchTests(unittest.TestCase):
             raise RuntimeError('bug')
         with self.assertRaisesRegex(RuntimeError, 'bug'):
             run_search(**kwargs, score=crash)
+
+    def test_fraction_score_failure_stops_before_next_plan(self):
+        invalid = (('below', Fraction(-1, 2**1075)),
+                   ('above', Fraction(2**54 + 1, 2**54)))
+        for axis in ('interface', 'geometry'):
+            for label, value in invalid:
+                with self.subTest(axis=axis, boundary=label):
+                    axes = {'interface': .5, 'geometry': .5}
+                    axes[axis] = value
+                    plan = Mock(return_value=GenerationPlan((), ()))
+                    propose = Mock(return_value=Proposal('child', 'pose', b'child'))
+                    score = Mock(return_value=(axes['interface'], axes['geometry']))
+                    with self.assertRaises(ValueError) as raised:
+                        run_search([], generations=2, population_target=1, parent_target=0,
+                                   max_attempts=2, max_completed_scores=2,
+                                   plan=plan, propose=propose, score=score)
+                    self.assertEqual(str(raised.exception),
+                                     f'{axis} must be a finite real number in [0, 1]')
+                    plan.assert_called_once_with(0, ())
+                    propose.assert_called_once_with(0, (), 1)
+                    score.assert_called_once_with(Proposal('child', 'pose', b'child'))
+
+    def test_fraction_tournament_weight_rejected_before_propose_and_score(self):
+        parent = Individual(Candidate('p', 'pose', .5, .5), b'p')
+        for label, weight in (('below', Fraction(-1, 2**1075)),
+                              ('above', Fraction(2**54 + 1, 2**54))):
+            with self.subTest(boundary=label):
+                plan = Mock(return_value=GenerationPlan((), (((parent.candidate,), weight),)))
+                propose, score = Mock(), Mock()
+                with self.assertRaises(ValueError) as raised:
+                    run_search([parent], generations=2, population_target=1, parent_target=1,
+                               max_attempts=1, max_completed_scores=1,
+                               plan=plan, propose=propose, score=score)
+                self.assertEqual(str(raised.exception),
+                                 'weight must be a finite real number in [0, 1]')
+                plan.assert_called_once_with(0, (parent,))
+                propose.assert_not_called()
+                score.assert_not_called()
 
 
 if __name__ == '__main__':

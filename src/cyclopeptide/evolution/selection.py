@@ -5,21 +5,13 @@ by the caller; their scientific equivalence/canonicalization is not inferred.
 All tie breaks are explicit and stable for the same keys and input data.
 """
 from dataclasses import dataclass
-from math import isfinite
-from numbers import Real
 from typing import Iterable
+
+from .._numeric import unit_interval
 
 
 def _unit(value, name):
-    if isinstance(value, bool) or not isinstance(value, Real):
-        raise ValueError(f"{name} must be a finite real number in [0, 1]")
-    try:
-        value = float(value)
-    except (OverflowError, ValueError):
-        raise ValueError(f"{name} must be a finite real number in [0, 1]") from None
-    if not isfinite(value) or not 0 <= value <= 1:
-        raise ValueError(f"{name} must be a finite real number in [0, 1]")
-    return value
+    return unit_interval(value, f"{name} must be a finite real number in [0, 1]")
 
 
 @dataclass(frozen=True)

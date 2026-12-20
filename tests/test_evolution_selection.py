@@ -1,5 +1,6 @@
 import itertools
 import math
+from fractions import Fraction
 from pathlib import Path
 import sys
 import unittest
@@ -32,6 +33,50 @@ class SelectionTests(unittest.TestCase):
                 tournament([c('a', .5, .5)], w)
         with self.assertRaises(ValueError):
             tournament([], .5)
+
+    def test_fraction_boundaries_for_candidate_axes_and_tournament(self):
+        lower_out = Fraction(-1, 2**1075)
+        lower_in = Fraction(1, 2**1075)
+        upper_in = Fraction(2**54 - 1, 2**54)
+        upper_out = Fraction(2**54 + 1, 2**54)
+        # Establish independently that rounding hides both out-of-range inputs.
+        self.assertLess(lower_out, 0)
+        self.assertGreater(upper_out, 1)
+        self.assertEqual(float(lower_out), 0.0)
+        self.assertEqual(float(upper_out), 1.0)
+        self.assertGreater(lower_in, 0)
+        self.assertLess(upper_in, 1)
+        valid = ((Fraction(0), 0.0), (lower_in, 0.0), (0.1, 0.1),
+                 (Fraction(1, 10), 0.1), (upper_in, 1.0), (Fraction(1), 1.0))
+        invalid = (('below', lower_out), ('above', upper_out))
+
+        for axis in ('interface', 'geometry'):
+            for value, expected in valid:
+                with self.subTest(axis=axis, valid=value):
+                    axes = {'interface': Fraction(1, 2), 'geometry': Fraction(1, 2)}
+                    axes[axis] = value
+                    candidate = Candidate('g', 'x', **axes)
+                    self.assertIs(type(getattr(candidate, axis)), float)
+                    self.assertEqual(getattr(candidate, axis), expected)
+            for label, value in invalid:
+                with self.subTest(axis=axis, invalid=label):
+                    axes = {'interface': .5, 'geometry': .5}
+                    axes[axis] = value
+                    with self.assertRaises(ValueError) as raised:
+                        Candidate('g', 'x', **axes)
+                    self.assertEqual(str(raised.exception),
+                                     f'{axis} must be a finite real number in [0, 1]')
+
+        candidate = c('g', .5, .5)
+        for value, _ in valid:
+            with self.subTest(weight_valid=value):
+                self.assertIs(tournament([candidate], value), candidate)
+        for label, value in invalid:
+            with self.subTest(weight_invalid=label):
+                with self.assertRaises(ValueError) as raised:
+                    tournament([candidate], value)
+                self.assertEqual(str(raised.exception),
+                                 'weight must be a finite real number in [0, 1]')
 
     def test_pareto_layers_and_ties(self):
         a, b, tie, lower, last = (c('a', .9, .2), c('b', .2, .9),
