@@ -1,0 +1,23 @@
+{
+  "schema": "numeric-history/v1",
+  "evidence": "synthetic",
+  "plan": {
+    "cases": {"anonymous-1": ["block-1", "block-2"]},
+    "round_sizes": [1, 1],
+    "arms": ["A", "B", "C", "D"],
+    "baseline": "A",
+    "cells": {"00": "A", "10": "B", "01": "C", "11": "D"},
+    "gates": ["x", "y", "z"],
+    "limits": {"ticks": 3, "requests": 1}
+  },
+  "rows": [
+    {"case":"anonymous-1","arm":"A","round":1,"slot":1,"pair_id":"block-1","status":"ok","checks":{"x":true,"y":false,"z":true},"cost":{"ticks":1,"requests":0}},
+    {"case":"anonymous-1","arm":"A","round":2,"slot":1,"pair_id":"block-2","status":"ok","checks":{"x":false,"y":true,"z":true},"cost":{"ticks":2,"requests":1}},
+    {"case":"anonymous-1","arm":"B","round":1,"slot":1,"pair_id":"block-1","status":"ok","checks":{"x":true,"y":true,"z":true},"cost":{"ticks":1,"requests":0}},
+    {"case":"anonymous-1","arm":"B","round":2,"slot":1,"pair_id":"block-2","status":"ok","checks":{"x":false,"y":true,"z":true},"cost":{"ticks":2,"requests":1}},
+    {"case":"anonymous-1","arm":"C","round":1,"slot":1,"pair_id":"block-1","status":"ok","checks":{"x":true,"y":true,"z":false},"cost":{"ticks":1,"requests":0}},
+    {"case":"anonymous-1","arm":"C","round":2,"slot":1,"pair_id":"block-2","status":"ok","checks":{"x":true,"y":true,"z":true},"cost":{"ticks":2,"requests":1}},
+    {"case":"anonymous-1","arm":"D","round":1,"slot":1,"pair_id":"block-1","status":"ok","checks":{"x":true,"y":true,"z":true},"cost":{"ticks":1,"requests":0}},
+    {"case":"anonymous-1","arm":"D","round":2,"slot":1,"pair_id":"block-2","status":"ok","checks":{"x":true,"y":true,"z":false},"cost":{"ticks":2,"requests":1}}
+  ]
+}

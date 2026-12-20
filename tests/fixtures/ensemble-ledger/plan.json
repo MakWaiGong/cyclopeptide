@@ -1,0 +1,18 @@
+{
+  "schema": "ensemble-ledger/v1",
+  "evidence": "synthetic",
+  "benchmark": "anonymous-sets",
+  "split_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "metric": "demo-distance",
+  "metric_version": "v1",
+  "unit": "demo-units",
+  "threshold": 1,
+  "budget_basis": "per_case",
+  "input_policy": "fixture-only",
+  "methods": [
+    {"name":"A","version":"1","processing":"raw","run_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+    {"name":"B","version":"1","processing":"filtered","run_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}
+  ],
+  "baseline": "A",
+  "cases": [{"id":"one","slots":2}, {"id":"two","slots":1}, {"id":"three","slots":1}]
+}

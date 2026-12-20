@@ -14,6 +14,11 @@ def nonnegative(x, field):
     return x
 
 
+def scalar(x):
+    check(type(x) in (int, float) and -1e100 <= x <= 1e100, 'invalid scalar')
+    return x
+
+
 def describe(values):
     """Preserve undefined estimates as null. Missing is never a zero error."""
     return {'n': len(values), 'mean': mean(values) if values else None,
@@ -26,14 +31,17 @@ def rms_from_distances(errors):
     return sqrt(mean(nonnegative(x, 'pointwise error') ** 2 for x in errors))
 
 
-def compare_errors(rows, methods):
-    """One row per case, one comparable error per method, possibly missing."""
+def compare_values(rows, methods, *, signed=False):
+    """One value per independent unit and method; preserve missingness."""
     check(rows and methods and len(set(methods)) == len(methods), 'empty or duplicate series')
     for row in rows:
         check(set(row) == set(methods), 'method mismatch; use explicit null for missing')
         for value in row.values():
             if value is not None:
-                nonnegative(value, 'error')
+                if signed:
+                    scalar(value)
+                else:
+                    nonnegative(value, 'error')
     common = [r for r in rows if None not in r.values()]
     summaries = {}
     for method in methods:
@@ -43,6 +51,10 @@ def compare_errors(rows, methods):
     return {'n_eligible': len(rows), 'n_common': len(common), 'methods': summaries}
 
 
+def compare_errors(rows, methods):
+    return compare_values(rows, methods)
+
+
 def paired_difference(rows, left, right):
     """Descriptive only; positive differences mean larger error for the left column."""
     diff = [r[left] - r[right] for r in rows if r[left] is not None and r[right] is not None]
@@ -50,8 +62,10 @@ def paired_difference(rows, left, right):
     result = dict(describe(diff), left=left, right=right, left_lower=sum(d < 0 for d in diff),
                   ties=diff.count(0), right_lower=sum(d > 0 for d in diff), delete_one_range=None)
     if n > 1:
-        total = sum(diff)
-        result['delete_one_range'] = [(total - max(diff)) / (n - 1), (total - min(diff)) / (n - 1)]
+        # Avoid runtime-dependent floating sum and catastrophic cancellation
+        # when the deleted observation accounts for almost the entire sum.
+        ordered = sorted(diff)
+        result['delete_one_range'] = [mean(ordered[:-1]), mean(ordered[1:])]
     return result
 
 

@@ -7,7 +7,7 @@ from math import fsum
 from statistics import mean
 
 from .metrics import (check, compare_errors, coverage_matching, nonnegative,
-                      paired_difference, random_pass_at_k)
+                      paired_difference, random_pass_at_k, scalar)
 
 STATUSES = ('ok', 'invalid', 'no_output', 'timeout', 'error')
 TOKEN = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]{0,79}')
@@ -25,10 +25,12 @@ def unique_names(values):
             and len(values) == len(set(values)))
 
 
-def validate_plan(plan):
+def validate_plan(plan, *, extended=False):
     check(type(plan) is dict and plan.get('schema') == 'cycle-eval/v1', 'unknown plan schema')
     kind = plan.get('kind')
-    check(isinstance(kind, str) and kind in EXTRA and set(plan) == COMMON | EXTRA[kind],
+    check(isinstance(kind, str), 'missing protocol kind')
+    fields = EXTRA['errors'] if extended and kind == 'scalar' else EXTRA.get(kind)
+    check(fields and set(plan) == COMMON | fields,
           'unexpected or incomplete plan fields')
     check(token(plan['benchmark']) and token(plan['split']), 'invalid benchmark/split')
     check(plan['evidence'] in ('synthetic', 'published', 'observed'), 'invalid evidence label')
@@ -41,10 +43,11 @@ def validate_plan(plan):
         check(type(n) is int and 1 <= n <= 10000, 'attempts must be in [1,10000]')
         check(type(ks) is list and ks and all(type(k) is int and 1 <= k <= n for k in ks)
               and len(ks) == len(set(ks)), 'invalid or duplicate k')
-        check(unique_names(plan['gates']) and len(plan['gates']) == 2, 'two named gates required')
+        check(unique_names(plan['gates']) and (len(plan['gates']) <= 32 if extended else len(plan['gates']) == 2),
+              'invalid gate count or names')
     else:
         check(token(plan['metric']) and token(plan['unit']), 'metric and unit required')
-        if kind == 'errors':
+        if kind in ('errors', 'scalar'):
             check(token(plan['baseline']) and plan['baseline'] in methods, 'unknown baseline')
         if kind == 'ensemble':
             nonnegative(plan['threshold'], 'threshold')
@@ -57,11 +60,12 @@ def plan_id(plan):
     return sha256(payload.encode('utf-8')).hexdigest()
 
 
-def _index(plan, records):
+def _index(plan, records, *, published_time_unknown=False):
     kind = plan['kind']
     cases, methods = set(plan['cases']), plan['methods']
     slots = plan.get('attempts', 1)
-    fields = {'events': {'attempt', 'checks'}, 'errors': {'value'}, 'ensemble': {'distances'}}[kind]
+    field = {'events': 'checks', 'errors': 'value', 'scalar': 'value', 'ensemble': 'distances'}[kind]
+    fields = {'attempt', field} if kind == 'events' else {field}
     expected = {'case', 'method', 'status', 'elapsed_s'} | fields
     check(type(records) is list, 'expected a JSON array of records')
     index = {}
@@ -73,8 +77,9 @@ def _index(plan, records):
         key = m, c, a
         check(key not in index, f'row {i}: duplicate planned slot')
         check(row['status'] in STATUSES, f'row {i}: invalid status')
-        nonnegative(row['elapsed_s'], 'elapsed_s')
-        payload = row[{'events': 'checks', 'errors': 'value', 'ensemble': 'distances'}[kind]]
+        if not (published_time_unknown and row['elapsed_s'] is None):
+            nonnegative(row['elapsed_s'], 'elapsed_s')
+        payload = row[field]
         if row['status'] != 'ok':
             check(payload is None, f'row {i}: failed slots must have a null measurement')
         elif kind == 'events':
@@ -82,6 +87,8 @@ def _index(plan, records):
                   and all(type(b) is bool for b in payload.values()), f'row {i}: invalid gates')
         elif kind == 'errors':
             nonnegative(payload, 'error value')
+        elif kind == 'scalar':
+            scalar(payload)
         else:
             check(payload is not None, 'missing distances on completed slot')
         index[key] = row
@@ -90,10 +97,18 @@ def _index(plan, records):
     return index
 
 
-def _events(plan, groups):
+def _case_events(plan, group):
     # Joint success is checked on ONE attempt, not on two different winners.
-    hits = [[r['status'] == 'ok' and all(r['checks'].values()) for r in group] for group in groups]
-    joint = sum(map(sum, hits))
+    hits = [r['status'] == 'ok' and all(r['checks'].values()) for r in group]
+    count = sum(hits)
+    return {'joint_count': count, 'joint_all': count / len(group),
+            **{f'first_{k}': int(any(hits[:k])) for k in plan['k']},
+            **{f'random_{k}': random_pass_at_k(len(group), count, k) for k in plan['k']}}
+
+
+def _events(plan, groups, cases=None):
+    cases = cases if cases is not None else [_case_events(plan, g) for g in groups]
+    joint = sum(c['joint_count'] for c in cases)
     n = plan['attempts']
     completed = sum(r['status'] == 'ok' for group in groups for r in group)
     by_gate = {g: sum(r['status'] == 'ok' and r['checks'][g] for group in groups for r in group)
@@ -101,9 +116,17 @@ def _events(plan, groups):
     total = n * len(groups)
     return {'gate_counts': by_gate, 'joint_count': joint, 'joint_all': joint / total,
             'joint_completed': joint / completed if completed else None,
-            'first_k': {str(k): mean(any(row[:k]) for row in hits) for k in plan['k']},
-            'random_k': {str(k): mean(random_pass_at_k(n, sum(row), k) for row in hits)
-                         for k in plan['k']}}
+            'first_k': {str(k): mean(c[f'first_{k}'] for c in cases) for k in plan['k']},
+            'random_k': {str(k): mean(c[f'random_{k}'] for c in cases) for k in plan['k']}}
+
+
+def _method_summary(groups):
+    rows = [r for group in groups for r in group]
+    counts = Counter(r['status'] for r in rows)
+    elapsed = None if any(r['elapsed_s'] is None for r in rows) else fsum(r['elapsed_s'] for r in rows)
+    return {'planned': len(rows), 'counts': {s: counts[s] for s in STATUSES},
+            'completion': counts['ok'] / len(rows), 'elapsed_s': elapsed,
+            'covered_cases': sum(any(r['status'] == 'ok' for r in g) for g in groups)}
 
 
 def evaluate(plan, ledger):
@@ -118,11 +141,7 @@ def evaluate(plan, ledger):
               'plan_id': digest, 'n_cases': len(cases), 'methods': {}}
     for m in methods:
         groups = [[index[m, c, a] for a in range(1, plan.get('attempts', 1) + 1)] for c in cases]
-        rows = [r for group in groups for r in group]
-        counts = Counter(r['status'] for r in rows)
-        summary = {'planned': len(rows), 'counts': {s: counts[s] for s in STATUSES},
-                   'completion': counts['ok'] / len(rows), 'elapsed_s': fsum(r['elapsed_s'] for r in rows),
-                   'covered_cases': sum(any(r['status'] == 'ok' for r in g) for g in groups)}
+        summary = _method_summary(groups)
         if plan['kind'] == 'events':
             summary.update(_events(plan, groups))
         result['methods'][m] = summary

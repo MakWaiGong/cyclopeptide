@@ -1,0 +1,7 @@
+{"schema":"ensemble-pairs/v1","manifest_id":null,"measurement_sha256":"5555555555555555555555555555555555555555555555555555555555555555","metric":"demo-distance","metric_version":"v1","unit":"demo-units"}
+{"case":"one","method":"A","reference":"r1","cells":[["a1","ok",1]]}
+{"case":"one","method":"A","reference":"r2","cells":[["a1","ok",3]]}
+{"case":"one","method":"B","reference":"r1","cells":[["b2","ok",2],["b1","ok",0.5]]}
+{"case":"one","method":"B","reference":"r2","cells":[["b2","ok",1],["b1","ok",3]]}
+{"case":"two","method":"A","reference":"r3","cells":[["a2","ok",0.25]]}
+{"case":"three","method":"B","reference":"r4","cells":[["b5","failed",null]]}
