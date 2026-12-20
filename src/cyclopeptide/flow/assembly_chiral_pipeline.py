@@ -48,6 +48,7 @@ from ..scoring.stereo_endpoint import diagnose_stereo_endpoint
 from .core import _coordinates
 from .inference import generate_fixed_graph
 from .torch_chiral_adapter import ChiralDiagnosticSink, TorchChiralVelocityAdapter
+from ._snapshots import _lossless_coordinates
 
 
 @dataclass(frozen=True)
@@ -61,45 +62,6 @@ class AssemblyChiralPipelineResult:
     endpoint: object
     endpoint_diagnostic: object
     model_evaluations: tuple
-
-
-def _lossless_coordinates(value, name):
-    """Use the core's float coordinates only when every numeric value is exact."""
-    if isinstance(value, (str, bytes, Mapping, Set)):
-        raise ValueError(f'{name} must be an ordered nonempty N x 3 sequence')
-    try:
-        outer = iter(value)
-        if outer is value:
-            raise ValueError(f'{name} must be reusable, not a one-shot iterator')
-        rows = []
-        for row in outer:
-            if isinstance(row, (str, bytes, Mapping, Set)):
-                raise ValueError(f'{name} rows must be ordered sequences')
-            row_iterator = iter(row)
-            if row_iterator is row:
-                raise ValueError(f'{name} rows must be reusable, not one-shot iterators')
-            rows.append(tuple(row_iterator))
-        rows = tuple(rows)
-    except TypeError:
-        raise ValueError(f'{name} must be a nonempty N x 3 sequence') from None
-    normalized = _coordinates(rows, name)
-    for source_row, float_row in zip(rows, normalized):
-        for source, converted in zip(source_row, float_row):
-            try:
-                if isinstance(source, Integral):
-                    numerator, denominator = int(source), 1
-                else:
-                    numerator, denominator = source.as_integer_ratio()
-                    if not isinstance(numerator, Integral) or not isinstance(denominator, Integral):
-                        raise ValueError
-                    numerator, denominator = int(numerator), int(denominator)
-                float_numerator, float_denominator = converted.as_integer_ratio()
-                if (denominator <= 0 or
-                        numerator * float_denominator != float_numerator * denominator):
-                    raise ValueError
-            except (AttributeError, TypeError, ValueError, OverflowError, ZeroDivisionError):
-                raise ValueError(f'{name} must be exactly representable as binary64') from None
-    return normalized
 
 
 def run_assembly_chiral_pipeline(

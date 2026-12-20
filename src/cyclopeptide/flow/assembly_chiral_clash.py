@@ -26,8 +26,9 @@ from ..chemistry.coordinates import BoundCoordinates
 from ..chemistry.expansion import Atom
 from ..scoring.full_target_clash import RowRadius, diagnose_full_target_clashes
 from ..scoring.stereo_endpoint import _graph_snapshot
-from .assembly_chiral_pipeline import _lossless_coordinates, run_assembly_chiral_pipeline
+from .assembly_chiral_pipeline import run_assembly_chiral_pipeline
 from .typed_target import TargetBond, TypedTarget
+from ._snapshots import _lossless_coordinates, _ordered, _target_snapshot
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,34 +87,10 @@ class AssemblyChiralClashError(RuntimeError):
         self.clash_inputs = clash_inputs
 
 
-def _ordered(value, name):
-    if type(value) not in (tuple, list):
-        raise ValueError(f'{name} must be a tuple or list')
-    return tuple(value)
-
-
 def _text(value, name):
     if type(value) is not str or not value.strip():
         raise ValueError(f'{name} must be an exact nonblank str')
     return value
-
-
-def _target_snapshot(target):
-    if type(target) is not TypedTarget:
-        raise ValueError('target must be an exact TypedTarget')
-    copied = deepcopy(target)
-    values = {field.name: getattr(copied, field.name) for field in fields(TypedTarget)}
-    values['coordinates'] = _lossless_coordinates(values['coordinates'], 'target coordinates')
-    if values['bonds'] is not None:
-        bonds = _ordered(values['bonds'], 'target bonds')
-        if any(type(bond) is not TargetBond for bond in bonds):
-            raise ValueError('target bonds must contain exact TargetBond records')
-        values['bonds'] = tuple(TargetBond(bond.first, bond.second, bond.order)
-                                for bond in bonds)
-    validated = TypedTarget(**values)
-    if validated != copied:
-        raise ValueError('target differs from its validated value snapshot')
-    return validated
 
 
 def _atom_value(atom):
