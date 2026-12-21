@@ -10,7 +10,7 @@ from .benchmark import PINS, REPORTED, _checked, _table_state
 from .diagnostic_comparison import digest, highfold_replay
 from .metrics import check
 from .diagnostic_published import (cabs_columns, highfold_columns, highfold3_columns,
-                        highfold_errors, tao_measurements)
+                                   highfold_errors, tao_measurements)
 from .reported import check_tables
 
 
@@ -32,59 +32,58 @@ def _rate(text):
     return p
 
 
-def _summary_checks(text, reported):
-    # One table may use a different unit of observation than another. In particular
-    # target-level marginal events need not correspond to the same attempt.
-    checks = check_tables(reported)
-    topologies = _table(text, 'A')
-    check(len(topologies) == 4, 'expected four topology rows')
-    for row in topologies:
-        for field in row[3:5]:
-            first, five = map(_rate, field.split(' / '))
-            check(first <= five, 'pass@1 exceeds pass@5')
-    a = dict(topologies=len(topologies), ordered_rate_pairs=2*len(topologies),
-             secondary_rows=len(reported['GeoCycler']['rows']), eligible_by_topology=None)
-
-    b = {}
-    for index, name in enumerate(('CPSea', 'FAR-DPO'), 1):
-        rates = {row[0]: float(_rate(row[index])*100) for row in _table(text, 'B') if row[index] != '—'}
-        check(rates == reported[name]['final_pct'], 'Final transcription mismatch')
-        b[name] = dict(methods=len(rates), nominal_n=checks['nominal_raw_per_method_not_pooled'][name])
-
-    # Use the publication's strata rather than treating mean percentages as counts.
-    direct = reported['DC-Flow']['direct']
-    gaps = checks['DC-Flow']['split_discrepancy_pp']
-    source = {m: (overall, outside, inside) for m, overall, outside, inside in direct['rows']}
-    local = {r[0]: tuple(float(_rate(p)*100) for p in r[1:4]) for r in _table(text, 'C')}
-    check(local == source, 'All/OOD/ID transcription mismatch')
-    c = dict(rows=len(gaps), n=direct['targets'], max_rounding_gap_pp=max(map(abs, gaps.values())))
-
-    # For nonnegative distances T and threshold t, E[T] >= t * P(T > t).
-    # Allow for rounding in displayed percentages and three-decimal means.
-    distances = _table(text, 'D')
-    for _, cr, mr, cp, mp in distances:
-        for cov, mat in [(cr, mr), (cp, mp)]:
-            p, m = _rate(cov), Fraction(mat)
-            check(m >= 0 and m+Fraction(1,2000) >= Fraction(3,4)*(1-p-Fraction(1,2000)),
-                  'displayed MAT below coverage bound')
-    d = dict(rows=len(distances), necessary_inequalities=2*len(distances), threshold=0.75)
-
-    # Check consistency with displayed one-decimal percentages, not per-case reconstruction.
-    poses = _table(text, 'E')
-    for _, med, avg, t2, t5 in poses:
-        p, q = _rate(t2), _rate(t5)
-        check(p <= q and Fraction(avg) >= 0 and Fraction(med) >= 0, 'invalid summary')
-        for rate in (p, q):
-            check(any(abs(Fraction(i, 285)-rate) <= Fraction(1, 2000) for i in range(286)),
-                  'rounded percent incompatible with 285 measurements')
-    e = dict(rows=len(poses), declared_returned_per_method=285, rounded_percent_checks=2*len(poses))
-    return [
-        ('A', 'LNR 分拓扑', a, f"{a['ordered_rate_pairs']} 对首条/前五比例满足次序；附表另核算 {a['secondary_rows']} 行。各拓扑分母未知。"),
-        ('B', 'LNR-56', b, '两表分别核对 3、6 个 Final 值，每法名义 5,600 条。无逐条联合记录。'),
-        ('C', 'LNR-93 direct', c, f"{c['rows']} 行按 37/56 分层加权，最大舍入差 {c['max_rounding_gap_pp']:.5f} 个百分点。"),
-        ('D', 'CREMP', d, f"{d['necessary_inequalities']} 项 COV 与 MAT 必要不等式成立。无距离矩阵，不能重新计分。"),
-        ('E', 'PRETZEL-SET', e, f"{e['rounded_percent_checks']} 项百分比与 285 例的舍入相容，且两档比例有序。无逐例误差。"),
-    ]
+def _summary_checks(text, reported, keys):
+    rows = []
+    checks = check_tables(reported) if reported is not None else None
+    if 'A' in keys:
+        topologies = _table(text, 'A')
+        check(len(topologies) == 4, 'expected four topology rows')
+        for row in topologies:
+            for field in row[3:5]:
+                first, five = map(_rate, field.split(' / '))
+                check(first <= five, 'pass@1 exceeds pass@5')
+        a = dict(topologies=len(topologies), ordered_rate_pairs=2*len(topologies),
+                 secondary_rows=len(reported['GeoCycler']['rows']), eligible_by_topology=None)
+        rows.append(('A', 'LNR 分拓扑', a, f"{a['ordered_rate_pairs']} 对首条/前五比例满足次序；附表另核算 {a['secondary_rows']} 行。各拓扑分母未知。"))
+    if 'B' in keys:
+        b = {}
+        for index, name in enumerate(('CPSea', 'FAR-DPO'), 1):
+            rates = {row[0]: float(_rate(row[index])*100) for row in _table(text, 'B') if row[index] != '—'}
+            check(rates == reported[name]['final_pct'], 'Final transcription mismatch')
+            b[name] = dict(methods=len(rates), nominal_n=checks['nominal_raw_per_method_not_pooled'][name])
+        rows.append(('B', 'LNR-56', b, '两表分别核对 3、6 个 Final 值，每法名义 5,600 条。无逐条联合记录。'))
+    if 'C' in keys:
+        # Use the publication's strata rather than treating mean percentages as counts.
+        direct = reported['DC-Flow']['direct']
+        gaps = checks['DC-Flow']['split_discrepancy_pp']
+        source = {m: (overall, outside, inside) for m, overall, outside, inside in direct['rows']}
+        local = {r[0]: tuple(float(_rate(p)*100) for p in r[1:4]) for r in _table(text, 'C')}
+        check(local == source, 'All/OOD/ID transcription mismatch')
+        c = dict(rows=len(gaps), n=direct['targets'], max_rounding_gap_pp=max(map(abs, gaps.values())))
+        rows.append(('C', 'LNR-93 direct', c, f"{c['rows']} 行按 37/56 分层加权，最大舍入差 {c['max_rounding_gap_pp']:.5f} 个百分点。"))
+    if 'D' in keys:
+        # For nonnegative distances T and threshold t, E[T] >= t * P(T > t).
+        # Allow for rounding in displayed percentages and three-decimal means.
+        distances = _table(text, 'D')
+        for _, cr, mr, cp, mp in distances:
+            for cov, mat in [(cr, mr), (cp, mp)]:
+                p, m = _rate(cov), Fraction(mat)
+                check(m >= 0 and m+Fraction(1,2000) >= Fraction(3,4)*(1-p-Fraction(1,2000)),
+                      'displayed MAT below coverage bound')
+        d = dict(rows=len(distances), necessary_inequalities=2*len(distances), threshold=0.75)
+        rows.append(('D', 'CREMP', d, f"{d['necessary_inequalities']} 项 COV 与 MAT 必要不等式成立。无距离矩阵，不能重新计分。"))
+    if 'E' in keys:
+        # Check consistency with displayed one-decimal percentages, not per-case reconstruction.
+        poses = _table(text, 'E')
+        for _, med, avg, t2, t5 in poses:
+            p, q = _rate(t2), _rate(t5)
+            check(p <= q and Fraction(avg) >= 0 and Fraction(med) >= 0, 'invalid summary')
+            for rate in (p, q):
+                check(any(abs(Fraction(i, 285)-rate) <= Fraction(1, 2000) for i in range(286)),
+                      'rounded percent incompatible with 285 measurements')
+        e = dict(rows=len(poses), declared_returned_per_method=285, rounded_percent_checks=2*len(poses))
+        rows.append(('E', 'PRETZEL-SET', e, f"{e['rounded_percent_checks']} 项百分比与 285 例的舍入相容，且两档比例有序。无逐例误差。"))
+    return rows
 
 
 def _joint(x, y):
@@ -92,7 +91,7 @@ def _joint(x, y):
     return joint_counts(len(x), len(x), sum(x), sum(y), sum(a and b for a, b in zip(x, y)))
 
 
-def _monomers(root, read):
+def _monomers(root, read, *, detailed=False):
     from docx import Document
     scores = highfold_columns(Document(read('hf24')))
     newer, _ = highfold3_columns(Document(read('hf25')))
@@ -117,6 +116,9 @@ def _monomers(root, read):
                                         result['endpoints']['mean']['methods'].items()},
                                   paired=result['paired'], below={m: v['cutoffs']['1.5A']['hits']
                                       for m, v in result['accounting'].items()})
+        if detailed:
+            summaries[dataset]['medians'] = {
+                m: row['common']['median'] for m, row in result['endpoints']['median']['methods'].items()}
     check([summaries['hf24.rank1']['below'][m] for m in ('HighFold', 'AfCycDesign')] ==
           [sum(a), sum(b)], 'rank-1 tally mismatch')
     return dict(shared_ids=len(keys), rank1_joint=joint, tables=summaries, hf24_sensitivity=sensitivity), (
@@ -124,7 +126,7 @@ def _monomers(root, read):
         f"两法同例均达标 {joint['joint_observed']}。2025 另表，未并榜。")
 
 
-def _cabs(read):
+def _cabs(read, *, detailed=False):
     from docx import Document
     data, flagged, _, _ = cabs_columns(Document(read('cabs')))
     methods = list(next(iter(data[11].values())))
@@ -142,12 +144,22 @@ def _cabs(read):
         changes[method] = decompose(groups, {'other': groups['other']}, None)
         check(changes[method]['within_common'] == 0, 'unexpected within-group change')
     diff = changes['APPTEST']
-    return dict(common_n=complete, flagged=len(flagged), filtering=changes), (
+    info = dict(common_n=complete, flagged=len(flagged), filtering=changes)
+    if detailed:
+        from .diagnostic_metrics import compare_errors
+        info['tables'] = {}
+        for name, group, exclude in [('S11', data[11], set()), ('S12', table, set()),
+                                     ('S12_unflagged', table, flagged)]:
+            rows = [{m: row[m] for m in methods} for key, row in group.items() if key not in exclude]
+            stats = compare_errors(rows, methods)
+            info['tables'][name] = dict(n=stats['n_common'], eligible=stats['n_eligible'],
+                                        means={m: v['common']['mean'] for m, v in stats['methods'].items()})
+    return info, (
         f"S11 共同有值 {complete['11']}/{len(data[11])}；S12 去掉 {len(flagged)} 个已标记重叠后，"
         f"APPTEST 均值 {diff['mean_before']:.5f} → {diff['mean_after']:.5f} Å。是样本变化，非模型变化。")
 
 
-def _budget(read):
+def _budget(read, *, detailed=False):
     from openpyxl import load_workbook
     book = load_workbook(read('tao'), read_only=True, data_only=True, keep_links=False)
     stats = {}
@@ -161,6 +173,8 @@ def _budget(read):
             stats[label] = dict(top10=sum(x), top100=sum(y), joint=joint, only10=sum(x)-hits,
                                 only100=sum(y)-hits, neither=n-sum(x)-sum(y)+hits,
                                 error_increases=sum(row['Top100'] > row['Top10'] for row in rows))
+            if detailed:
+                stats[label]['means'] = {k: mean(row[k] for row in rows) for k in ('Top10', 'Top100')}
     finally:
         book.close()
     a, b = stats['S3'], stats['S4']
@@ -169,35 +183,67 @@ def _budget(read):
                    f"S4：Top100 {b['top100']}/9。为同一方法的事后最佳误差。")
 
 
+# The old evidence command still audits all groups and returns its original v1
+# payload. Selected audits share the pinned summary snapshot but only touch the
+# requested supplements. Dict order also fixes the old serialization order.
+SUPPLEMENTS = {
+    'F': ('HighFold / HighFold3', ('hf24', 'hf25')),
+    'G': ('CABS-flex', ('cabs',)),
+    'H': ('MODPEP2.0', ('tao',)),
+}
+
+
 def evidence(root):
+    return _collect_evidence(root, selected=None)
+
+
+def _collect_evidence(root, *, selected):
     root = root.resolve()
-    path = root / TARGETS
-    check(path.resolve() == path, 'unexpected link in benchmark notes')
-    data = path.read_bytes().replace(b'\r\n', b'\n')
-    check(digest(data) == TARGETS_SHA, 'benchmark table snapshot changed; review it before reuse')
-    specs = _checked(root, LOCK)['tables']
-    rows = _summary_checks(data.decode('utf-8'), _checked(root, REPORTED))
-    groups = {k: dict(name=name, level='summary_only', detail=info, note=note)
-              for k, name, info, note in rows}
+    detailed = selected is not None
+    keys = tuple('ABCDEFGH') if selected is None else tuple(selected)
+    check(keys and all(k in tuple('ABCDEFGH') for k in keys) and len(set(keys)) == len(keys),
+          'expected unique A-H group IDs')
+    groups, inputs, specs = {}, {}, {}
+    needs_reported = bool(set(keys).intersection('ABC'))
+    if any(k not in SUPPLEMENTS for k in keys):
+        path = root / TARGETS
+        check(path.resolve() == path, 'unexpected link in benchmark notes')
+        data = path.read_bytes().replace(b'\r\n', b'\n')
+        check(digest(data) == TARGETS_SHA, 'benchmark table snapshot changed; review it before reuse')
+        inputs[TARGETS] = TARGETS_SHA
+        reported = _checked(root, REPORTED) if needs_reported else None
+        rows = _summary_checks(data.decode('utf-8'), reported, keys)
+        groups = {k: dict(name=name, level='summary_only', detail=info, note=note)
+                  for k, name, info, note in rows if k in keys}
+    required = {table for k in keys if k in SUPPLEMENTS for table in SUPPLEMENTS[k][1]}
+    if required:
+        tables = _checked(root, LOCK)['tables']
+        specs = {k: spec for k, spec in tables.items() if k in required}
+        check(set(specs) == required, 'missing supplement definition')
+        inputs[LOCK.as_posix()] = PINS[LOCK]
+    if needs_reported:
+        inputs[REPORTED.as_posix()] = PINS[REPORTED]
     states = {k: _table_state(root, v) for k, v in specs.items()}
 
     def read(key):
         return BytesIO(local_bytes(root, 'tables', specs[key]))
 
-    for k, name, tables, fn in [('F', 'HighFold / HighFold3', ['hf24', 'hf25'], lambda: _monomers(root, read)),
-                                ('G', 'CABS-flex', ['cabs'], lambda: _cabs(read)),
-                                ('H', 'MODPEP2.0', ['tao'], lambda: _budget(read))]:
+    handlers = {'F': lambda: _monomers(root, read, detailed=detailed),
+                'G': lambda: _cabs(read, detailed=detailed),
+                'H': lambda: _budget(read, detailed=detailed)}
+    for k, (name, tables) in SUPPLEMENTS.items():
+        if k not in keys:
+            continue
         missing = [t for t in tables if states[t] != 'verified']
         if missing:
             groups[k] = dict(name=name, level='unavailable', detail=None, note='补表未通过验证：'+', '.join(missing))
         else:
-            info, note = fn()
+            info, note = handlers[k]()
             groups[k] = dict(name=name, level='published_rows', detail=info, note=note)
+    inputs.update({k: v['sha256'] for k, v in specs.items() if states[k] == 'verified'})
     return dict(schema='cycle-evidence/v1', evidence='published_audit', model_runs=0,
                 project_model_evaluated=False, state='completed' if all(s == 'verified' for s in states.values())
-                else 'incomplete', groups=groups, table_status=states,
-                inputs={TARGETS: TARGETS_SHA, **{k.as_posix(): h for k, h in PINS.items()},
-                        **{k: v['sha256'] for k, v in specs.items() if states[k] == 'verified'}})
+                else 'incomplete', groups=groups, table_status=states, inputs=inputs)
 
 
 def summaries(result):

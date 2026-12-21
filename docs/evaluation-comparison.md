@@ -57,6 +57,35 @@ python scripts/evaluate.py compare \
 - 报告区分**统计分母**与**测量覆盖**：事件和 `below` 阈值指标将失败按协议计为零，统计案例数不等于实际完成数；ensemble 的 `cov_*` 只在成功测量的案例上统计。JSON 的 `endpoints.<终点>.methods.<方法>.coverage` 是该终点可统计案例数除以计划案例数，不是实际测量覆盖；事件或 `below` 指标全部失败时仍可为 1。`measurement_coverage` 和 CSV 的 `fully_measured_cases`、`all_methods_fully_measured_cases`、`paired_fully_measured_cases` 只把该案例全部计划槽状态为 `ok` 计作完整；多尝试事件即使部分槽已完成也不计入完整数。它们不改变全计划分母指标或配对差。若双方全部槽完成的配对数为零但统计配对数非零，报告警告差值和区间只反映失败计零的操作性终点，不能作为已测效果等同的证据；这包括两方法有部分完成但没有完整配对的情况。旧 CSV 列 `observed_n`、`common_n`、`paired_n` 的历史数值保持不变，新增 `statistical_*` 和 `denominator_semantics` 说明其统计含义；严格依赖旧列数的外部程序需要适配。
 - 仅主指标计算案例配对差和 4,000 次固定种子重采样的 95% 百分位区间。`estimate` 的中位数模式为两个中位数之差，不是差的中位数。无配对则为空，单例不报区间，未校正多重比较。比例为 0–1。越小越好的量差为负才有利；越大越好则为正才有利。区间跨零、覆盖不等、样本依赖或训练暴露不明时不宣称稳定领先。无总排名。
 
+## 分组核查 A–H（公开数据，不是模型实测）
+
+在上述项目环境和仓库根目录下执行。`benchmark list` 只列支持的协议与所需补表；它不检查本机有没有这些数据。`benchmark` 不联网、不加载模型、不读取三维结构，也不接受自报成绩。需要比较外部提交时使用前述独立的诊断入口，而不是修改公开表。
+
+```bash
+python scripts/evaluate.py benchmark list
+python scripts/evaluate.py benchmark A
+python scripts/evaluate.py benchmark F G H --out runs/public-fgh
+python scripts/evaluate.py benchmark all --out runs/public-all
+# TRUSTED_DIGEST 为首次输出后独立保存的 result_sha256；不要从待验目录重新生成。
+python scripts/evaluate.py benchmark all --verify-out runs/public-all --sha256 "$TRUSTED_DIGEST"
+```
+
+组名 A–H 不区分大小写；多组按注册顺序输出。重复组、未知组，以及把 `list`、`all` 与其他组混用均拒绝。`--root` 指定输入根目录，`--out` 必须为新目录，不能放在数据目录内。不指定 `--out` 时只向标准输出打印 JSON。
+
+| 组别 | 读取的证据和能力 | 不能由此认定 |
+| --- | --- | --- |
+| A、B、C | 冻结的目标表和论文汇总清单；核对比例、转录和分层。B1、B2 分列 | 逐例联合达标或不同论文之间的共同排名 |
+| D、E | 冻结的目标表；检查必要不等式、比例顺序和舍入相容性 | 已从构象或复合物独立计分 |
+| F | `hf24` 与 `hf25` 两份补表，复核 15 项；F1、F2 共用 63 个标识，分列 | 126 个独立案例或同一选择规则 |
+| G | `cabs` 补表，复核 15 项；S11、S12、排除重叠标记的 S12 单列 | 未标记意味着已经排除训练重叠 |
+| H | `tao` 补表，复核 MODPEP2.0 三项；其他方法九项只摘录 | 事后最佳是首选结果或不同预算代表不同模型 |
+
+全组共 10 个协议、37 个协议内指标、175 个方法与指标单元格。输入[公开分表快照](results/public-benchmarks-20261219.csv)来自历史 `runs/benchmark-comparison-20261219/comparison.csv`（原始 SHA-256 为 `4e99dd21ce37e216436b266f7f965306741572e90160779683f188d7f3469506`），只将 CRLF 规范为 LF，保留 UTF-8 BOM。规范化摘要在代码中固定，历史语义及来源见[逐组对照表](results/benchmark-comparison-20261219.md)与 [CREMP 更正](results/cremp-readiness-20261219.md)。所有组都读取该快照，F–H 只另外打开所选组的补表与对应清单。F/G 需要 `python-docx`，H 需要 `openpyxl`，不自动下载或修补输入。原补表使用条件与既有协议相同。
+
+每个所选组单独生成 CSV；另有 `coverage.csv`、`report.md`、`metrics.csv`、`result.json`。`snapshot`/`display` 是历史数值及显示精度；`aggregate` 是汇总摘录，`not_reported` 是原表未列，`unavailable` 是当前补表不可核验。只有 `rechecked` 行填写 `recomputed`，按协议、指标、方法逐项匹配，绝对误差不超过 1e-12。分母是单元格数，不是样本量。自研列保持空值。完整复核需要目录文件集合、摘要与报告字节都一致。
+
+缺失或损坏的补表会产生 `incomplete` 和退出码 2，即使其他组成功也不会补零；关键快照被改写、复算数值冲突等错误则拒绝发布。退出码 0 只代表本次公开证据核查成功。旧 `evidence` 仍返回原版结果结构；包含源码指纹的历史 CLI 产物仍须在相同版本下复核。
+
 ## 公开回放和产物
 
 ```bash

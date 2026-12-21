@@ -1,0 +1,176 @@
+﻿协议,基准,指标,方向,外部方法,公开数值_比例为0至1,公开显示值,证据,自研实测,自研差值
+A,LNR · 分拓扑,订书钉 · Pass@1,↑,PepGLAD,,—,未报告,未测,不可计算
+A,LNR · 分拓扑,订书钉 · Pass@1,↑,w/EG,,—,未报告,未测,不可计算
+A,LNR · 分拓扑,订书钉 · Pass@1,↑,CP-Composer,0.4079,40.79%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,订书钉 · Pass@1,↑,GeoCycler,0.4211,42.11%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,订书钉 · Pass@5,↑,PepGLAD,0.228,22.80%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,订书钉 · Pass@5,↑,w/EG,0.2541,25.41%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,订书钉 · Pass@5,↑,CP-Composer,0.8684000000000001,86.84%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,订书钉 · Pass@5,↑,GeoCycler,0.8991,89.91%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,头尾 · Pass@1,↑,PepGLAD,,—,未报告,未测,不可计算
+A,LNR · 分拓扑,头尾 · Pass@1,↑,w/EG,,—,未报告,未测,不可计算
+A,LNR · 分拓扑,头尾 · Pass@1,↑,CP-Composer,0.3871,38.71%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,头尾 · Pass@1,↑,GeoCycler,0.4624,46.24%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,头尾 · Pass@5,↑,PepGLAD,0.3023,30.23%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,头尾 · Pass@5,↑,w/EG,0.6163000000000001,61.63%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,头尾 · Pass@5,↑,CP-Composer,0.7526999999999999,75.27%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,头尾 · Pass@5,↑,GeoCycler,0.9606,96.06%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,二硫键 · Pass@1,↑,PepGLAD,,—,未报告,未测,不可计算
+A,LNR · 分拓扑,二硫键 · Pass@1,↑,w/EG,,—,未报告,未测,不可计算
+A,LNR · 分拓扑,二硫键 · Pass@1,↑,CP-Composer,0.7011,70.11%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,二硫键 · Pass@1,↑,GeoCycler,0.7471,74.71%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,二硫键 · Pass@5,↑,PepGLAD,0,0.00%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,二硫键 · Pass@5,↑,w/EG,0,0.00%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,二硫键 · Pass@5,↑,CP-Composer,0.8506,85.06%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,二硫键 · Pass@5,↑,GeoCycler,0.9462999999999999,94.63%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,双环 · Pass@1,↑,PepGLAD,,—,未报告,未测,不可计算
+A,LNR · 分拓扑,双环 · Pass@1,↑,w/EG,,—,未报告,未测,不可计算
+A,LNR · 分拓扑,双环 · Pass@1,↑,CP-Composer,0,0.00%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,双环 · Pass@1,↑,GeoCycler,0.0345,3.45%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,双环 · Pass@5,↑,PepGLAD,0,0.00%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,双环 · Pass@5,↑,w/EG,0,0.00%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,双环 · Pass@5,↑,CP-Composer,0.0345,3.45%,论文汇总,未测,不可计算
+A,LNR · 分拓扑,双环 · Pass@5,↑,GeoCycler,0.1149,11.49%,论文汇总,未测,不可计算
+B1,LNR-56 · CPSea,Final,↑,DiffPepBuilder,0.51,51.0%,论文汇总,未测,不可计算
+B1,LNR-56 · CPSea,Final,↑,PepFlow,0.477,47.7%,论文汇总,未测,不可计算
+B1,LNR-56 · CPSea,Final,↑,PepGLAD,0.458,45.8%,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Final,↑,CP-Composer,0.242,24.2%,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Final,↑,DiffPepBuilder,0.522,52.2%,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Final,↑,PepFlow,0.48,48.0%,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Final,↑,FAR-DPO (PepFlow),0.496,49.6%,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Final,↑,PepGLAD,0.469,46.9%,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Final,↑,FAR-DPO (PepGLAD),0.578,57.8%,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Diversity,↑,CP-Composer,0.759,0.759,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Diversity,↑,DiffPepBuilder,0.337,0.337,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Diversity,↑,PepFlow,0.573,0.573,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Diversity,↑,FAR-DPO (PepFlow),0.565,0.565,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Diversity,↑,PepGLAD,0.596,0.596,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Diversity,↑,FAR-DPO (PepGLAD),0.607,0.607,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Novelty,↑,CP-Composer,0.122,0.122,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Novelty,↑,DiffPepBuilder,0.12,0.120,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Novelty,↑,PepFlow,0.137,0.137,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Novelty,↑,FAR-DPO (PepFlow),0.14,0.140,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Novelty,↑,PepGLAD,0.121,0.121,论文汇总,未测,不可计算
+B2,LNR-56 · FAR-DPO,Novelty,↑,FAR-DPO (PepGLAD),0.127,0.127,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · 全部,↑,PepFlow,0.94,94.0%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · 全部,↑,PepGLAD,0.914,91.4%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · 全部,↑,DiffPepBuilder,0.937,93.7%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · 全部,↑,APM,0.9890000000000001,98.9%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · 全部,↑,Genie 3,0.8240000000000001,82.4%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · 全部,↑,APCyc,0.825,82.5%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · 全部,↑,DC-Flow (HT),0.99,99.0%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · 全部,↑,DC-Flow (SS),0.991,99.1%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · OOD,↑,PepFlow,0.929,92.9%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · OOD,↑,PepGLAD,0.975,97.5%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · OOD,↑,DiffPepBuilder,0.922,92.2%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · OOD,↑,APM,0.973,97.3%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · OOD,↑,Genie 3,0.836,83.6%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · OOD,↑,APCyc,0.9540000000000001,95.4%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · OOD,↑,DC-Flow (HT),0.975,97.5%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · OOD,↑,DC-Flow (SS),0.976,97.6%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · ID,↑,PepFlow,0.946,94.6%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · ID,↑,PepGLAD,0.8740000000000001,87.4%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · ID,↑,DiffPepBuilder,0.946,94.6%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · ID,↑,APM,1,100.0%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · ID,↑,Genie 3,0.816,81.6%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · ID,↑,APCyc,0.7390000000000001,73.9%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · ID,↑,DC-Flow (HT),1,100.0%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Cyc. · ID,↑,DC-Flow (SS),1,100.0%,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dseq · 全部,↑,PepFlow,0.646,0.646,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dseq · 全部,↑,PepGLAD,0.881,0.881,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dseq · 全部,↑,DiffPepBuilder,0.349,0.349,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dseq · 全部,↑,APM,0.141,0.141,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dseq · 全部,↑,Genie 3,0.247,0.247,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dseq · 全部,↑,APCyc,0.845,0.845,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dseq · 全部,↑,DC-Flow (HT),0.883,0.883,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dseq · 全部,↑,DC-Flow (SS),0.389,0.389,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dstruct · 全部,↑,PepFlow,0.781,0.781,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dstruct · 全部,↑,PepGLAD,0.862,0.862,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dstruct · 全部,↑,DiffPepBuilder,0.83,0.830,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dstruct · 全部,↑,APM,0.827,0.827,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dstruct · 全部,↑,Genie 3,0.807,0.807,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dstruct · 全部,↑,APCyc,0.762,0.762,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dstruct · 全部,↑,DC-Flow (HT),0.648,0.648,论文汇总,未测,不可计算
+C,LNR-93 · Direct,Dstruct · 全部,↑,DC-Flow (SS),0.962,0.962,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-R,↑,RDKit,0.411,41.1%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-R,↑,OMEGA,0.362,36.2%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-R,↑,GeoDiff,0.256,25.6%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-R,↑,TorDiff,0.444,44.4%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-R,↑,DMCG,0.7829999999999999,78.3%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-R,↑,RINGER,0.623,62.3%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-R / Å,↓,RDKit,0.853,0.853,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-R / Å,↓,OMEGA,0.9,0.900,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-R / Å,↓,GeoDiff,0.989,0.989,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-R / Å,↓,TorDiff,0.82,0.820,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-R / Å,↓,DMCG,0.534,0.534,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-R / Å,↓,RINGER,0.691,0.691,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-P,↑,RDKit,0.075,7.5%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-P,↑,OMEGA,0.064,6.4%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-P,↑,GeoDiff,0.027,2.7%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-P,↑,TorDiff,0.083,8.3%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-P,↑,DMCG,0.419,41.9%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,COV-P,↑,RINGER,0.7959999999999999,79.6%,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-P / Å,↓,RDKit,1.419,1.419,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-P / Å,↓,OMEGA,1.433,1.433,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-P / Å,↓,GeoDiff,1.753,1.753,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-P / Å,↓,TorDiff,1.399,1.399,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-P / Å,↓,DMCG,0.942,0.942,论文汇总,未测,不可计算
+D,CREMP · 构象集合,MAT-P / Å,↓,RINGER,0.468,0.468,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,中位 RMSD / Å,↓,AlphaFold3,10.04,10.04,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,中位 RMSD / Å,↓,HighFold3,9.8,9.80,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,中位 RMSD / Å,↓,Boltz-2,9.79,9.79,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,中位 RMSD / Å,↓,Protenix-v2,9.05,9.05,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,平均 RMSD / Å,↓,AlphaFold3,15.48,15.48,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,平均 RMSD / Å,↓,HighFold3,15.06,15.06,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,平均 RMSD / Å,↓,Boltz-2,16.29,16.29,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,平均 RMSD / Å,↓,Protenix-v2,14.52,14.52,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,RMSD < 2 Å,↑,AlphaFold3,0.175,17.5%,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,RMSD < 2 Å,↑,HighFold3,0.189,18.9%,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,RMSD < 2 Å,↑,Boltz-2,0.147,14.7%,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,RMSD < 2 Å,↑,Protenix-v2,0.193,19.3%,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,RMSD < 5 Å,↑,AlphaFold3,0.312,31.2%,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,RMSD < 5 Å,↑,HighFold3,0.326,32.6%,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,RMSD < 5 Å,↑,Boltz-2,0.344,34.4%,论文汇总,未测,不可计算
+E,PRETZEL-SET · 姿态,RMSD < 5 Å,↑,Protenix-v2,0.375,37.5%,论文汇总,未测,不可计算
+F1,单体 · 2024 Rank1,平均 Cα RMSD / Å,↓,HighFold,1.4780952380952381,1.47810,公开复算,未测,不可计算
+F1,单体 · 2024 Rank1,平均 Cα RMSD / Å,↓,AfCycDesign,1.7376190476190476,1.73762,公开复算,未测,不可计算
+F1,单体 · 2024 Rank1,中位 Cα RMSD / Å,↓,HighFold,1.058,1.058,公开复算,未测,不可计算
+F1,单体 · 2024 Rank1,中位 Cα RMSD / Å,↓,AfCycDesign,1.17,1.170,公开复算,未测,不可计算
+F1,单体 · 2024 Rank1,误差 < 1.5 Å · 例数,↑,HighFold,37,37,公开复算,未测,不可计算
+F1,单体 · 2024 Rank1,误差 < 1.5 Å · 例数,↑,AfCycDesign,36,36,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,平均 Cα RMSD / Å,↓,HighFold3,1.3377460317460317,1.33775,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,平均 Cα RMSD / Å,↓,HelixFold,2.6429682539682537,2.64297,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,平均 Cα RMSD / Å,↓,ESMFold,2.9822063492063493,2.98221,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,中位 Cα RMSD / Å,↓,HighFold3,0.918,0.918,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,中位 Cα RMSD / Å,↓,HelixFold,2.079,2.079,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,中位 Cα RMSD / Å,↓,ESMFold,2.285,2.285,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,误差 < 1.5 Å · 例数,↑,HighFold3,44,44,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,误差 < 1.5 Å · 例数,↑,HelixFold,26,26,公开复算,未测,不可计算
+F2,单体 · 2025 S5/S6,误差 < 1.5 Å · 例数,↑,ESMFold,20,20,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S11 · 32/34 · RMSD / Å,↓,APPTEST,2.491875,2.492,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S11 · 32/34 · RMSD / Å,↓,PEP-FOLD 2,4.1190625,4.119,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S11 · 32/34 · RMSD / Å,↓,CABS-flex de novo,2.9984375,2.998,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S11 · 32/34 · RMSD / Å,↓,AlphaFold,1.9575,1.958,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S11 · 32/34 · RMSD / Å,↓,ESMFold,2.3553125,2.355,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 · 28/28 · RMSD / Å,↓,APPTEST,1.5746428571428572,1.575,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 · 28/28 · RMSD / Å,↓,PEP-FOLD 2,5.775,5.775,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 · 28/28 · RMSD / Å,↓,CABS-flex de novo,4.834642857142857,4.835,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 · 28/28 · RMSD / Å,↓,AlphaFold,2.141785714285714,2.142,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 · 28/28 · RMSD / Å,↓,ESMFold,3.629285714285714,3.629,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 未标记 · 10/10 · RMSD / Å,↓,APPTEST,1.973,1.973,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 未标记 · 10/10 · RMSD / Å,↓,PEP-FOLD 2,5.752,5.752,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 未标记 · 10/10 · RMSD / Å,↓,CABS-flex de novo,4.593,4.593,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 未标记 · 10/10 · RMSD / Å,↓,AlphaFold,2.713,2.713,公开复算,未测,不可计算
+G,CABS-flex · 主链误差,S12 未标记 · 10/10 · RMSD / Å,↓,ESMFold,4.181,4.181,公开复算,未测,不可计算
+H,MODPEP2.0 · 事后最佳,Best-of-10 · Cα RMSD / Å,↓,MODPEP2.0,2.200725388601036,2.201,公开复算,未测,不可计算
+H,MODPEP2.0 · 事后最佳,Best-of-10 · Cα RMSD / Å,↓,PEP-FOLD,3.41,3.41,论文汇总,未测,不可计算
+H,MODPEP2.0 · 事后最佳,Best-of-10 · Cα RMSD / Å,↓,ETKDG,3.44,3.44,论文汇总,未测,不可计算
+H,MODPEP2.0 · 事后最佳,Best-of-10 · Cα RMSD / Å,↓,mETKDG,3.09,3.09,论文汇总,未测,不可计算
+H,MODPEP2.0 · 事后最佳,Best-of-100 · Cα RMSD / Å,↓,MODPEP2.0,1.6619170984455958,1.662,公开复算,未测,不可计算
+H,MODPEP2.0 · 事后最佳,Best-of-100 · Cα RMSD / Å,↓,PEP-FOLD,2.62,2.62,论文汇总,未测,不可计算
+H,MODPEP2.0 · 事后最佳,Best-of-100 · Cα RMSD / Å,↓,ETKDG,3.16,3.16,论文汇总,未测,不可计算
+H,MODPEP2.0 · 事后最佳,Best-of-100 · Cα RMSD / Å,↓,mETKDG,2.72,2.72,论文汇总,未测,不可计算
+H,MODPEP2.0 · 事后最佳,100 次预算达标率,↑,MODPEP2.0,0.8134715025906736,81.35%,公开复算,未测,不可计算
+H,MODPEP2.0 · 事后最佳,100 次预算达标率,↑,PEP-FOLD,0.5495,54.95%,论文汇总,未测,不可计算
+H,MODPEP2.0 · 事后最佳,100 次预算达标率,↑,ETKDG,0.375,37.50%,论文汇总,未测,不可计算
+H,MODPEP2.0 · 事后最佳,100 次预算达标率,↑,mETKDG,0.5,50.00%,论文汇总,未测,不可计算

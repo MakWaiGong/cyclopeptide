@@ -234,10 +234,50 @@ def _ensemble_command(args):
     return 0
 
 
+def _benchmark_command(args):
+    from .benchmark_groups import benchmark, benchmark_files, catalog
+    keys = [k.upper() for k in args.groups]
+    if keys == ['LIST']:
+        check(args.out is args.verify_out is args.sha256 is None, 'benchmark list takes no output options')
+        print(json.dumps(catalog(), ensure_ascii=False, indent=2))
+        return 0
+    check((args.verify_out is None) == (args.sha256 is None), 'use --verify-out and --sha256 together')
+    if args.sha256 is not None:
+        check(len(args.sha256) == 64 and all(c in '0123456789abcdef' for c in args.sha256),
+              'expected a lowercase SHA-256 digest')
+    root = args.root.resolve()
+    if args.out:
+        destination = args.out.resolve()
+        for base in (root, Path.cwd().resolve(), Path(__file__).resolve().parents[3]):
+            check(not destination.is_relative_to((base / 'data').resolve()), 'results cannot go in data/')
+        check(not args.out.exists() and not args.out.is_symlink(), 'output already exists')
+    if args.verify_out:
+        check(not args.verify_out.is_symlink() and args.verify_out.is_dir(), 'invalid verification directory')
+    result = benchmark(root, list(catalog()) if keys == ['ALL'] else keys)
+    result['evaluator_sha256'] = _source_hashes((
+        'benchmark_groups.py', 'evidence_audit.py', 'benchmark.py', 'diagnostic_published.py',
+        'observation_math.py', 'attribution.py', 'comparison.py', '../monitoring.py'))
+    files = benchmark_files(result)
+    if args.verify_out:
+        actual = {p.name for p in args.verify_out.iterdir()}
+        check(actual == set(files) | {'metrics.csv', 'result.json'}, 'unexpected benchmark file inventory')
+        check(all(p.is_file() and not p.is_symlink() for p in args.verify_out.iterdir()),
+              'expected ordinary benchmark files')
+    _emit(result, args.out, verify=args.verify_out, expected=args.sha256, extra_files=files)
+    return 0 if result['state'] == 'completed' else 2
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog='cycle-eval', description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     _ensemble_options(commands)
+    groups = commands.add_parser('benchmark', help='audit public numbers by group, not a model run')
+    groups.add_argument('groups', nargs='+', metavar='GROUP', help='list | all | one or more A-H IDs')
+    groups.add_argument('--root', type=Path, default=Path.cwd(), help='source checkout root')
+    choice = groups.add_mutually_exclusive_group()
+    choice.add_argument('--out', type=Path, help='new directory for reports and per-group tables')
+    choice.add_argument('--verify-out', type=Path, help='recompute and verify saved reports')
+    groups.add_argument('--sha256', help='trusted result digest for --verify-out')
     commands.add_parser('plan-id', help='validate and fingerprint a protocol').add_argument(
         '--plan', type=Path, required=True)
     commands.add_parser('diagnostic-plan-id', help='fingerprint a diagnostic v1 protocol').add_argument(
@@ -309,6 +349,8 @@ def main(argv=None):
             p.add_argument('--out', type=Path, help='new output directory; default: stdout JSON')
     args = parser.parse_args(argv)
     try:
+        if args.command == 'benchmark':
+            return _benchmark_command(args)
         if args.command in ('ensemble-manifest-id', 'ensemble-batch-id', 'audit-ensemble'):
             return _ensemble_command(args)
         if args.command == 'history-plan-id':
