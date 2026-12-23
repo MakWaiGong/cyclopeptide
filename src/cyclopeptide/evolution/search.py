@@ -8,7 +8,9 @@ from dataclasses import dataclass
 from typing import Callable
 
 from .generation import (CachedFailure, CachedScore, CandidateFailure, Individual, Proposal,
-                         _validate_conformer_dedup, run_generation)
+                         _authorized_score, _prepare_unified_score, _unified_score,
+                         _validate_conformer_dedup, _validate_score_authorizations,
+                         run_generation)
 
 
 @dataclass(frozen=True)
@@ -35,7 +37,7 @@ def _positive_int(value, name, *, zero=False):
 def run_search(population, *, generations, population_target, parent_target,
                max_attempts, max_completed_scores, plan: Callable,
                propose: Callable, score: Callable, allow_locked_breeding=True,
-               conformer_dedup=None):
+               conformer_dedup=None, score_authorizations=None, unified_score_authorizations=None):
     """Run bounded generations without recomputing an identical scored identity.
 
     `plan(g, population)` returns GenerationPlan with locked Individuals and
@@ -60,6 +62,23 @@ def run_search(population, *, generations, population_target, parent_target,
     determine a cache hit. Static configuration checks run before any plan,
     proposal, score, or metadata callback. Each generation also validates its
     configuration. Late failures do not roll back earlier callbacks or scoring.
+    ``score_authorizations`` is opt-in. Supply a generation.ScoreAuthorizations
+    with at least generations * max_attempts IDs, allocated and retained by the
+    caller before entry, indexed as generation * max_attempts + attempt - 1.
+    All IDs must be unique across this ledger's entire lifetime. Search requests
+    authorization for a cache miss before invoking the supplied score callback;
+    its own cached successes/failures and duplicate proposals request none. An
+    issued authorization may be consumed without a callback invocation if, for
+    example, start publishes AUTHORIZED but its NEW return is lost. This counts
+    permissions, not physical calls, scoring outcomes, or resource usage.
+    Recovery, UNKNOWN coordination, exception, and process limits are those
+    documented by run_generation; keeping the ledger and IDs is the caller's
+    responsibility. The cache and search state are not restartable snapshots.
+    ``unified_score_authorizations`` is an exclusive opt-in shared attempt and
+    resource ledger; see generation.UnifiedScoreAuthorizations. Only cache misses
+    request authorization, and unknown observed costs stop before another attempt.
+    A scorer implementing its own cache should return ordinary two-score values;
+    CachedScore is a generation-internal marker, not a search scorer result.
     """
     for value, name, zero in ((generations, 'generations', False),
                               (population_target, 'population_target', True),
@@ -67,6 +86,11 @@ def run_search(population, *, generations, population_target, parent_target,
                               (max_attempts, 'max_attempts', True),
                               (max_completed_scores, 'max_completed_scores', True)):
         _positive_int(value, name, zero=zero)
+    if score_authorizations is not None and unified_score_authorizations is not None:
+        raise ValueError('score authorization options are mutually exclusive')
+    _validate_score_authorizations(score_authorizations, generations * max_attempts)
+    unified_prepared = _prepare_unified_score(unified_score_authorizations,
+                                              generations * max_attempts)
     if any(not callable(f) for f in (plan, propose, score)):
         raise ValueError('plan, propose and score must be callable')
     if type(allow_locked_breeding) is not bool:
@@ -92,6 +116,8 @@ def run_search(population, *, generations, population_target, parent_target,
     calls = hits = failures = 0
     history = []
 
+    current_attempt = None
+
     def cached_score(proposal):
         nonlocal calls, hits, failures
         if proposal.key in cache:
@@ -102,9 +128,19 @@ def run_search(population, *, generations, population_target, parent_target,
             if previous is None:
                 raise CachedFailure('previous scoring failure; not retried')
             return CachedScore(previous)
-        calls += 1
+        def call_score(item):
+            nonlocal calls
+            calls += 1
+            return score(item)
+
+        request_id = (score_authorizations.request_ids[current_attempt]
+                      if score_authorizations is not None else None)
         try:
-            result = score(proposal)
+            if unified_score_authorizations is None:
+                result = _authorized_score(score_authorizations, request_id, call_score, proposal)
+            else:
+                result = _unified_score(unified_score_authorizations, unified_prepared,
+                                        current_attempt, call_score, proposal)
         except CandidateFailure as exc:
             cache[proposal.key] = (proposal.identity, None)
             failures += 1
@@ -124,6 +160,11 @@ def run_search(population, *, generations, population_target, parent_target,
         return values
 
     for generation in range(generations):
+        def next_proposal(parents, attempt):
+            nonlocal current_attempt
+            current_attempt = generation * max_attempts + attempt - 1
+            return propose(generation, parents, attempt)
+
         spec = plan(generation, population)
         if not isinstance(spec, GenerationPlan):
             raise ValueError('plan must return GenerationPlan')
@@ -132,7 +173,7 @@ def run_search(population, *, generations, population_target, parent_target,
                                 parent_target=parent_target,
                                 max_attempts=max_attempts,
                                 max_completed_scores=max_completed_scores,
-                                propose=lambda parents, attempt: propose(generation, parents, attempt),
+                                propose=next_proposal,
                                 score=cached_score,
                                 allow_locked_breeding=allow_locked_breeding,
                                 conformer_dedup=conformer_dedup)

@@ -1,0 +1,92 @@
+usage: train_joint.py [-h] [--train] [--manifest MANIFEST] [--target TARGET]
+                      [--checkpoint CHECKPOINT] [--trust-local-inputs]
+                      [--trust-local-checkpoint] --ccd-library CCD_LIBRARY
+                      --min-residues MIN_RESIDUES --max-residues MAX_RESIDUES
+                      --output-dir OUTPUT_DIR [--hidden HIDDEN]
+                      [--epochs EPOCHS] [--lr LR] [--batch-size BATCH_SIZE]
+                      [--coordinate-weight COORDINATE_WEIGHT]
+                      [--discrete-weight DISCRETE_WEIGHT] [--alpha ALPHA]
+                      [--noise-scale NOISE_SCALE] [--ghost-scale GHOST_SCALE]
+                      [--repair-noise-scale REPAIR_NOISE_SCALE]
+                      [--retained-fraction RETAINED_FRACTION]
+                      [--max-grad-norm MAX_GRAD_NORM]
+                      [--coordinate-scale COORDINATE_SCALE]
+                      [--length-eps LENGTH_EPS] [--area-eps AREA_EPS]
+                      [--volume-eps VOLUME_EPS] [--seed SEED]
+                      [--device DEVICE] [--threads THREADS]
+                      [--max-staging-records MAX_STAGING_RECORDS]
+                      [--max-staging-bytes MAX_STAGING_BYTES]
+                      [--max-manifest-bytes MAX_MANIFEST_BYTES]
+                      [--max-record-bytes MAX_RECORD_BYTES]
+                      [--max-checkpoint-bytes MAX_CHECKPOINT_BYTES]
+                      [--max-target-atoms MAX_TARGET_ATOMS]
+                      [--max-step MAX_STEP]
+                      [--max-model-calls MAX_MODEL_CALLS]
+                      [{preflight,train,sample}]
+
+Independent joint-flow V1 CLI; no mode means preflight, never optimization.
+Only ``train`` or ``--train`` authorizes optimizer steps. ``sample`` accepts a
+target-only JSON and a trusted local state-only checkpoint, never a real
+peptide. Inputs must live in a trusted, non-concurrently-mutated local tree:
+symlinks, reparse points, network paths and manifest path traversal are
+refused. Hashes prove byte consistency, not provenance, chemical admission or
+split independence. The old train_chiral entry remains a separate fixed-graph
+comparison.
+
+positional arguments:
+  {preflight,train,sample}
+
+options:
+  -h, --help            show this help message and exit
+  --train               Authorize optimization, only when mode is omitted or
+                        train.
+  --manifest MANIFEST   Frozen joint-training-manifest-v1 JSON, not pickle.
+  --target TARGET       sample only: joint-target-v1 JSON with integer fixed-
+                        vocabulary IDs.
+  --checkpoint CHECKPOINT
+                        sample only: trusted local joint-flow state-only .pt
+                        artifact.
+  --trust-local-inputs  Affirm ownership/trust and no concurrent mutation of
+                        input trees.
+  --trust-local-checkpoint
+                        Affirm checkpoint trust; weights_only=True is still
+                        mandatory.
+  --ccd-library CCD_LIBRARY
+  --min-residues MIN_RESIDUES
+                        Required scientific length bound; no default.
+  --max-residues MAX_RESIDUES
+                        Required scientific length bound; no default.
+  --output-dir OUTPUT_DIR
+                        Must not exist; never overwrite artifacts.
+  --hidden HIDDEN       Engineering default, not optimized; sample uses
+                        checkpoint architecture.
+  --epochs EPOCHS
+  --lr LR
+  --batch-size BATCH_SIZE
+  --coordinate-weight COORDINATE_WEIGHT
+  --discrete-weight DISCRETE_WEIGHT
+  --alpha ALPHA
+  --noise-scale NOISE_SCALE
+                        Gaussian prior sigma, angstrom; required explicitly in
+                        every mode.
+  --ghost-scale GHOST_SCALE
+  --repair-noise-scale REPAIR_NOISE_SCALE
+  --retained-fraction RETAINED_FRACTION
+  --max-grad-norm MAX_GRAD_NORM
+  --coordinate-scale COORDINATE_SCALE
+  --length-eps LENGTH_EPS
+  --area-eps AREA_EPS
+  --volume-eps VOLUME_EPS
+  --seed SEED
+  --device DEVICE       cpu, cuda or cuda:<index>; unavailable CUDA is an
+                        error.
+  --threads THREADS
+  --max-staging-records MAX_STAGING_RECORDS
+  --max-staging-bytes MAX_STAGING_BYTES
+  --max-manifest-bytes MAX_MANIFEST_BYTES
+  --max-record-bytes MAX_RECORD_BYTES
+  --max-checkpoint-bytes MAX_CHECKPOINT_BYTES
+  --max-target-atoms MAX_TARGET_ATOMS
+  --max-step MAX_STEP   sample Euler step upper bound, truncated at every
+                        event.
+  --max-model-calls MAX_MODEL_CALLS

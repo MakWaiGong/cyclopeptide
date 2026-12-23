@@ -1,0 +1,49 @@
+test_all_preflight_reports_overlap_but_all_train_refuses (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_default_preflight_has_no_trainer_or_optimizer_and_no_parameter_changes (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_explicit_parent_map_missing_unknown_and_duplicate_sources_rejected (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_first_chemical_error_records_source_and_never_skips (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_fixed_index_prefix_not_archive_order_and_exhaustion_check (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_full_parent_overlap_reported_but_disjoint_pilot_preflight_allowed (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_late_archive_error_is_not_ignored_after_selected_samples (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_one_epoch_real_cpu_optimizer_changes_weights_and_exports_roundtrip (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_optimizer_exception_does_not_claim_zero_steps_or_completion (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_selected_overlap_blocks_before_archive_or_reference_fetch (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_staging_budget_fails_before_forward_or_optimizer (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_unavailable_cuda_never_falls_back (test_train_chiral_entry.EntryExecutionTests) ... ok
+test_defaults_require_explicit_training_and_chemistry (test_train_chiral_entry.EntryOptionsTests) ... ok
+test_finite_bounded_parameters_and_explicit_roles (test_train_chiral_entry.EntryOptionsTests) ... ok
+test_help_works_without_site_packages (test_train_chiral_entry.EntryOptionsTests) ... ok
+test_incomplete_or_unsupported_dataset_not_exposed (test_train_chiral_entry.EntryOptionsTests) ... ok
+test_output_not_created_for_invalid_options_and_never_overwritten (test_train_chiral_entry.EntryOptionsTests) ... ok
+test_parent_map_rejects_duplicate_keys_and_non_strings (test_train_chiral_entry.EntryOptionsTests) ... ok
+test_parent_parsing_is_strict_and_cross_dataset_namespace_not_prefixed (test_train_chiral_entry.EntryOptionsTests) ... ok
+test_both_train_and_val_are_required_before_fetch (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_different_tensor_values_do_not_authenticate_declarations (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_each_encoding_mismatch_is_rejected_for_train_and_val (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_fetch_time_input_metadata_mutation_does_not_change_expected_snapshot (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_fetched_sample_source_and_parent_must_match_manifest (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_inference_mode_is_rejected_before_fetch (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_invalid_sample_content_precedes_missing_binding (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_malformed_binding_snapshots_are_rejected_on_consumption (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_missing_wrong_type_and_legacy_field_do_not_inherit_model_metadata (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_model_boolean_metadata_is_rejected_before_any_fetch (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_model_metadata_equal_integral_float_bond_orders_are_accepted (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_outer_no_grad_still_performs_training_steps (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_parent_conflicts_in_any_split_are_rejected_before_fetch (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_sample_pickle_round_trip_and_legacy_constructor (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_semantically_equal_bindings_ignore_mapping_insertion_order (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_source_and_parent_mismatch_precedes_missing_binding (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_train_val_only_histories_validation_selection_and_model_isolation (test_torch_chiral_training_contract.ChiralTrainingContractTests) ... ok
+test_cache_hit_does_not_consume_new_score_budget (test_evolution_search.SearchTests) ... ok
+test_eliminated_candidate_is_not_re_evaluated (test_evolution_search.SearchTests) ... ok
+test_fraction_score_failure_stops_before_next_plan (test_evolution_search.SearchTests) ... ok
+test_fraction_tournament_weight_rejected_before_propose_and_score (test_evolution_search.SearchTests) ... ok
+test_invalid_score_or_callback_error_propagates (test_evolution_search.SearchTests) ... ok
+test_physical_scorer_cannot_masquerade_as_cache_replay (test_evolution_search.SearchTests) ... ok
+test_same_key_different_identity_or_score_is_an_error (test_evolution_search.SearchTests) ... ok
+test_scoring_failure_is_not_retried_and_is_audited (test_evolution_search.SearchTests) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 15.282s
+
+OK

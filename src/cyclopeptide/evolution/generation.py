@@ -18,8 +18,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, Iterable
 
+from .attempt_ledger import AttemptLedger, LedgerError, StartResult, State
 from .conformer_dedup import Conformer, Merge, deduplicate
 from .selection import Candidate, SelectionResult, breeding_eligible, parent_pool, retain_population
+from .unified_budget import UnifiedBudget, UnifiedError
 
 
 class CandidateFailure(Exception):
@@ -38,6 +40,253 @@ class CachedFailure(CandidateFailure):
 class CachedScore:
     """A validated prior score served without a new completed evaluation."""
     scores: tuple[float, float]
+
+
+@dataclass(frozen=True)
+class ScoreAuthorizations:
+    """Caller-owned, preallocated IDs for score callback authorizations.
+
+    IDs are indexed by proposal-attempt position, including skipped positions.
+    They must be globally unique for this ledger, across runs and generations.
+    Keep this object and the ledger accessible to recover an ID after an error.
+    Optional ``on_cleanup_error(request_id, error)`` observes a failed finish
+    while handling a score exception. It must be trusted and should avoid
+    exposing identifiers or exception contents; observer errors are suppressed.
+    It does not perform or imply reconciliation or cross-caller coordination.
+    """
+    ledger: AttemptLedger
+    configuration: str
+    request_ids: tuple[str, ...]
+    on_cleanup_error: Callable[[str, BaseException], None] | None = None
+
+
+def _validate_score_authorizations(config, required):
+    if config is None:
+        return
+    if (not isinstance(config, ScoreAuthorizations)
+            or not isinstance(config.ledger, AttemptLedger)
+            or type(config.configuration) is not str or not config.configuration
+            or type(config.request_ids) is not tuple
+            or len(config.request_ids) < required
+            or any(type(x) is not str or not x for x in config.request_ids)
+            or len(set(config.request_ids)) != len(config.request_ids)
+            or (config.on_cleanup_error is not None and not callable(config.on_cleanup_error))):
+        raise ValueError("invalid score_authorizations or preallocated request IDs")
+
+
+@dataclass(frozen=True)
+class UnifiedScoreAuthorizations:
+    """Opt-in cooperative attempt/resource accounting for score callbacks.
+
+    Caller owns unique, globally exclusive request IDs and pre-call estimates;
+    IDs are not bound here to a proposal. Estimates are exact dicts and are
+    snapshotted before callbacks. The optional trusted measure(id) executes
+    outside the budget lock immediately after score returns or raises; it must
+    independently retain its observation before returning a complete exact dict
+    of actual integer amounts or None. It is a caller assertion, not verified
+    physical measurement. Missing, invalid or failing observation leaves costs
+    unknown. Caller must not mutate estimates while they are being snapshotted,
+    or an observation during its return and snapshot; the independently captured
+    dimensions and multiple estimates are not a global atomic measurement. A
+    concurrent structural mutation detected during capture fails closed.
+    Caller-owned exact dicts intents, observation_errors and settlement_errors
+    expose payloads and failures keyed by request ID on a best-effort basis;
+    retain and protect them, and do not mutate them concurrently. The interval
+    ends on callback return: later iteration, lazy score computation and framework
+    work are excluded. Use eager, side-effect-free score results when accounting
+    for a complete score operation. The adapter cannot enforce that requirement.
+
+    Retain original outcome/actual independently for reconciliation. If a start
+    or settle receipt is lost, lookup the ID; never replay score. Identical
+    settlement payloads may be retried, never guessed. A returned score is not
+    recoverable here if settlement succeeded but its receipt was lost. No process
+    crash, arbitrary async interruption or cross-process coordination guarantee.
+    Do not use this alongside ScoreAuthorizations: their locks cannot transact.
+    """
+    ledger: UnifiedBudget
+    configuration: str
+    request_ids: tuple[str, ...]
+    estimates: tuple[dict, ...]
+    measure: Callable[[str], dict] | None
+    intents: dict
+    observation_errors: dict
+    settlement_errors: dict
+
+
+class UnknownScoreCosts(UnifiedError):
+    """Observation is missing, invalid, failed or contains unknown amounts."""
+
+
+def _validate_amount_snapshot(items, dimensions, *, unknown):
+    """Validate one captured item tuple before hashing or sorting any key."""
+    if (any(type(k) is not str for k, _ in items)
+            or any(not (unknown and value is None)
+                   and (type(value) is not int or value < 0)
+                   for _, value in items)):
+        raise ValueError("invalid resource amounts")
+    ordered = tuple(sorted(items, key=lambda item: item[0]))
+    if tuple(key for key, _ in ordered) != dimensions:
+        raise ValueError("resource amounts must exactly cover dimensions")
+    return ordered
+
+
+def _snapshot_amounts(value, dimensions, *, unknown):
+    if type(value) is not dict:
+        raise ValueError("resource amounts must be an exact dict")
+    # Iterating exact-dict items does not hash/compare keys. A size change is
+    # rejected by the iterator; value changes are outside the caller contract.
+    return _validate_amount_snapshot(tuple(value.items()), dimensions, unknown=unknown)
+
+
+def _prepare_unified_score(config, required):
+    if config is None:
+        return None
+    if (type(config) is not UnifiedScoreAuthorizations
+            or not isinstance(config.ledger, UnifiedBudget)
+            or type(config.configuration) is not str or not config.configuration
+            or config.configuration != config.configuration.strip()
+            or type(config.request_ids) is not tuple
+            or type(config.estimates) is not tuple
+            or len(config.request_ids) < required or len(config.estimates) < required
+            or len(config.request_ids) != len(config.estimates)
+            or any(type(x) is not str or not x or x != x.strip() for x in config.request_ids)
+            or len(set(config.request_ids)) != len(config.request_ids)
+            or (config.measure is not None and not callable(config.measure))
+            or type(config.intents) is not dict or type(config.observation_errors) is not dict
+            or type(config.settlement_errors) is not dict
+            or config.intents is config.observation_errors
+            or config.intents is config.settlement_errors
+            or config.observation_errors is config.settlement_errors):
+        raise ValueError("invalid unified score authorization configuration")
+    if any(request_id in config.intents for request_id in config.request_ids):
+        raise ValueError("request IDs must not have existing settlement intents")
+    dimensions = tuple(k for k, _ in config.ledger.snapshot().limits)
+    estimates = []
+    for estimate in config.estimates:
+        estimates.append(_snapshot_amounts(estimate, dimensions, unknown=False))
+    return dimensions, tuple(estimates)
+
+
+def _unified_score(config, prepared, index, score, proposal):
+    """Authorize once and settle from caller-observed costs, never estimates."""
+    dimensions, estimates = prepared
+    request_id = config.request_ids[index]
+    ledger = config.ledger
+    try:
+        ledger.reserve(request_id, config.configuration, dict(estimates[index]))
+        started = ledger.start(request_id)
+    except CandidateFailure as original:
+        raise _ScoreCleanupFailure(original) from None
+    if started != 'NEW':
+        raise UnifiedError("existing authorization is not permission to call score")
+    try:
+        result = score(proposal)
+    except BaseException as original:
+        # Snapshot the native chain before any caller-supplied observer runs.
+        carrier = _ScoreCleanupFailure(original)
+        outcome = 'failure' if isinstance(original, CandidateFailure) else 'unknown'
+        try:
+            known = _settle_unified(config, request_id, dimensions, outcome)
+        except BaseException as secondary:
+            # Keep a diagnostic when possible; do not replace the scorer error.
+            try:
+                _record_settlement_error(config, request_id, secondary)
+            except BaseException:
+                pass
+            raise carrier from None
+        if isinstance(original, CandidateFailure) and known:
+            raise
+        # Unknown cost or an unexpected scorer exception must stop the run.
+        raise carrier from None
+    try:
+        known = _settle_unified(config, request_id, dimensions, 'success')
+    except BaseException as original:
+        carrier = _ScoreCleanupFailure(original)
+        try:
+            _record_settlement_error(config, request_id, original)
+        except BaseException:
+            pass
+        raise carrier from None
+    if not known:
+        raise UnknownScoreCosts("score returned but its actual costs remain unknown")
+    return result
+
+
+def _record_settlement_error(config, request_id, error):
+    """Best-effort diagnostic only; never controls authorization or recovery."""
+    config.settlement_errors[request_id] = error
+
+
+def _settle_unified(config, request_id, dimensions, outcome):
+    unknown = {key: None for key in dimensions}
+    try:
+        if config.measure is None:
+            raise UnknownScoreCosts("no measurement observer")
+        observed = config.measure(request_id)
+        actual = dict(_snapshot_amounts(observed, dimensions, unknown=True))
+    except BaseException as error:
+        config.observation_errors[request_id] = error
+        actual = unknown
+    payload = outcome, tuple((key, actual[key]) for key in dimensions)
+    if request_id in config.intents:
+        raise UnifiedError("settlement intent already exists")
+    config.intents[request_id] = payload
+    config.ledger.settle(request_id, outcome, actual)
+    return all(value is not None for value in actual.values())
+
+
+# Direct built-in descriptors bypass properties and attribute hooks installed by
+# exception subclasses. Keep the original exception object and its native chain.
+_EXCEPTION_CAUSE = BaseException.__dict__["__cause__"]
+_EXCEPTION_CONTEXT = BaseException.__dict__["__context__"]
+_EXCEPTION_SUPPRESS_CONTEXT = BaseException.__dict__["__suppress_context__"]
+_EXCEPTION_TRACEBACK = BaseException.__dict__["__traceback__"]
+
+
+class _ScoreCleanupFailure(BaseException):
+    def __init__(self, original):
+        self.original = original
+        self.cause = _EXCEPTION_CAUSE.__get__(original)
+        self.context = _EXCEPTION_CONTEXT.__get__(original)
+        self.suppress_context = _EXCEPTION_SUPPRESS_CONTEXT.__get__(original)
+        self.traceback = _EXCEPTION_TRACEBACK.__get__(original)
+
+
+def _authorized_score(config, request_id, score, proposal):
+    """Dispatch only on NEW; leave ambiguous ledger operations for caller recovery."""
+    if config is None:
+        return score(proposal)
+    ledger = config.ledger
+    try:
+        ledger.reserve(request_id, config.configuration)
+        started = ledger.start(request_id)
+    except CandidateFailure as original:
+        # Infrastructure errors must never be treated as candidate failures.
+        raise _ScoreCleanupFailure(original) from None
+    if started is not StartResult.NEW:
+        raise LedgerError("existing authorization is not permission to call score")
+    try:
+        result = score(proposal)
+    except BaseException as original:
+        carrier = _ScoreCleanupFailure(original)
+        outcome = State.FAILURE if isinstance(original, CandidateFailure) else State.UNKNOWN
+        try:
+            ledger.finish(request_id, outcome)
+        except BaseException as cleanup_error:
+            if config.on_cleanup_error is not None:
+                try:
+                    config.on_cleanup_error(request_id, cleanup_error)
+                except BaseException:
+                    pass
+            # Prevent CandidateFailure from being swallowed by orchestration
+            # when its bookkeeping itself failed; unwrap at the outer boundary.
+            raise carrier from None
+        raise
+    try:
+        ledger.finish(request_id, State.SUCCESS)
+    except CandidateFailure as original:
+        raise _ScoreCleanupFailure(original) from None
+    return result
 
 
 @dataclass(frozen=True)
@@ -169,6 +418,8 @@ def run_generation(
     score: Callable[[Proposal], tuple[float, float]],
     allow_locked_breeding: bool = True,
     conformer_dedup: ConformerDedupConfig | None = None,
+    score_authorizations: ScoreAuthorizations | None = None,
+    unified_score_authorizations: UnifiedScoreAuthorizations | None = None,
 ) -> GenerationResult:
     """Run one generation with explicit tournaments and per-candidate callbacks.
 
@@ -198,12 +449,39 @@ def run_generation(
     Metadata is trusted and must have no side effects. Failures, including late
     metadata, locked-conflict or enumeration failures, do not roll back earlier
     score calls. Static deduplication limits are validated before proposals.
+    Optional ``score_authorizations`` counts issued permissions to invoke
+    ``score``, not physical calls, resources, or operations inside the callback.
+    An authorization can be consumed even if the callback is never invoked: for
+    example, start may publish AUTHORIZED and lose its NEW return. Allocate at
+    least max_attempts distinct IDs before calling, indexed by 1-based attempt
+    minus one; duplicate proposals and proposal failures leave their IDs unused.
+    Direct generation requests authorization before invoking its score callback,
+    even if the callback implements its own cache. Retain IDs across errors. A callback
+    raising CandidateFailure is recorded FAILURE; other exceptions are reported
+    UNKNOWN when possible. SUCCESS means only that the callback returned; it
+    does not mean its result was evaluated, unpacked or validated. For example,
+    a returned generator may fail later. Ledger publication/cleanup errors can
+    leave either state: query the
+    retained ID, do not rerun an AUTHORIZED or completed request, and cancel
+    only a confirmed RESERVED request. UNKNOWN requires caller-confirmed
+    reconciliation. No automatic coordination is provided for uncertain outcomes;
+    callers sharing the ledger must externally block new work until uncertainty
+    is recorded and resolved. Normal synchronous exceptions only: no guarantee
+    for arbitrary asynchronous interruption, process loss or exactly-once effects.
+    ``unified_score_authorizations`` is a separate, mutually exclusive opt-in
+    for one shared attempt/resource ledger. See UnifiedScoreAuthorizations for
+    caller-owned IDs, observation, recovery, and lazy-result limits. Unknown
+    costs stop this run and remain blocked until independently reconciled.
     """
     for value, name in ((population_target, "population_target"),
                         (parent_target, "parent_target"),
                         (max_attempts, "max_attempts"),
                         (max_completed_scores, "max_completed_scores")):
         _integer(value, name)
+    if score_authorizations is not None and unified_score_authorizations is not None:
+        raise ValueError("score authorization options are mutually exclusive")
+    _validate_score_authorizations(score_authorizations, max_attempts)
+    unified_prepared = _prepare_unified_score(unified_score_authorizations, max_attempts)
     if not callable(propose) or not callable(score):
         raise ValueError("propose and score must be callable")
     _validate_conformer_dedup(conformer_dedup, None)
@@ -248,7 +526,24 @@ def run_generation(
         seen[proposal.key] = proposal.identity
         score_calls += 1
         try:
-            scores = score(proposal)
+            request_id = (score_authorizations.request_ids[number - 1]
+                          if score_authorizations is not None else None)
+            if unified_score_authorizations is None:
+                scores = _authorized_score(score_authorizations, request_id, score, proposal)
+            else:
+                scores = _unified_score(unified_score_authorizations, unified_prepared,
+                                        number - 1, score, proposal)
+        except _ScoreCleanupFailure as interrupted:
+            # Raising from inside this handler changes the original exception's
+            # context and suppress flag. Restore its saved chain while unwinding.
+            try:
+                raise BaseException.with_traceback(interrupted.original,
+                    interrupted.traceback)
+            finally:
+                _EXCEPTION_CAUSE.__set__(interrupted.original, interrupted.cause)
+                _EXCEPTION_CONTEXT.__set__(interrupted.original, interrupted.context)
+                _EXCEPTION_SUPPRESS_CONTEXT.__set__(interrupted.original,
+                                                    interrupted.suppress_context)
         except CachedFailure as exc:
             score_calls -= 1
             attempts.append(Attempt(number, "cached_failure", proposal.key, str(exc)))

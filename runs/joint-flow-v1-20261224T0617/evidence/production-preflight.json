@@ -1,0 +1,84 @@
+{
+  "schema": "joint-flow-cli-v1",
+  "status": "passed",
+  "training_started": false,
+  "train": {
+    "glob": 10.90652847290039,
+    "repair": 3.4194014072418213,
+    "total": 7.162964820861816,
+    "coordinate": 6.5596723556518555,
+    "discrete": 0.6032924652099609,
+    "graphs": 1
+  },
+  "val": {
+    "glob": 20.079933166503906,
+    "repair": 22.7039737701416,
+    "total": 21.391952514648438,
+    "coordinate": 20.77046775817871,
+    "discrete": 0.6214854121208191,
+    "graphs": 1
+  },
+  "options": {
+    "epochs": 3,
+    "lr": 1e-06,
+    "batch_size": 2,
+    "seed": 20261224,
+    "device": "cpu",
+    "coordinate_weight": 1.0,
+    "discrete_weight": 1.0,
+    "alpha": 0.5,
+    "noise_scale": 1.0,
+    "ghost_scale": 5.0,
+    "repair_noise_scale": 1.0,
+    "retained_fraction": 0.5,
+    "max_grad_norm": 1.0,
+    "max_staging_records": 10000,
+    "max_staging_bytes": 268435456
+  },
+  "layout_fingerprint": "4c6ca1d5709fea7ef09ae7d122192535cec85b4d4223485fb9fedc3cde14de1d",
+  "probe_seeds": {
+    "train_probe": 20261241,
+    "val_probe": 20261253,
+    "gradient_probe": 20261267,
+    "optimization": 20261283,
+    "order": 20261295
+  },
+  "staged_records": 2,
+  "staging_bytes": 29242,
+  "corruption": [
+    {
+      "source_id": "synthetic-ccd-train",
+      "parent_id": "synthetic-parent-train",
+      "actual_atom_count": 11,
+      "retained_atom_count": 5,
+      "retained_fraction": 0.5,
+      "repair_noise_scale": 1.0,
+      "selection": "canonical-atom-prefix-floor",
+      "all_slots_movable": true
+    },
+    {
+      "source_id": "synthetic-ccd-val",
+      "parent_id": "synthetic-parent-val",
+      "actual_atom_count": 15,
+      "retained_atom_count": 7,
+      "retained_fraction": 0.5,
+      "repair_noise_scale": 1.0,
+      "selection": "canonical-atom-prefix-floor",
+      "all_slots_movable": true
+    }
+  ],
+  "gradient_norms": {
+    "coordinate": 29.398963410297796,
+    "discrete": 0.5949208456727707,
+    "shared_coordinate": 5.979534633559876,
+    "shared_discrete": 0.08901335121472638
+  },
+  "optimizer_steps": 0,
+  "finite_gradients": true,
+  "parameters_unchanged": true,
+  "global_rng_preserved": true,
+  "threads_preserved": true,
+  "modes_preserved": true,
+  "probe_description": "fixed independent path-loss probes; not endpoint quality",
+  "limitation": "Not independent chemical, geometric closure, chirality, full-target collision, binding or benchmark acceptance. Engineering defaults are not optimized."
+}
