@@ -1,0 +1,372 @@
+{
+  "schema": "real-training-data-progress-snapshot-v1",
+  "snapshot_utc": "2026-12-24T05:46:21.294664+00:00",
+  "code_head": "34105d04a4b1ff35fa7099cce9c8d9725c6b861a",
+  "status": "not-training-ready",
+  "readiness": {
+    "training_ready": false,
+    "formal_train_count": 0,
+    "formal_val_count": 0,
+    "formal_length_bounds": null,
+    "formal_split_frozen": false,
+    "homology_verified": false,
+    "real_data_model_preflight_executed": false,
+    "training_started": false,
+    "optimizer_steps": 0
+  },
+  "contract": {
+    "residues": "20 standard L-amino acids",
+    "cycle": "one explicit HT or one explicit SS",
+    "peptide_coordinates": "all required heavy atoms actually present; SS terminal OXT required",
+    "receptor": "all observed heavy atoms of source-evidence-selected receptor protein chains; no native-contact crop",
+    "repairs": "none; no coordinate completion or distance-inferred closure",
+    "heldout_relabeling": false
+  },
+  "discovery": {
+    "cpset": {
+      "catalog_rows": 493,
+      "canonical_label_rows": 127,
+      "heldout_excluded": 52,
+      "downloaded_unique_pdb": 75,
+      "download_bytes": 53752526,
+      "strict_audited": 75,
+      "parser_passed": 2,
+      "parser_rejected": 73
+    },
+    "cpdb": {
+      "catalog_rows": 3120,
+      "prioritized_unique_pdb": 80,
+      "heldout_excluded": 26,
+      "owned_by_cpset": 13,
+      "owned_by_named_search": 4,
+      "downloaded_unique_pdb": 37,
+      "download_bytes": 33655605,
+      "strict_audited": 36,
+      "parser_passed": 5,
+      "parser_rejected": 31,
+      "role_uncertain_pdb_ids": [
+        "5DVK"
+      ]
+    },
+    "named_search": {
+      "downloaded_unique_pdb": 6,
+      "download_bytes": 6925593,
+      "strict_audited": 6,
+      "parser_passed": 0,
+      "parser_rejected": 6,
+      "pdb_ids": [
+        "7XAT",
+        "7T10",
+        "7XMS",
+        "7XMR",
+        "9DZF",
+        "9T26"
+      ],
+      "correction": "7XMS ligand label F supersedes initial erroneous E role; counted once; no additional download"
+    },
+    "totals": {
+      "downloaded_unique_pdb": 118,
+      "download_bytes": 94333724,
+      "strict_audited": 117,
+      "parser_passed": 7,
+      "parser_rejected": 110,
+      "role_uncertain": 1
+    },
+    "scope": "bounded evidence-driven search, not exhaustive wwPDB; canonical catalog labels are not admission"
+  },
+  "parser_passing_quarantine_pool": [
+    {
+      "pdb_id": "5DVN",
+      "original_mmcif_url": "https://files.rcsb.org/download/5DVN.cif",
+      "source_sha256": "9feb63bccd8e5d55ec0c2654cbd083ea9eae5aa39337fe6495a399fed72d333a",
+      "source_id": "cpset-discovery-wwpdb:5dvn:B",
+      "ligand_label_asym_id": "B",
+      "receptor_label_asym_ids": [
+        "A"
+      ],
+      "excluded_polymer_chains": {},
+      "model": 1,
+      "ligand_description": "Fc-III peptide",
+      "target_description": "IgG Fc",
+      "observed_ligand_residues": 13,
+      "closure": [
+        "SS",
+        1,
+        11
+      ],
+      "source_parser_status": "passed",
+      "independent_training_admission": "not-established",
+      "scope_note": "13aa single disulfide; no claim of inhibitory function",
+      "receptor_sequences": [
+        {
+          "chain": "A",
+          "declared_residues": 227,
+          "observed_residues": 208,
+          "declared_sequence_sha256": "7b07927928767a015f54e1c5471a0a8234abfb6eb150ce0857f60ad97c48f924",
+          "observed_sequence_sha256": "bc3b192c84c7a2eefe2e0f309e0682f9995d86dbd294ac23d450259d9c2550f6",
+          "sequence_scope": "mmCIF-entity_poly_seq; observed residues label-bound"
+        }
+      ]
+    },
+    {
+      "pdb_id": "5XN3",
+      "original_mmcif_url": "https://files.rcsb.org/download/5XN3.cif",
+      "source_sha256": "5517543309ec416cf4a3bdf73f753f4e56989f9f601b7b1743bcfd6d193ee355",
+      "source_id": "cpset-discovery-wwpdb:5xn3:B",
+      "ligand_label_asym_id": "B",
+      "receptor_label_asym_ids": [
+        "A"
+      ],
+      "excluded_polymer_chains": {},
+      "model": 1,
+      "ligand_description": "cR8 NOS2-derived peptide",
+      "target_description": "SPSB2",
+      "observed_ligand_residues": 8,
+      "closure": [
+        "HT",
+        -1,
+        -1
+      ],
+      "source_parser_status": "passed",
+      "independent_training_admission": "not-established",
+      "scope_note": "8aa head-to-tail macrocycle",
+      "receptor_sequences": [
+        {
+          "chain": "A",
+          "declared_residues": 209,
+          "observed_residues": 199,
+          "declared_sequence_sha256": "b13e3a15f31b0981a91131fbcc5e22d2f6177cbd1d3fcd3fa4f8bba798096135",
+          "observed_sequence_sha256": "1300b6b35df17bf873bbdd8decd2408b89abc20bc3a2b137d87969a89ef9b8b8",
+          "sequence_scope": "mmCIF-entity_poly_seq; observed residues label-bound"
+        }
+      ]
+    },
+    {
+      "pdb_id": "1L4W",
+      "original_mmcif_url": "https://files.rcsb.org/download/1L4W.cif",
+      "source_sha256": "e66f332cce7d629e7de11b945a35b8a5e9c958293586f0561324d34161d721a5",
+      "source_id": "cpdb-discovery:1L4W:B",
+      "ligand_label_asym_id": "B",
+      "receptor_label_asym_ids": [
+        "A"
+      ],
+      "excluded_polymer_chains": {},
+      "model": 1,
+      "ligand_description": "AChR-derived peptide",
+      "target_description": "alpha-bungarotoxin",
+      "observed_ligand_residues": 25,
+      "closure": [
+        "SS",
+        12,
+        13
+      ],
+      "source_parser_status": "passed",
+      "independent_training_admission": "not-established",
+      "scope_note": "25aa peptide mimic; target is toxin, not AChR; deposited minimized-average NMR model",
+      "receptor_sequences": [
+        {
+          "chain": "A",
+          "declared_residues": 74,
+          "observed_residues": 74,
+          "declared_sequence_sha256": "5498f09de045538ea1830d3a42cff854cb03629957853de0e1db319006683e39",
+          "observed_sequence_sha256": "5498f09de045538ea1830d3a42cff854cb03629957853de0e1db319006683e39",
+          "sequence_scope": "mmCIF-entity_poly_seq; observed residues label-bound"
+        }
+      ]
+    },
+    {
+      "pdb_id": "1LJZ",
+      "original_mmcif_url": "https://files.rcsb.org/download/1LJZ.cif",
+      "source_sha256": "3477caa197e790a22051287313620498eae041456e0395d4d695ad63e2271794",
+      "source_id": "cpdb-discovery:1LJZ:B",
+      "ligand_label_asym_id": "B",
+      "receptor_label_asym_ids": [
+        "A"
+      ],
+      "excluded_polymer_chains": {},
+      "model": 1,
+      "ligand_description": "AChR-derived peptide",
+      "target_description": "alpha-bungarotoxin",
+      "observed_ligand_residues": 25,
+      "closure": [
+        "SS",
+        12,
+        13
+      ],
+      "source_parser_status": "passed",
+      "independent_training_admission": "not-established",
+      "scope_note": "25aa peptide mimic; same-study ensemble as 1L4W; model 1 only",
+      "receptor_sequences": [
+        {
+          "chain": "A",
+          "declared_residues": 74,
+          "observed_residues": 74,
+          "declared_sequence_sha256": "5498f09de045538ea1830d3a42cff854cb03629957853de0e1db319006683e39",
+          "observed_sequence_sha256": "5498f09de045538ea1830d3a42cff854cb03629957853de0e1db319006683e39",
+          "sequence_scope": "mmCIF-entity_poly_seq; observed residues label-bound"
+        }
+      ]
+    },
+    {
+      "pdb_id": "1PMX",
+      "original_mmcif_url": "https://files.rcsb.org/download/1PMX.cif",
+      "source_sha256": "2dee22ec7e7eacfa3e1113effce7bd4cf85ffddbd9bb206efbb2ce1fd6b199a2",
+      "source_id": "cpdb-discovery:1PMX:B",
+      "ligand_label_asym_id": "B",
+      "receptor_label_asym_ids": [
+        "A"
+      ],
+      "excluded_polymer_chains": {},
+      "model": 1,
+      "ligand_description": "F1-1 peptide",
+      "target_description": "IGF-1",
+      "observed_ligand_residues": 16,
+      "closure": [
+        "SS",
+        2,
+        12
+      ],
+      "source_parser_status": "passed",
+      "independent_training_admission": "not-established",
+      "scope_note": "16aa single disulfide; model 1 only",
+      "receptor_sequences": [
+        {
+          "chain": "A",
+          "declared_residues": 70,
+          "observed_residues": 70,
+          "declared_sequence_sha256": "ccee5feceb0d5554d9c3fd90ff901f5e3a5580d60361dee6e1df225118cac0ce",
+          "observed_sequence_sha256": "ccee5feceb0d5554d9c3fd90ff901f5e3a5580d60361dee6e1df225118cac0ce",
+          "sequence_scope": "mmCIF-entity_poly_seq; observed residues label-bound"
+        }
+      ]
+    },
+    {
+      "pdb_id": "5DVM",
+      "original_mmcif_url": "https://files.rcsb.org/download/5DVM.cif",
+      "source_sha256": "ea12e0721005e835b787ffeebe8a8aac314e50b458c280751a6fb8936a29ad58",
+      "source_id": "cpdb-discovery:5DVM:B",
+      "ligand_label_asym_id": "B",
+      "receptor_label_asym_ids": [
+        "A"
+      ],
+      "excluded_polymer_chains": {},
+      "model": 1,
+      "ligand_description": "Fc-III peptide",
+      "target_description": "IgG Fc",
+      "observed_ligand_residues": 13,
+      "closure": [
+        "SS",
+        1,
+        11
+      ],
+      "source_parser_status": "passed",
+      "independent_training_admission": "not-established",
+      "scope_note": "13aa single disulfide; no claim of inhibitory function",
+      "receptor_sequences": [
+        {
+          "chain": "A",
+          "declared_residues": 227,
+          "observed_residues": 207,
+          "declared_sequence_sha256": "0f38438c4050e3df48d51d13987706d9c5ea9e5640ca29dd2cf126bac347eb56",
+          "observed_sequence_sha256": "5ed17ac4d7a5a2439443fcb159b5f65ff73ed494b397c1ea30933f0f5432df17",
+          "sequence_scope": "mmCIF-entity_poly_seq; observed residues label-bound"
+        }
+      ]
+    },
+    {
+      "pdb_id": "6GD5",
+      "original_mmcif_url": "https://files.rcsb.org/download/6GD5.cif",
+      "source_sha256": "d2048f9ec83b44d8ba9b0abbdc6bc14e603b0faf990489066a4f1e4681fd3ebb",
+      "source_id": "cpdb-discovery:6GD5:B",
+      "ligand_label_asym_id": "B",
+      "receptor_label_asym_ids": [
+        "A"
+      ],
+      "excluded_polymer_chains": {},
+      "model": 1,
+      "ligand_description": "Thanatin",
+      "target_description": "LptA",
+      "observed_ligand_residues": 21,
+      "closure": [
+        "SS",
+        10,
+        17
+      ],
+      "source_parser_status": "passed",
+      "independent_training_admission": "not-established",
+      "scope_note": "21aa single disulfide; model 1 only",
+      "receptor_sequences": [
+        {
+          "chain": "A",
+          "declared_residues": 117,
+          "observed_residues": 117,
+          "declared_sequence_sha256": "fd4d7592eed51c119740ee8adae3bec0ed8d099582f6bdb2ba74cc7de0d1643c",
+          "observed_sequence_sha256": "fd4d7592eed51c119740ee8adae3bec0ed8d099582f6bdb2ba74cc7de0d1643c",
+          "sequence_scope": "mmCIF-entity_poly_seq; observed residues label-bound"
+        }
+      ]
+    }
+  ],
+  "known_grouping_constraints": [
+    {
+      "pdb_ids": [
+        "1L4W",
+        "1LJZ"
+      ],
+      "reason": "identical declared ligand and receptor sequences, same study; minimized-average and ensemble are not independent examples"
+    },
+    {
+      "pdb_ids": [
+        "5DVN",
+        "5DVM"
+      ],
+      "reason": "identical Fc-III ligand, related engineered IgG Fc targets and same study; keep grouped pending wider homology analysis"
+    }
+  ],
+  "heldout_registry": {
+    "pdb_parent_count": 729,
+    "pretzel_source_count": 945,
+    "pretzel_parent_count": 347,
+    "unresolved_modpep_ids": [
+      "3K4+",
+      "4TU+"
+    ],
+    "identity_registry_is_not_homology_evidence": true
+  },
+  "source_classification": {
+    "ProtFrag": "protein-fragment/20A-neighborhood augmentation, not independent experimental cyclic peptide-target pairs",
+    "CPCore_CPSea_AF": "AFDB-derived computational cyclization/relaxation, not experimental complexes",
+    "CPSea_PDB": "PDB-derived fragments computationally cyclized/relaxed, not experimental cyclic complexes",
+    "CPSet_source_split": "published benchmark/TestSet usage retained; this work has not approved a formal train/val assignment"
+  },
+  "license": {
+    "original_wwpdb_coordinates": "CC0 1.0 Universal",
+    "policy_url": "https://www.wwpdb.org/about/usage-policies",
+    "catalog_annotations": "CPSet/CPDB/cPEPmatch redistribution license not established; used only as discovery indexes, not republished here"
+  },
+  "audit_artifact_sha256": {
+    "heldout-registry-metadata.json": "acb75ab4359d46737efcaf03e34147a06cfbb47dbf745b22048441a7e036b5ee",
+    "cpset-source-manifest.json": "870963af19c79e133a6981ba5c2c1dd63c8a45358706d6ae5cfdbd1b10ec4e8f",
+    "cpset-audit.json": "028135b734aedcb68a00e37bd2550239cd914b91f15f58d0d98f949979e52be3",
+    "cpdb-source-manifest.json": "5d5b5fb18e44b3c132b4c90ea3f2404354b163e31cbfd990b4dd0da5fed22cdb",
+    "cpdb-audit.json": "bdb377a5f98216e42dddde2abe4930482e31f31299813262ee70c35275484e39",
+    "independent-admission-review-portable.json": "acbbaa051d86b6a912c0bccbcbf0392494391b03bd73f6ed0c742c5ad04481e5"
+  },
+  "artifact_scope": "Hashes bind private run evidence; this small snapshot does not embed raw coordinates, all source manifests, or independent homology evidence, and is not a loader/build receipt.",
+  "not_in_this_snapshot": [
+    "In-progress cPEPmatch five-entry structural follow-up",
+    "In-progress complete heldout sequence coverage, exact comparison and approved homology analysis",
+    "Formal length/split approval, training artifact build and real zero-update model preflight"
+  ],
+  "independent_source_chemical_review": {
+    "status": "completed-conditional-pool-only",
+    "report_sha256": "acbbaa051d86b6a912c0bccbcbf0392494391b03bd73f6ed0c742c5ad04481e5",
+    "raw_unique_files": 7,
+    "raw_bytes": 9673974,
+    "observation_sidecars_checked": 14,
+    "training_admission_approved": false,
+    "task_fit_approved": false,
+    "caveat": "1L4W/1LJZ vicinal Cys13-Cys14 disulfide is an 8-atom ring; source-parser acceptance does not establish intended macrocycle task fit"
+  },
+  "last_supplement_utc": "2026-12-24T05:49:29.442097+00:00"
+}
