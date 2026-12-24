@@ -356,6 +356,22 @@ def _check_chain(chain, name):
 
 def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
                          interface_serials, accept_polymer_backbone):
+    """Legacy train/val-only API; heldout observations never become training records."""
+    if type(sample) is not ParsedComplex:
+        raise DataValidationError('sample must be a ParsedComplex')
+    if sample.split not in ('train', 'val'):
+        raise DataValidationError('joint training encoder accepts train/val samples only')
+    values = bind_joint_observation(sample, catalog, source_id=source_id, parent_id=parent_id,
+        unit_order=unit_order, interface_serials=interface_serials,
+        accept_polymer_backbone=accept_polymer_backbone)
+    record = JointTrainingRecord(**values)
+    validate_joint_training_record(record, catalog=catalog)
+    return record
+
+
+def bind_joint_observation(sample, catalog, *, source_id, parent_id, unit_order,
+                           interface_serials, accept_polymer_backbone,
+                           receptor_chains=None, source_format='pdb', observation_metadata=None):
     """Encode one complete observed HT/SS endpoint under frozen declarations.
 
     ``unit_order`` covers every ligand residue exactly once, explicitly N-to-C;
@@ -365,9 +381,11 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
     requires additional explicit connectivity; distances never create bonds.
     Interface serials must be predeclared independently of ligand truth. Their
     source cannot be authenticated here. Only heavy-atom chemistry is represented.
-    Only caller-labelled train/val samples are accepted. This label check neither
-    authenticates the split nor replaces manifest-gated source access; held-out
-    inference must use target-only inputs, never endpoint training records.
+    This shared binder accepts test observations for endpoint AUDIT only and
+    returns plain endpoint values, never a training record. The public
+    encode_joint_complex wrapper and JointTrainingRecord still require train/val.
+    Use a separate target-only parser for heldout generation. This function does
+    not authenticate any source/split or authorize training.
     """
     if type(sample) is not ParsedComplex:
         raise DataValidationError('sample must be a ParsedComplex')
@@ -377,16 +395,26 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
     _text(parent_id, 'parent_id')
     for name in ('sample_id', 'source', 'split'):
         _text(getattr(sample, name), name)
-    if sample.split not in ('train', 'val'):
-        raise DataValidationError('joint training encoder accepts train/val samples only')
+    if sample.split not in ('train', 'val', 'test'):
+        raise DataValidationError('observation split must be train/val/test')
+    if source_format not in ('pdb', 'mmcif'):
+        raise DataValidationError('unsupported source format')
+    if observation_metadata is not None:
+        _json_values(observation_metadata)
     if type(sample.archive_member) is not str or type(sample.model) is not int or sample.model < 1:
         raise DataValidationError('invalid archive member or PDB model declaration')
     if type(accept_polymer_backbone) is not bool:
         raise DataValidationError('accept_polymer_backbone must be an explicit bool')
     _check_chain(sample.peptide, 'peptide')
-    _check_chain(sample.receptor, 'receptor')
-    if sample.peptide.chain_id == sample.receptor.chain_id:
+    receptors = (sample.receptor,) if receptor_chains is None else receptor_chains
+    if type(receptors) is not tuple or not receptors or receptors[0] != sample.receptor:
+        raise DataValidationError('explicit receptor tuple must start with sample.receptor')
+    for receptor in receptors:
+        _check_chain(receptor, 'receptor')
+    chain_ids = [sample.peptide.chain_id] + [r.chain_id for r in receptors]
+    if len(set(chain_ids)) != len(chain_ids):
         raise DataValidationError('ligand and receptor chains must be distinct')
+    receptor_atoms = tuple(a for r in receptors for a in r.atoms)
     _digest(sample.pdb_sha256, 'pdb_sha256')
     _digest(sample.source_md5, 'source_md5', 32, allow_empty=True)
     if (type(unit_order) is not tuple or any(type(r) is not ResidueIdentity for r in unit_order) or
@@ -399,14 +427,14 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
     for residue in unit_order:
         if residue.name not in templates:
             raise DataValidationError(f'unsupported ligand template: {residue.name}')
-    all_records = sample.peptide.atoms + sample.receptor.atoms
+    all_records = sample.peptide.atoms + receptor_atoms
     serials = {atom.serial: atom for atom in all_records}
     if len(serials) != len(all_records):
         raise DataValidationError('PDB atom serials must be unique across selected chains')
     ligand_serials = {atom.serial for atom in sample.peptide.atoms}
-    target_serial_set = {atom.serial for atom in sample.receptor.atoms}
+    target_serial_set = {atom.serial for atom in receptor_atoms}
     ligand = tuple(atom for atom in sample.peptide.atoms if atom.element.upper() not in _HYDROGEN)
-    target = tuple(atom for atom in sample.receptor.atoms if atom.element.upper() not in _HYDROGEN)
+    target = tuple(atom for atom in receptor_atoms if atom.element.upper() not in _HYDROGEN)
     if not ligand or not target:
         raise DataValidationError('ligand and target must each contain observed heavy atoms')
     if (type(interface_serials) is not tuple or not interface_serials or
@@ -433,6 +461,8 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
                           ref.formal_charge, ref.stereo, '', atom.residue.name))
     serial_to_row = {atom.serial: i for i, atom in enumerate(ligand)}
     bonds, evidence = {}, []
+    polymer_rule = POLYMER_RULE if source_format == 'pdb' else 'mmCIF-entity_poly_seq-consecutive-label-C-N-v1'
+    coordinate_frame = ('observed-PDB:sha256:' if source_format == 'pdb' else 'observed-mmcif:sha256:') + sample.pdb_sha256
 
     def add(first, second, order, source, origin, proof):
         key = tuple(sorted((first, second)))
@@ -472,8 +502,9 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
                 key = tuple(sorted((first, second)))
                 file_polymer_pairs.add(key)
                 if accept_polymer_backbone:
-                    add(first, second, 1, POLYMER_RULE, 'connection',
-                        dict(file_adjacent=[asdict(left), asdict(right)], no_TER=True))
+                    add(first, second, 1, polymer_rule, 'connection',
+                        (dict(file_adjacent=[asdict(left), asdict(right)], no_TER=True) if source_format == 'pdb'
+                         else dict(declared_residue_adjacency=[asdict(left), asdict(right)], no_TER=True)))
     if (type(sample.connections) is not tuple or
             any(type(c) is not CovalentConnection for c in sample.connections)):
         raise DataValidationError('connections must be explicit CovalentConnection records')
@@ -481,7 +512,7 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
     for connection in sample.connections:
         first, second = serials.get(connection.first_serial), serials.get(connection.second_serial)
         if (first is None or second is None or connection.first_serial == connection.second_serial or
-                connection.source not in ('CONECT', 'LINK', 'SSBOND')):
+                connection.source not in (('CONECT', 'LINK', 'SSBOND') if source_format == 'pdb' else ('struct_conn:covale', 'struct_conn:disulf'))):
             raise DataValidationError('unknown, external or invalid explicit connection')
         if (type(connection.first_serial) is not int or type(connection.second_serial) is not int or
                 connection.order is not None and
@@ -498,14 +529,14 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
         key = tuple(sorted((i, j)))
         if first.residue == second.residue:
             existing = bonds.get(key)
-            if connection.source == 'SSBOND' or existing is None or existing.origin_kind != 'template':
+            if connection.source in ('SSBOND', 'struct_conn:disulf') or existing is None or existing.origin_kind != 'template':
                 raise DataValidationError('explicit intra-residue connection lacks a catalog bond')
             order = existing.order
         else:
             cn = {first.name, second.name} == {'C', 'N'}
             ss = (first.name == second.name == 'SG' and
                   first.residue.name == second.residue.name == 'CYS')
-            if not (cn or ss) or connection.source == 'SSBOND' and not ss:
+            if not (cn or ss) or connection.source in ('SSBOND', 'struct_conn:disulf') and not ss:
                 raise DataValidationError('unsupported explicit crosslink; only peptide C-N and CYS-SG-SG supported')
             order = 1.0
             (explicit_cn if cn else explicit_ss).add(key)
@@ -513,7 +544,8 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
             raise DataValidationError('explicit bond order conflicts with catalog recipe')
         add(i, j, order, 'explicit-' + connection.source,
             'template' if first.residue == second.residue else 'connection',
-            dict(pdb_serials=[first.serial, second.serial], declared_order=connection.order))
+            (dict(pdb_serials=[first.serial, second.serial], declared_order=connection.order) if source_format == 'pdb'
+             else dict(source_atom_rows=[first.serial, second.serial], declared_order=connection.order)))
     graph = AtomGraph(tuple(atoms), tuple(bonds[key] for key in sorted(bonds)))
     order_ids = tuple(_residue_id(residue) for residue in unit_order)
     tokens = catalog.graph_to_tokens(graph, unit_order=order_ids)
@@ -527,7 +559,7 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
     bound = catalog.bind_graph_endpoint(
         graph, tuple(_xyz(atom.coordinates, 'ligand coordinate') for atom in ligand),
         unit_order=order_ids, coordinate_unit='angstrom',
-        coordinate_frame='observed-PDB:sha256:' + sample.pdb_sha256)
+        coordinate_frame=coordinate_frame)
     by_slot = dict(zip(bound.slot_indices, bound.coordinates))
     if (len(by_slot) != len(ligand) or set(by_slot) != set(decoded.slot_indices)):
         raise DataValidationError('source atoms and decoded slots are not a complete bijection')
@@ -546,7 +578,7 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
         unit_order_source='caller-declared-frozen-N-to-C-with-external-HT-anchor',
         ht_anchor=asdict(unit_order[0]) if decoded.closure[0] == 'HT' else None,
         closure=list(decoded.closure), accept_polymer_backbone=accept_polymer_backbone,
-        polymer_rule=POLYMER_RULE, bond_evidence=evidence,
+        polymer_rule=polymer_rule, bond_evidence=evidence,
         explicit_connections=[asdict(connection) for connection in sample.connections],
         ligand_atom_mapping=source_mapping,
         canonical_source_rows=[source_slot[slot] for slot in decoded.slot_indices],
@@ -561,20 +593,26 @@ def encode_joint_complex(sample, catalog, *, source_id, parent_id, unit_order,
                              target_residues=dict(vocab['target_residues']),
                              coordinate_unit='angstrom'),
         coordinate_unit='angstrom',
-        coordinate_frame='observed-PDB:sha256:' + sample.pdb_sha256,
+        coordinate_frame=coordinate_frame,
         stereo_policy='catalog-independent-directions; observed geometry checked, not label source',
         status='experimental-observed-joint-record-not-independent-chemical-admission',
     )
-    record = JointTrainingRecord(
-        source_id, parent_id, catalog.layout.fingerprint(), tokens, decoded.slot_indices,
-        tuple(by_slot[slot] for slot in decoded.slot_indices),
-        tuple(_xyz(atom.coordinates, 'target coordinate') for atom in target),
-        target_elements, target_residues,
-        tuple(atom.serial in interface_serials for atom in target), provenance)
-    validate_joint_training_record(record, catalog=catalog)
-    return record
+    if observation_metadata is not None:
+        provenance['source_observation'] = deepcopy(observation_metadata)
+    if source_format == 'mmcif':
+        provenance['source_sha256'] = provenance.pop('pdb_sha256')
+        for mapping in (provenance['ligand_atom_mapping'], provenance['target_atom_mapping']):
+            for row in mapping:
+                row['source_atom_row'] = row.pop('pdb_serial')
+    return dict(source_id=source_id, parent_id=parent_id,
+        layout_fingerprint=catalog.layout.fingerprint(), tokens=tokens,
+        slot_indices=decoded.slot_indices,
+        coordinates=tuple(by_slot[slot] for slot in decoded.slot_indices),
+        target_coordinates=tuple(_xyz(atom.coordinates, 'target coordinate') for atom in target),
+        target_elements=target_elements, target_residues=target_residues,
+        interface_mask=tuple(atom.serial in interface_serials for atom in target), provenance=provenance)
 
 
 __all__ = ('JointTrainingRecord', 'validate_joint_training_record', 'encode_joint_complex',
            'record_to_dict', 'record_from_dict', 'record_to_json', 'record_from_json',
-           'validate_target_encoding', 'RECORD_SCHEMA')
+           'validate_target_encoding', 'bind_joint_observation', 'RECORD_SCHEMA')
