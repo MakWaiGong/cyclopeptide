@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ringweave"
+version = "0.0.0"
+description = "RingWeave: cyclic peptide research method in the cyclopeptide project"
+requires-python = ">=3.10"
+readme = "README.md"
+dependencies = []
+
+[project.optional-dependencies]
+ccd = ["gemmi"]
+model = ["torch", "numpy", "safetensors"]
+training = ["torch", "numpy", "safetensors"]
+chemistry = ["rdkit"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["ringweave", "ringweave.*"]

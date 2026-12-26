@@ -1,0 +1,6 @@
+experiment,status,owner,protocol,run_id,report
+generation_comparison,draft,,generation_comparison/protocol.yaml,,
+search_ablation,draft,,,,
+generalization,draft,,,,
+efficiency,draft,,,,
+case_studies,draft,,,,

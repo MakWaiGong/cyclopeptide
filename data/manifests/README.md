@@ -5,4 +5,4 @@
 - [offline-v1.json](offline-v1.json)：四份公开补表及两组只读指标代码与许可证。HighFold 系列为 CC BY-NC 4.0。取用前查阅各条许可；只读原表保存于忽略目录。
 - [reported-v1.json](reported-v1.json)：五项工作中选取的公开统计事实、证据位置和原分母。只供复核算术，非原始预测、训练集或统一重跑结果。
 
-参见[接口说明](../../docs/evaluation-v1.md)及[复算结果](../../docs/results/offline-v1.md)。
+参见[接口说明](../../evaluation/protocols/evaluation-v1.md)及[复算结果](../../docs/results/offline-v1.md)。

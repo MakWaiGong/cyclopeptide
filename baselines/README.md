@@ -2,4 +2,6 @@
 
 每个 `<method_id>/` 保存我们的接入说明、环境定义和后续输入/输出适配；上游源码位于 `third_party/<repo_id>/`。同一仓库多个模型版本通过配置区分，不复制源码。
 
-历史源码评审、固定 commit 和未验证范围见 `manifests/baselines.json`。新一轮[指标索引](../docs/baselines/metrics-v1.md)与[公开误差表复算](../docs/results/offline-v1.md)是独立证据，不把已下载的评测源文件或合成测试当成生成基线已运行。
+当前只准备源码，不创建假运行入口或模拟结果。获选方法的来源、固定 commit、获取模式和未验证范围登记在 `manifests/baselines.json`。
+
+各方法的 `src/`、`scripts/`、`configs/`、`tests/`、`patches/` 是接入位置。不要把作者代码复制进来。依赖文件须经过逐项核查后才保存为基线的 `environment.yml`，不能把未核验的上游环境原样当成复现环境。基线说明中的依赖与实际复现状态分开记录。

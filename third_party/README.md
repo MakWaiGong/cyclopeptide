@@ -18,8 +18,8 @@
 从父仓库根目录运行，检查本身不会下载、安装、执行第三方代码或变更检出：
 
 ```text
-python scripts/verify_baseline_sources.py --pins-only
-python scripts/verify_baseline_sources.py
+python tools/verification/verify_baseline_sources.py --pins-only
+python tools/verification/verify_baseline_sources.py
 ```
 
 第一行只核对提交、索引、子模块配置和清单，输出 `PIN_ONLY`。第二行同时检查本地子模块 HEAD、文件集合、大小和原始 Git blob 哈希。`VERIFIED` 表示该库源码视图通过；空目录、额外文件、缺件或哈希不一致会报告 `NOT_VERIFIED`，命令以非零状态结束。未用工作树中的内容替代上游固定提交。
@@ -30,4 +30,4 @@ python scripts/verify_baseline_sources.py
 
 本项目本轮仅获取源码。Git LFS 实体、预训练权重、数据、示例结构和生成产物均不下载；采用记录在 `manifests/baselines.json` 的部分克隆/稀疏检出策略，不递归初始化上游子模块。父仓库的子模块指针记录完整上游 commit，稀疏检出的工作树只是该 commit 的源码视图。
 
-子模块登记为 `update=none`，普通递归初始化默认跳过它们，避免新工作树意外下载资产。必须在主仓库使用 `python3 scripts/fetch_baseline_sources.py <repo_id> ...` 恢复指定源码视图（repo_id见manifest）；工具支持API或Git目录元数据路径，并核对文件大小与blob哈希。不能用全量clone替代此流程。后续需要运行时再按授权获取必要资产。
+子模块登记为 `update=none`，普通递归初始化默认跳过它们，避免新工作树意外下载资产。必须在主仓库使用 `python3 tools/maintenance/fetch_baseline_sources.py <repo_id> ...` 恢复指定源码视图（repo_id见manifest）；工具支持API或Git目录元数据路径，并核对文件大小与blob哈希。不能用全量clone替代此流程。后续需要运行时再按授权获取必要资产。

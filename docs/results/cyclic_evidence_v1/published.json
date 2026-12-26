@@ -1,0 +1,50 @@
+{
+  "scope": "Manual transcription of selected statistics, not local model runs. Rates are percentages on [0,100]. Do not pool studies.",
+  "RF-PepTune": {
+    "source": "https://doi.org/10.64898/2026.09.24.754053",
+    "locator": "Table 1 (row order retained; aggregate counts only)",
+    "columns": ["n_parents", "ungated", "single", "paired"],
+    "target_rows": [[26,1,8,18],[17,1,7,11],[291,32,157,230]],
+    "pooled": [334,34,172,259],
+    "endpoint": "Parent-level joint model-property and structure event. Not three independent arms or binding measurements."
+  },
+  "CPSea": {
+    "source": "https://proceedings.neurips.cc/paper_files/paper/2025/file/3eec719ab86712d32b065c5977f94ad0-Paper-Datasets_and_Benchmarks_Track.pdf",
+    "locator": "4.3-4.5, Table 2",
+    "targets": 56, "raw_per_target": 100,
+    "endpoint": "Final: same candidate passes three checks, not an experimental endpoint.",
+    "final_pct": {"DiffPepBuilder": 51.0, "PepFlow": 47.7, "PepGLAD": 45.8}
+  },
+  "FAR-DPO": {
+    "source": "https://arxiv.org/html/2608.19808",
+    "locator": "IV-A/B, Tables I-II",
+    "targets": 56, "raw_per_target": 100,
+    "endpoint": "Final is distinct from JQ. JQ in Final uses evaluable Final outputs and backbone-dependent references.",
+    "final_pct": {"CP-Composer": 24.2, "DiffPepBuilder": 52.2, "PepFlow": 48.0, "FAR-DPO (PepFlow)": 49.6, "PepGLAD": 46.9, "FAR-DPO (PepGLAD)": 57.8},
+    "jq_columns": ["hits_per_target", "pct_in_evaluable_final"],
+    "jq": {"PepFlow": [10.29, 21.46], "FAR-DPO (PepFlow)": [11.00, 22.22], "PepGLAD": [8.70, 18.61], "FAR-DPO (PepGLAD)": [16.54, 28.73]}
+  },
+  "GeoCycler": {
+    "source": "https://arxiv.org/html/2605.23407",
+    "locator": "Appendix A.4 and Appendix F, Table 10, secondary diagnostic",
+    "eligible_targets_by_topology": null, "raw_per_target": 5,
+    "endpoint": "Target pass@5: the same candidate must meet both checks. No measured affinity.",
+    "columns": ["topology", "method", "retained_pct", "clash_free_pct", "joint_target_pct"],
+    "rows": [
+      ["Stapled", "CP-Composer", 69.89, 38.71, 10.75], ["Stapled", "GeoCycler", 73.12, 39.78, 12.90],
+      ["Head-to-tail", "CP-Composer", 68.82, 41.94, 15.05], ["Head-to-tail", "GeoCycler", 92.47, 43.01, 20.43],
+      ["Disulfide", "CP-Composer", 83.87, 5.38, 3.23], ["Disulfide", "GeoCycler", 82.80, 18.30, 9.68],
+      ["Bicycle", "CP-Composer", 8.60, 50.54, 0.00], ["Bicycle", "GeoCycler", 9.68, 53.76, 0.00]
+    ]
+  },
+  "DC-Flow": {
+    "source": "https://arxiv.org/html/2610.15391",
+    "locator": "4.1, E.4, E.5, F Tables 9 and 10b",
+    "direct": {"targets": 93, "ood": 37, "id": 56, "per_target_per_configuration": 32,
+      "columns": ["method", "all_cyc_pct", "ood_cyc_pct", "id_cyc_pct"],
+      "rows": [["PepFlow",94.0,92.9,94.6],["PepGLAD",91.4,97.5,87.4],["DiffPepBuilder",93.7,92.2,94.6],["APM",98.9,97.3,100.0],["Genie 3",82.4,83.6,81.6],["APCyc",82.5,95.4,73.9],["DC-Flow (HT)",99.0,97.5,100.0],["DC-Flow (SS)",99.1,97.6,100.0]]},
+    "cofold": {"targets": 12, "final_per_target": 32, "endpoint": "Strict hits in final pool by prediction confidence only; no end-to-end cost equivalence.",
+      "columns": ["method", "guide", "post_optimization", "strict_hits", "reported_pct"],
+      "rows": [["RFpeptides","NA",false,17,4.4],["RFpeptides","NA",true,112,29.2],["HFGuidedDesign","no",false,2,0.5],["HFGuidedDesign","no",true,128,33.3],["HFGuidedDesign","yes",false,9,2.3],["HFGuidedDesign","yes",true,128,33.3],["DC-Flow","no",false,4,1.0],["DC-Flow","no",true,93,24.2],["DC-Flow","yes",false,14,3.6],["DC-Flow","yes",true,141,36.7]]}
+  }
+}

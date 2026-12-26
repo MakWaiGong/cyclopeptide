@@ -1,0 +1,31 @@
+{
+  "version": "cyclic_evidence_v1",
+  "as_of": "2026-12-18",
+  "scope": "Reanalysis of published error tables. Not model inference, not a training split.",
+  "proposal_sha256": "3d773e01ae115588d5b8228bc0437edae9c150b01ca9d9ab434d68448a42488c",
+  "old_draft_sha256": "3482762751f2e07995219c70d1021e0ad11898495852a86bd240621a9722b53e",
+  "inputs": {
+    "cabs": {
+      "attribution": "Badaczewska-Dawid et al. (2024), Briefings in Bioinformatics, Tables S11-S13",
+      "paper": "https://doi.org/10.1093/bib/bbae003",
+      "source": "https://pmc-oa-opendata.s3.amazonaws.com/PMC10836054.1/supplementary_info_rev2_v2_bbae003.docx",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "path": "data/raw/published_evaluation/cabs2024/supplementary_info_rev2_v2_bbae003.docx",
+      "bytes": 135737,
+      "sha256": "34d6dbf2f749ca7c262407c2c549b1e97fa139f5426143ea444d5eaf7d3d07f7",
+      "transform": "Full structure PRIME errors only. S11/S12: first of two PRIME columns. Preserve missing values; map S12 asterisk by case to S13, exclude alternate reference in sensitivity analysis. Decimal comma in S13 row 16 col 11 normalized."
+    },
+    "tao": {
+      "attribution": "Tao et al. (2022), Journal of Cheminformatics, Additional file 1, Tables S3/S4",
+      "paper": "https://doi.org/10.1186/s13321-022-00605-8",
+      "source": "https://ndownloader.figshare.com/files/34995051",
+      "record": "https://doi.org/10.6084/m9.figshare.19703853.v1",
+      "license": "CC BY + CC0 per Figshare; https://creativecommons.org/licenses/by/4.0/",
+      "path": "data/raw/published_evaluation/tao2022/13321_2022_605_MOESM1_ESM.xlsx",
+      "bytes": 34877,
+      "md5_publisher": "8d8b678c0264e2021a1d48d76816b1dc",
+      "sha256": "2e5a6f75c9ba5a02955800e1af3d172be683f198d3c4ca98306a7c592f344cc9",
+      "transform": "Recalculate means and counts from published best-of-K C-alpha RMSDs and tabulated cutoffs. Keep S3/S4 separate. No refolding or candidate generation."
+    }
+  }
+}

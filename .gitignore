@@ -8,8 +8,14 @@
 !/data/targets/
 /data/raw/*
 !/data/raw/.gitkeep
+!/data/raw/*/
+/data/raw/*/*
+!/data/raw/*/.gitkeep
 /data/processed/*
 !/data/processed/.gitkeep
+!/data/processed/*/
+/data/processed/*/*
+!/data/processed/*/.gitkeep
 /data/targets/*
 !/data/targets/.gitkeep
 
@@ -20,11 +26,30 @@
 !/checkpoints/trained/
 /checkpoints/pretrained/*
 !/checkpoints/pretrained/.gitkeep
+!/checkpoints/pretrained/*/
+/checkpoints/pretrained/*/*
+!/checkpoints/pretrained/*/.gitkeep
 /checkpoints/trained/*
 !/checkpoints/trained/.gitkeep
+!/checkpoints/trained/*/
+/checkpoints/trained/*/*
+!/checkpoints/trained/*/.gitkeep
 /runs/*
 !/runs/README.md
 !/runs/.gitkeep
+!/runs/data/
+!/runs/training/
+!/runs/generation/
+!/runs/evaluation/
+!/runs/audits/
+/runs/*/*
+!/runs/*/.gitkeep
+# Historical spelling is not a second output root.
+/run/
+/.test-tmp/
+# Local notebooks and built distributions are not research sources.
+.ipynb_checkpoints/
+*.whl
 /outputs/
 /cache/
 /.cache/

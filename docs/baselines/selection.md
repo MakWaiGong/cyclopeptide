@@ -36,7 +36,7 @@
 机器清单：`manifests/baselines.json`。在仓库根运行源码专用工具（只对已登记repo_id操作）：
 
 ```bash
-python3 scripts/fetch_baseline_sources.py rfdiffusion colabdesign cp_composer dcflow ringer pepflow_multimodal
+python3 tools/maintenance/fetch_baseline_sources.py rfdiffusion colabdesign cp_composer dcflow ringer pepflow_multimodal
 ```
 
 工具先读取完整目录元数据，限制单文件2MiB/单仓库50MiB；优先使用GitHub tree API，403时改用Git协议的blobless目录树加源码HTTP HEAD大小，并缓存已核大小。可设置 `CYCLOPEPTIDE_SOURCE_METADATA=git` 显式选择该路径；头部查询每个文件最多2次，不获取资产正文。验证Git服务支持filter后，blobless fetch固定commit，稀疏检出允许的源码/配置/文档，禁用LFS smudge、不递归依赖。逐文件核验Git blob SHA并确认本地对象中不存在未选择的blob；审计清单写入 `manifests/source_checkouts/`。

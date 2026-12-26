@@ -1,6 +1,6 @@
 # v0.1 公开数据复核记录
 
-**本地复算日期：2026-12-18。运行生成模型次数：0。** 对公开补表原始数值做二次分析，不是重新运行 HighFold、RFpeptides 或其他模型。原始文件、个人路径和运行目录不进入版本库。[命令与字段](../evaluation-v1.md) · [来源和许可](../../data/manifests/offline-v1.json) · [其他方法指标](../baselines/metrics-v1.md)
+**本地复算日期：2026-12-18。运行生成模型次数：0。** 对公开补表原始数值做二次分析，不是重新运行 HighFold、RFpeptides 或其他模型。原始文件、个人路径和运行目录不进入版本库。[命令与字段](../../evaluation/protocols/evaluation-v1.md) · [来源和许可](../../data/manifests/offline-v1.json) · [其他方法指标](../baselines/metrics-v1.md)
 
 ## 先看最容易误读的比较
 

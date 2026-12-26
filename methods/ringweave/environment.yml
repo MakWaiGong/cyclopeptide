@@ -1,0 +1,13 @@
+# RingWeave 依赖说明，不是已验证的锁文件。不要据此覆盖 LYT1 上的既有环境。
+name: ringweave
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10
+  - pip
+  - setuptools>=61
+  - numpy
+  - gemmi
+  - rdkit
+  - pytorch
+  - safetensors

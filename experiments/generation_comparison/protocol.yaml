@@ -1,0 +1,11 @@
+experiment: generation_comparison
+status: draft
+method: ringweave
+baselines: []
+dataset_manifest: null
+split_manifest: null
+evaluation_protocol: null
+primary_endpoint: null
+budget: null
+selection_rule: null
+failure_policy: null
