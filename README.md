@@ -4,6 +4,12 @@
 
 [带注释的项目地图](docs/overview/project_layout.md) · [RingWeave](methods/ringweave/README.md) · [操作入口](docs/overview/entrypoints.md) · [参数归属](docs/overview/configuration.md) · [双人协作](CONTRIBUTING.md)
 
+## 工程拓扑
+
+[![共享数据、RingWeave 与外部基线汇入实验方案；运行记录经独立评测和统计分析后形成结果报告。](assets/readme/project-topology.svg)](assets/readme/project-topology.svg)
+
+箭头表示模块之间的交接关系，不代表实验已完成。点击图可查看原图。
+
 ## 要做什么，去哪里
 
 | 工作 | 位置 | 约定 |
