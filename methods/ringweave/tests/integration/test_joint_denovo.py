@@ -103,7 +103,7 @@ class AdmissionTests(Fixture):
         self.assertFalse(args.output_dir.exists())
 
     def test_manifest_strict_fields_traversal_duplicates_and_split(self):
-        for mutation in ('unknown','duplicate','split','traversal','symlink','hash'):
+        for mutation in ('unknown','duplicate','split','traversal','hash'):
             with self.subTest(mutation=mutation):
                 manifest = deepcopy(self.manifest)
                 if mutation == 'unknown': manifest['extra'] = True
@@ -111,13 +111,23 @@ class AdmissionTests(Fixture):
                 elif mutation == 'split': manifest['targets'][0]['split'] = 'train'
                 elif mutation == 'traversal': manifest['targets'][0]['target']['path'] = '../target.json'
                 elif mutation == 'hash': manifest['targets'][0]['target']['sha256'] = '0'*64
-                else:
-                    link = self.directory/'link.json'
-                    link.symlink_to(self.directory/'target.json')
-                    manifest['targets'][0]['target']['path'] = link.name
                 write_json(self.manifest_path, manifest)
                 with self.assertRaises(ValueError): self.prepare()
         write_json(self.manifest_path, self.manifest)
+
+    def test_manifest_rejects_symlink(self):
+        link = self.directory / 'link.json'
+        try:
+            link.symlink_to(self.directory / 'target.json')
+        except OSError as exc:
+            if getattr(exc, 'winerror', None) != 1314:
+                raise
+            self.skipTest('Windows did not grant symlink creation privilege')
+        manifest = deepcopy(self.manifest)
+        manifest['targets'][0]['target']['path'] = link.name
+        write_json(self.manifest_path, manifest)
+        with self.assertRaises(ValueError):
+            self.prepare()
 
     def test_context_binding_rejects_row_alias_unit_frame_and_mask(self):
         for mutation in ('frame','unit','hash','coords','element','id','mapping','mask','scope'):

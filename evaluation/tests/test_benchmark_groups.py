@@ -130,13 +130,24 @@ class BenchmarkGroupsTests(unittest.TestCase):
         (other / 'E.csv').write_bytes(b'unexpected')
         self.invoke('D', '--verify-out', other, '--sha256', digest, rc=2)
 
-    def test_no_write_to_data_even_through_alias(self):
+    def test_no_write_to_data_directly(self):
         self.copy(groups.SCORECARD, audit.TARGETS)
         data = self.root / 'data'
         data.mkdir()
         self.invoke('D', '--out', data / 'new', rc=2)
+        self.assertEqual(list(data.iterdir()), [])
+
+    def test_no_write_to_data_even_through_alias(self):
+        self.copy(groups.SCORECARD, audit.TARGETS)
+        data = self.root / 'data'
+        data.mkdir()
         alias = self.root / 'link'
-        alias.symlink_to(data, target_is_directory=True)
+        try:
+            alias.symlink_to(data, target_is_directory=True)
+        except OSError as exc:
+            if getattr(exc, 'winerror', None) != 1314:
+                raise
+            self.skipTest('Windows did not grant symlink creation privilege')
         self.invoke('D', '--out', alias / 'new', rc=2)
         self.assertEqual(list(data.iterdir()), [])
 
@@ -184,4 +195,3 @@ class BenchmarkGroupsTests(unittest.TestCase):
         self.assertEqual(r['groups']['G']['detail']['tables']['S12_unflagged']['n'], 10)
         self.assertTrue(all(row['method'] == 'MODPEP2.0' for row in rows
                             if row['protocol'] == 'H' and row['recomputed']))
-

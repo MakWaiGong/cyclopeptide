@@ -53,7 +53,8 @@ def closed():
     return apply_assembly_action(prefix("a", "b", "c"), close_action())
 
 
-def callbacks(candidates, **overrides):
+def callbacks(candidates, /, **overrides):
+    # The "candidates" callback must itself be overridable by name.
     defaults = dict(
         candidates=lambda state, protein, region: candidates,
         equivalence_key=lambda state, action, protein, region: action,
