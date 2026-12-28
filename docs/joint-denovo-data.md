@@ -1,3 +1,3 @@
-# 数据准入契约已迁移
+# RingWeave 数据准入契约 · 旧路径
 
-请阅读 [RingWeave 数据准入契约](../methods/ringweave/docs/joint-denovo-data.md)。本页保留旧地址，以便冻结的审计记录无需修改即可继续导航。
+为保留旧报告链接，本页仅指向[当前文档](../methods/ringweave/docs/joint-denovo-data.md)。请使用[工程入口](overview/entrypoints.md)中的新路径。

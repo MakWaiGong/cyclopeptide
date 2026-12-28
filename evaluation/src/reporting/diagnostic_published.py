@@ -3,7 +3,7 @@ from hashlib import sha256
 from io import BytesIO
 from statistics import mean
 
-from evaluation.src.validators.assets import LOCK, inventory, local_bytes
+from evaluation.src.validators.assets import LOCK, inventory, inventory_snapshot, local_bytes
 from evaluation.src.metrics.diagnostic_metrics import check, compare_errors, nonnegative, paired_difference
 
 
@@ -164,13 +164,28 @@ def _highfold(doc24, doc25, series, notes, previous, mapped):
 
 
 def published(root):
+    _readers()  # Keep standalone dependency failures ahead of asset I/O.
+    # Standalone mode preserves the original unpinned inventory semantics, but
+    # reports the digest of the very manifest used to select and verify tables.
+    raw = (root / LOCK).read_bytes()
+    specs = inventory_snapshot(raw)['tables']
+    files = {key: local_bytes(root, 'tables', spec) for key, spec in specs.items()}
+    return _published_snapshot(specs, files, sha256(raw).hexdigest())
+
+
+def _readers():
     try:
         from docx import Document
         from openpyxl import load_workbook
     except ImportError as exc:
         raise ValueError('published requires python-docx and openpyxl (tables extra)') from exc
-    specs = inventory(root)['tables']
-    files = {key: BytesIO(local_bytes(root, 'tables', spec)) for key, spec in specs.items()}
+    return Document, load_workbook
+
+
+def _published_snapshot(specs, files, manifest_hash):
+    """Parse already verified table bytes under the caller's manifest snapshot."""
+    Document, load_workbook = _readers()
+    files = {key: BytesIO(data) for key, data in files.items()}
     series, notes = {}, {}
     ids, mapped = _cabs(Document(files['cabs']), series, notes)
     _highfold(Document(files['hf24']), Document(files['hf25']), series, notes, ids, mapped)
@@ -180,6 +195,6 @@ def published(root):
     finally:
         book.close()
     hashes = {k: s['sha256'] for k, s in specs.items()}
-    hashes['manifest'] = sha256((root / LOCK).read_bytes()).hexdigest()
+    hashes['manifest'] = manifest_hash
     return {'schema': 'cycle-result/v1', 'evidence': 'published_numeric_reanalysis',
             'series': series, 'audit': notes, 'inputs': hashes, 'model_runs': 0}

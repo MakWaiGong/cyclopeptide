@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="904" viewBox="0 0 1200 904"
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1028" viewBox="0 0 1200 1028"
      role="img" aria-labelledby="title desc" lang="zh-CN">
   <title id="title">Cyclopeptide 工程拓扑</title>
-  <desc id="desc">数据管线构建和核查共享数据，外部源码由基线适配层接入。共享数据、自研方法 RingWeave 与基线共同用于制定实验方案。运行记录交给独立评测，评测结果经统计分析后写入报告。</desc>
+  <desc id="desc">数据管线构建和核查共享数据，自研与外部方法统一登记。按基准设计实验，通过 API 查询权重、数据和运行记录。运行记录交给独立评测，评测结果经统计分析后写入报告。</desc>
   <style>
     svg { color: #172e49; }
     text { fill: currentColor; text-anchor: middle; font: 600 36px -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif; }
@@ -26,7 +26,7 @@
     }
   </style>
 
-  <rect class="canvas" width="1200" height="904" rx="24"/>
+  <rect class="canvas" width="1200" height="1028" rx="24"/>
   <g id="project">
     <path class="icon" d="M421 73V39h19l7 8h26v26z M421 55h52"/>
     <text class="name" x="636" y="72">cyclopeptide</text>
@@ -84,28 +84,40 @@
       <text x="1016" y="216">上游源码</text>
       <text class="path" x="984" y="260">third_party/</text>
     </g>
-    <path id="source-to-baselines" class="line" d="M984 288v44m-9-10 9 10 9-10"/>
-    <g id="baselines">
+    <path id="source-to-adapters" class="line" d="M984 288v44m-9-10 9 10 9-10"/>
+    <g id="adapters">
       <rect class="paper" x="816" y="342" width="336" height="128" rx="16"/>
       <g class="icon" transform="translate(868 371)">
         <path d="M0 12h44M8 12v9a14 14 0 0 0 28 0v-9M14 0v12M30 0v12M22 35v9"/>
       </g>
-      <text x="1016" y="404">基线适配</text>
-      <text class="path" x="984" y="448">baselines/</text>
+      <text x="1016" y="404">外部适配</text>
+      <text class="path" x="984" y="448">methods/</text>
     </g>
-    <path id="baselines-to-experiments" class="line" d="M984 476v46m-9-10 9 10 9-10"/>
+    <path id="adapters-to-experiments" class="line" d="M984 476v46m-9-10 9 10 9-10"/>
   </g>
 
   <g id="experiments" class="experiment">
     <rect x="48" y="532" width="1104" height="104" rx="16"/>
-    <g class="icon" transform="translate(326 559)">
-      <path d="M11 6H2v44h40V6h-9M12 0h20v12H12zM12 24h20M12 35h13"/>
+    <g id="benchmarks">
+      <text x="312" y="578">基准任务</text>
+      <text class="path" x="312" y="616">benchmarks/</text>
     </g>
-    <text x="481" y="597">实验方案</text>
-    <path class="line" d="M597 564v40" opacity=".5"/>
-    <text class="path" x="760" y="595">experiments/</text>
+    <path class="line" d="M506 584h178m-12-12 12 12-12 12"/>
+    <text x="882" y="578">实验方案</text>
+    <text class="path" x="882" y="616">experiments/</text>
   </g>
-
+  <g id="catalog" class="data">
+    <rect class="paper" x="48" y="662" width="1104" height="98" rx="16"/>
+    <text x="216" y="706">目录接口</text>
+    <text class="path" x="216" y="744">api/</text>
+    <path class="line" d="M386 688v46" opacity=".45"/>
+    <text x="586" y="706">正式权重</text>
+    <text class="path" x="586" y="744">weights/</text>
+    <path class="line" d="M785 688v46" opacity=".45"/>
+    <text x="971" y="706">运行标识</text>
+    <text class="path" x="971" y="744">run_id</text>
+  </g>
+  <g transform="translate(0 124)">
   <!-- The lower row reads left to right, starting with the recorded run. -->
   <g class="line link">
     <path id="experiments-to-runs" d="M166 644v47m-9-10 9 10 9-10"/>
@@ -143,5 +155,6 @@
       <text x="1036" y="820">结果报告</text>
       <text class="path long" x="1036" y="864">docs/results/</text>
     </g>
+  </g>
   </g>
 </svg>

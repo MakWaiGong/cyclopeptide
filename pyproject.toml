@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cyclopeptide"
 version = "0.1.0"
-description = "Cyclopeptide research: audited offline evaluation of reported results"
+description = "Cyclopeptide: workspace catalog, data checks and independent numeric evaluation"
 requires-python = ">=3.10"
 readme = "README.md"
 dependencies = []
@@ -20,8 +20,9 @@ training = ["torch", "safetensors"]
 
 [tool.setuptools]
 include-package-data = false
+py-modules = ["cyclopeptide"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["evaluation", "evaluation.src", "evaluation.src.*", "data_pipeline", "data_pipeline.src", "data_pipeline.src.*"]
+include = ["api", "evaluation", "evaluation.src", "evaluation.src.*", "data_pipeline", "data_pipeline.src", "data_pipeline.src.*"]
 namespaces = false

@@ -14,7 +14,7 @@ import torch
 from torch import nn
 
 from ..data.joint_loading import validate_target_encoding
-from ..flow.torch_velocity import _finite, _float_like, _indices, _mlp, _tensor
+from ringweave.flow.torch_velocity import _finite, _float_like, _indices, _mlp, _tensor
 
 
 @dataclass(frozen=True)

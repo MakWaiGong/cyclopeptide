@@ -12,7 +12,7 @@ from math import isfinite
 from numbers import Real
 from typing import Any, Callable, Optional
 
-from ..utils._numeric import unit_interval
+from ringweave.utils._numeric import unit_interval
 
 
 def _text(value, name):

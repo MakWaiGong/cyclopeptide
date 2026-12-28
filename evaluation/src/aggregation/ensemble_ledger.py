@@ -8,7 +8,7 @@ from collections import Counter
 import csv
 from io import StringIO
 
-from evaluation.src.aggregation.diagnostic_comparison import BOOTSTRAPS, SEED, _hash, _paired, canonical, digest
+from .diagnostic_comparison import BOOTSTRAPS, SEED, _hash, _paired, canonical, digest
 from evaluation.src.metrics.metrics import check, compare_values, coverage_matching, nonnegative
 from evaluation.src.validators.protocol import token, unique_names
 

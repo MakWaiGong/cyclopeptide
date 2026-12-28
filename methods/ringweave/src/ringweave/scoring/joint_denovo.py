@@ -10,7 +10,7 @@ import json
 from pathlib import PurePosixPath
 import re
 
-from .joint_endpoint import AXES, exact, finite, text
+from ..scoring.joint_endpoint import AXES, exact, finite, text
 
 
 MANIFEST_SCHEMA = 'joint-denovo-target-manifest-v1'

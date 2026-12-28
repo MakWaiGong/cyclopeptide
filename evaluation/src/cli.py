@@ -112,33 +112,6 @@ def _comparison_options(p):
                    help='explicitly permit observed declarations for diagnostic use only')
 
 
-# Keep logical file identifiers in existing reports; locate the actual source
-# after moving modules into independent subpackages.
-_SOURCE_PATHS = {
-    'assets.py': 'validators/assets.py',
-    'attribution.py': 'aggregation/attribution.py',
-    'benchmark.py': 'reporting/benchmark.py',
-    'benchmark_groups.py': 'reporting/benchmark_groups.py',
-    'comparison.py': 'aggregation/comparison.py',
-    'diagnostic_comparison.py': 'aggregation/diagnostic_comparison.py',
-    'diagnostic_metrics.py': 'metrics/diagnostic_metrics.py',
-    'diagnostic_protocol.py': 'validators/diagnostic_protocol.py',
-    'diagnostic_published.py': 'reporting/diagnostic_published.py',
-    'ensemble_ledger.py': 'aggregation/ensemble_ledger.py',
-    'evidence_audit.py': 'reporting/evidence_audit.py',
-    'history_audit.py': 'validators/history_audit.py',
-    'legacy_attribution.py': 'aggregation/legacy_attribution.py',
-    'metrics.py': 'metrics/metrics.py',
-    'monitoring.py': 'reporting/monitoring.py',
-    'observation_math.py': 'metrics/observation_math.py',
-    'protocol.py': 'validators/protocol.py',
-    'published.py': 'reporting/published.py',
-    'reported.py': 'reporting/reported.py',
-    'sealed_synthetic.py': 'validators/sealed_synthetic.py',
-    'split_audit.py': '../../data_pipeline/src/deduplication/split_audit.py',
-}
-
-
 def _source_hashes(names):
     # Statically imported dependencies execute before any command dispatch.
     names = set(names) | {'../__init__.py', '__init__.py', 'cli.py', 'assets.py',
@@ -147,17 +120,42 @@ def _source_hashes(names):
                           'published.py', 'reported.py'}
     if 'attribution.py' in names:
         names.add('legacy_attribution.py')
-    names.update(('aggregation/__init__.py', 'metrics/__init__.py',
-                  'reporting/__init__.py', 'validators/__init__.py'))
-    if 'split_audit.py' in names:
-        names.update(('../../data_pipeline/__init__.py', '../../data_pipeline/src/__init__.py',
-                      '../../data_pipeline/src/deduplication/__init__.py'))
     # Include the source-checkout wrapper when present; installed packages may
     # not ship it and can invoke this module through a different entry point.
     wrapper = '../scripts/evaluate.py'
     if (Path(__file__).parent / wrapper).is_file():
         names.add(wrapper)
-    return {name: digest((Path(__file__).parent / _SOURCE_PATHS.get(name, name)).read_bytes().replace(b'\r\n', b'\n'))
+    # Keep the protocol's logical names while hashing the relocated source files.
+    root = Path(__file__).resolve().parent
+    locations = {
+        '../monitoring.py': root / 'reporting/monitoring.py',
+        'assets.py': root / 'validators/assets.py',
+        'attribution.py': root / 'aggregation/attribution.py',
+        'benchmark.py': root / 'reporting/benchmark.py',
+        'benchmark_groups.py': root / 'reporting/benchmark_groups.py',
+        'comparison.py': root / 'aggregation/comparison.py',
+        'diagnostic_comparison.py': root / 'aggregation/diagnostic_comparison.py',
+        'diagnostic_metrics.py': root / 'metrics/diagnostic_metrics.py',
+        'diagnostic_protocol.py': root / 'validators/diagnostic_protocol.py',
+        'diagnostic_published.py': root / 'reporting/diagnostic_published.py',
+        'ensemble_ledger.py': root / 'aggregation/ensemble_ledger.py',
+        'evidence_audit.py': root / 'reporting/evidence_audit.py',
+        'history_audit.py': root / 'validators/history_audit.py',
+        'legacy_attribution.py': root / 'aggregation/legacy_attribution.py',
+        'metrics.py': root / 'metrics/metrics.py',
+        'observation_math.py': root / 'metrics/observation_math.py',
+        'protocol.py': root / 'validators/protocol.py',
+        'published.py': root / 'reporting/published.py',
+        'reported.py': root / 'reporting/reported.py',
+        'sealed_synthetic.py': root / 'validators/sealed_synthetic.py',
+        'split_audit.py': root / '../../data_pipeline/src/deduplication/split_audit.py',
+    }
+    for group in ('aggregation', 'metrics', 'reporting', 'validators'):
+        names.add(f'{group}/__init__.py')
+    if 'split_audit.py' in names:
+        names.update({'../../data_pipeline/__init__.py', '../../data_pipeline/src/__init__.py',
+                      '../../data_pipeline/src/deduplication/__init__.py'})
+    return {name: digest(locations.get(name, root / name).read_bytes().replace(b'\r\n', b'\n'))
             for name in sorted(names)}
 
 
@@ -177,6 +175,8 @@ def _ensemble_options(commands):
             p.add_argument('--matrices', type=Path, required=True)
             p.add_argument('--pairs', type=Path, required=True)
         if name == 'audit-ensemble':
+            p.add_argument('--inventory-memory-max-bytes', type=int,
+                           help='opt in to memory snapshots with this combined raw inventory byte limit')
             p.add_argument('--batch-id', help='trusted measurement batch ID; mandatory for measured inputs')
             choice = p.add_mutually_exclusive_group()
             choice.add_argument('--out', type=Path)
@@ -205,9 +205,67 @@ def _ensemble_command(args):
     def decode(raw):
         return _json(raw, parse_float=measurement_float, parse_constant=measurement_float)
 
+    def register_cleanup(stack, cleanup, label, attempted):
+        # Preserve the currently propagating exception even if closing or
+        # observational logging fails. Never suppress an active exception.
+        def close_guard(exc_type, exc, traceback):
+            if attempted[0]:
+                return False
+            attempted[0] = True
+            try:
+                cleanup(exc_type, exc, traceback)
+            except BaseException:
+                if exc is None:
+                    raise
+                try:
+                    import logging
+                    logging.getLogger(__name__).error(
+                        'ensemble %s cleanup failed', label, exc_info=True)
+                except BaseException:
+                    pass
+            return False
+        try:
+            stack.push(close_guard)
+        except BaseException:
+            # Even if registration partially succeeded, this guard attempts
+            # cleanup at most once and never replaces the registration error.
+            close_guard(*sys.exc_info())
+            raise
+
+    def enter_file(stack, path, label):
+        # Match normal with/ExitStack ordering for trusted binary file streams.
+        attempted = [False]
+        manager = path.open('rb')
+        try:
+            stream = type(manager).__enter__(manager)
+        except BaseException:
+            try:
+                manager.close()
+            except BaseException:
+                try:
+                    import logging
+                    logging.getLogger(__name__).error(
+                        'ensemble %s cleanup failed after enter', label, exc_info=True)
+                except BaseException:
+                    pass
+            raise
+        try:
+            register_cleanup(stack,
+                lambda kind, exc, tb: type(manager).__exit__(manager, kind, exc, tb), label, attempted)
+        except BaseException:
+            if not attempted[0]:
+                attempted[0] = True
+                try:
+                    manager.close()
+                except BaseException:
+                    pass
+            raise
+        return stream
+
     def file_hash(path):
         value = sha256()
-        with path.open('rb') as stream:
+        with ExitStack() as file_stack:
+            stream = enter_file(file_stack, path, 'measurement')
             for block in iter(lambda: stream.read(1024 * 1024), b''):
                 value.update(block)
         return value.hexdigest()
@@ -215,6 +273,10 @@ def _ensemble_command(args):
     if args.command == 'ensemble-batch-id':
         print(ensemble_batch_id(args.manifest_id, file_hash(args.matrices), file_hash(args.pairs)))
         return 0
+    memory_limit = getattr(args, 'inventory_memory_max_bytes', None)
+    if memory_limit is not None:
+        check(type(memory_limit) is int and 0 < memory_limit < sys.maxsize,
+              'inventory memory byte limit must be a positive platform-sized integer')
     raw = args.plan.read_bytes()
     plan = decode(raw)
     hashes = {'plan': digest(raw)}
@@ -235,20 +297,75 @@ def _ensemble_command(args):
                 raise ValueError(f'{name} line {number}: {exc}') from exc
             yield obj
             del obj, line
-        hashes[name] = value.hexdigest()
+        actual = value.hexdigest()
+        if name in hashes:
+            check(actual == hashes[name], name + ' snapshot changed after preflight')
+        else:
+            hashes[name] = actual
 
     # The hashes are of the very bytes parsed. Never publish on partial iteration,
     # extra records or a digest mismatch, even when the numeric summaries agree.
     with ExitStack() as stack:
         def source(name):
-            return records(stack.enter_context(getattr(args, name).open('rb')), name)
+            return records(enter_file(stack, getattr(args, name), name), name)
 
-        refs, obs = source('references'), source('observations')
         if args.command == 'ensemble-manifest-id':
-            validate_manifests(plan, refs, obs)
+            validate_manifests(plan, source('references'), source('observations'))
         else:
-            result = audit_ensemble(plan, refs, obs, source('matrices'), source('pairs'),
-                                    manifest_id=args.manifest_id)
+            from tempfile import TemporaryFile
+
+            # Reuse the exact inventory bytes even if an original path changes.
+            snapshots, original_hashes = {}, {}
+            used = 0
+            for name in ('references', 'observations'):
+                attempted = [False]
+                snapshot = None
+                try:
+                    if memory_limit is None:
+                        snapshot = TemporaryFile(mode='w+b')
+                    else:
+                        from io import BytesIO
+                        snapshot = BytesIO()
+                    register_cleanup(stack, lambda *_, file=snapshot: file.close(), name, attempted)
+                except BaseException:
+                    if snapshot is not None and not attempted[0]:
+                        attempted[0] = True
+                        try:
+                            snapshot.close()
+                        except BaseException:
+                            pass
+                    raise
+                original_hash = sha256()
+                with ExitStack() as input_stack:
+                    original = enter_file(input_stack, getattr(args, name), name + ' input')
+                    while True:
+                        size = 1024 * 1024 if memory_limit is None else min(1024 * 1024, memory_limit - used + 1)
+                        block = original.read(size)
+                        if not block:
+                            break
+                        if memory_limit is not None:
+                            check(len(block) <= memory_limit - used,
+                                  'ensemble inventories exceed combined memory byte limit')
+                            used += len(block)
+                        original_hash.update(block)
+                        if snapshot.write(block) != len(block):
+                            raise OSError('incomplete ensemble inventory snapshot')
+                original_hashes[name] = original_hash.hexdigest()
+                snapshot.flush()
+                snapshot.seek(0)
+                snapshots[name] = snapshot
+            validate_manifests(plan, records(snapshots['references'], 'references'),
+                               records(snapshots['observations'], 'observations'))
+            for name in snapshots:
+                check(hashes[name] == original_hashes[name], name + ' snapshot differs from source bytes')
+            manifest = ensemble_manifest_id(plan, hashes['references'], hashes['observations'])
+            if args.manifest_id is not None:
+                check(manifest == args.manifest_id, 'ensemble inventory differs from trusted --manifest-id')
+            for snapshot in snapshots.values():
+                snapshot.seek(0)
+            result = audit_ensemble(plan, records(snapshots['references'], 'references'),
+                                    records(snapshots['observations'], 'observations'),
+                                    source('matrices'), source('pairs'), manifest_id=args.manifest_id)
     manifest = ensemble_manifest_id(plan, hashes['references'], hashes['observations'])
     if args.command == 'ensemble-manifest-id':
         print(manifest)
@@ -288,7 +405,7 @@ def _benchmark_command(args):
     result = benchmark(root, list(catalog()) if keys == ['ALL'] else keys)
     result['evaluator_sha256'] = _source_hashes((
         'benchmark_groups.py', 'evidence_audit.py', 'benchmark.py', 'diagnostic_published.py',
-        'observation_math.py', 'attribution.py', 'comparison.py', 'monitoring.py'))
+        'observation_math.py', 'attribution.py', 'comparison.py', '../monitoring.py'))
     files = benchmark_files(result)
     if args.verify_out:
         actual = {p.name for p in args.verify_out.iterdir()}
@@ -428,7 +545,7 @@ def main(argv=None):
             else:
                 from evaluation.src.reporting.evidence_audit import evidence, summaries
                 names.extend(['evidence_audit.py', 'diagnostic_published.py', 'published.py',
-                              'reported.py', 'assets.py', 'benchmark.py', 'monitoring.py'])
+                              'reported.py', 'assets.py', 'benchmark.py', '../monitoring.py'])
                 result = evidence(root)
                 files = summaries(result)
             result['evaluator_sha256'] = _source_hashes(names)
@@ -475,7 +592,7 @@ def main(argv=None):
                                                         'diagnostic_protocol.py', 'diagnostic_metrics.py',
                                                         'metrics.py', 'diagnostic_published.py',
                                                         'published.py', 'assets.py', 'benchmark.py',
-                                                        'monitoring.py'))
+                                                        '../monitoring.py'))
             _emit(result, args.out, verify=args.verify_out, expected=args.sha256)
             return 0
         if args.command in ('plan-id', 'diagnostic-plan-id'):

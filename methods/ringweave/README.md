@@ -27,6 +27,6 @@ python -B methods/ringweave/scripts/train_joint.py sample --help
 | [prepare_joint_data.py](scripts/prepare_joint_data.py)、[train_joint_denovo.py](scripts/train_joint_denovo.py) | 方法专属的[准入审计](docs/joint-denovo-data.md)与[凭据绑定的训练入口](docs/joint-denovo-training.md)，沿用原有预检限制。 |
 | [evaluate_joint.py](scripts/evaluate_joint.py) | [方法专属诊断](docs/joint-denovo-evaluation.md)，依赖 RingWeave 的加载与评分，因此不混入通用评测包。 |
 
-参数快照和本次生成文件写到调用方指定的新目录。原训练程序会在同一输出目录保留最佳权重及元数据；要长期保留时按 [权重规则](../../checkpoints/README.md) 登记。已有序列化格式的 `cyclopeptide.*` 标识保持不变，它们不是导入路径，也不代表旧权重已全部复测。
+参数快照和本次生成文件写到调用方指定的新目录。原训练程序会在同一输出目录保留最佳权重及元数据；要长期保留时按 [权重规则](../../weights/README.md) 登记。已有序列化格式的 `cyclopeptide.*` 标识保持不变，它们不是导入路径，也不代表旧权重已全部复测。
 
 正式训练、测试和外部基线运行均不属于目录迁移。数据准入、划分、执行授权及独立评价分别确认。

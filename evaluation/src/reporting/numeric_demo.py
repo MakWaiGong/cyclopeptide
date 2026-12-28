@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import sys
 
-from evaluation.src.reporting.monitoring import RunMonitor, finite
+from .monitoring import RunMonitor, finite
 
 
 def _config(seed, epochs, device):

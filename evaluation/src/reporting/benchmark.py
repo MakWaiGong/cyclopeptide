@@ -7,11 +7,11 @@ from pathlib import Path
 import sys
 
 from evaluation.src.reporting.monitoring import progress_bar, write_json
-from evaluation.src.validators.assets import LOCK, inventory, local_bytes, path_for
+from evaluation.src.validators.assets import LOCK, inventory, inventory_snapshot, local_bytes, path_for
 from evaluation.src.cli import _emit, _source_hashes
 from evaluation.src.metrics.metrics import check
-from evaluation.src.reporting.diagnostic_published import published
-from evaluation.src.reporting.reported import reported
+from .diagnostic_published import _published_snapshot, published
+from .reported import _reported_snapshot, reported
 
 
 # These anchors are independent of the contents of an externally supplied --root.
@@ -22,24 +22,32 @@ PINS = {
 }
 
 
-def _checked(root, key):
+def _checked_snapshot(root, key):
     path = root / key
     check(path.resolve() == path, f'unexpected symlink: {key}')
     raw = path.read_bytes()
     check(sha256(raw).hexdigest() == PINS[key], f'manifest digest mismatch: {key}')
-    return json.loads(raw)
+    return raw, json.loads(raw)
 
 
-def _table_state(root, spec):
+def _checked(root, key):
+    return _checked_snapshot(root, key)[1]
+
+
+def _table_snapshot(root, spec):
     path = path_for(root, 'tables', spec)
     check(path == root / spec['path'], 'symlink in archive path')
     try:
-        local_bytes(root, 'tables', spec)
+        raw = local_bytes(root, 'tables', spec)
     except FileNotFoundError:
-        return 'missing'
+        return 'missing', None
     except ValueError:
-        return 'invalid'
-    return 'verified'
+        return 'invalid', None
+    return 'verified', raw
+
+
+def _table_state(root, spec):
+    return _table_snapshot(root, spec)[0]
 
 
 def _write_series(path, series):
@@ -92,29 +100,32 @@ def audit(root, out, progress='auto'):
     status = dict(schema='offline-audit/v1', state='running', model_runs=0,
                   project_model_evaluated=False, aggregate_studies=0, numeric_series=0,
                   tables={}, studies={}, input_hashes={str(k): h for k, h in PINS.items()},
-                  evaluator_sha256=_source_hashes(('benchmark.py', 'diagnostic_published.py', 'monitoring.py')))
+                  evaluator_sha256=_source_hashes(('benchmark.py', 'diagnostic_published.py', '../monitoring.py')))
     write_json(out / 'status.json', status)
     bar = None
     try:
         bar = progress_bar(progress, total=7, desc='Numerical audit', unit='stage')
-        _checked(root, LOCK)
-        original = _checked(root, REPORTED)
-        specs = inventory(root)['tables']
+        manifest_raw, _ = _checked_snapshot(root, LOCK)
+        reported_raw, original = _checked_snapshot(root, REPORTED)
+        specs = inventory_snapshot(manifest_raw)['tables']
         if bar is not None:
             bar.update(1)
-        aggregates = reported(root)
+        aggregates = _reported_snapshot(reported_raw)
         check(aggregates['inputs']['reported'] == PINS[REPORTED], 'aggregate changed during audit')
         status['studies'] = {k: {field: v[field] for field in ('source', 'locator')}
                              for k, v in original.items() if k != 'scope'}
         status['aggregate_studies'] = len(status['studies'])
         _emit(aggregates, out / 'reported')
-        (out / 'reported-input.json').write_bytes((root / REPORTED).read_bytes())
+        (out / 'reported-input.json').write_bytes(reported_raw)
         check(sha256((out / 'reported-input.json').read_bytes()).hexdigest() == PINS[REPORTED],
               'recorded aggregate digest mismatch')
         if bar is not None:
             bar.update(1)
+        table_bytes = {}
         for key, spec in specs.items():
-            state = _table_state(root, spec)
+            state, raw = _table_snapshot(root, spec)
+            if raw is not None:
+                table_bytes[key] = raw
             status['tables'][key] = dict(status=state, paper=spec['paper'], license=spec['license'],
                                          expected_sha256=spec['sha256'], expected_bytes=spec['bytes'])
             if bar is not None:
@@ -124,7 +135,7 @@ def audit(root, out, progress='auto'):
         if bad:
             status.update(state='incomplete', reason='未通过文件核验：' + ', '.join(bad))
         else:
-            archive = published(root)
+            archive = _published_snapshot(specs, table_bytes, sha256(manifest_raw).hexdigest())
             check(archive['inputs'] == {'manifest': PINS[LOCK], **{
                 k: s['sha256'] for k, s in specs.items()}}, 'input changed during reanalysis')
             _emit(archive, out / 'published')

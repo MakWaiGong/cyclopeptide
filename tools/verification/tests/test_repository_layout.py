@@ -14,17 +14,20 @@ METHOD = ROOT / 'methods/ringweave'
 
 class RepositoryLayoutTests(unittest.TestCase):
     def test_required_boundaries_exist(self):
-        for folder in ('baselines', 'third_party', 'data_pipeline/src', 'evaluation/src',
+        for folder in ('api', 'methods', 'benchmarks/tasks', 'benchmarks/schemas', 'tests/integration',
+                       'third_party', 'data_pipeline/src', 'evaluation/src',
                        'evaluation/protocols', 'experiments', 'analysis', 'data/raw',
                        'data/processed', 'data/targets', 'data/manifests', 'data/splits',
-                       'checkpoints/pretrained', 'checkpoints/trained', 'runs', 'tools', 'docs'):
+                       'weights', 'data/references', 'data/processed/methods', 'runs', 'tools', 'docs'):
             with self.subTest(folder=folder):
                 self.assertTrue((ROOT / folder).is_dir())
         for folder in ('chemistry', 'proposal', 'flow', 'models', 'data', 'training',
                        'inference', 'evolution', 'scoring', 'utils'):
             with self.subTest(folder=folder):
                 self.assertTrue((METHOD / 'src/ringweave' / folder).is_dir())
-        for name in ('src', 'scripts', 'tests', 'configs'):
+        self.assertTrue((METHOD / 'tests').is_dir())
+        self.assertFalse((ROOT / 'baselines').exists())
+        for name in ('src', 'scripts', 'configs'):
             self.assertFalse((ROOT / name).exists(), name)
             self.assertTrue((METHOD / name).is_dir(), name)
         for name in ('docs', 'README.md', 'environment.yml', 'pyproject.toml'):
@@ -33,13 +36,13 @@ class RepositoryLayoutTests(unittest.TestCase):
     def test_tracking_boundaries(self):
         tracked = ('README.md', 'methods/ringweave/pyproject.toml', 'methods/ringweave/docs/algorithm.md',
                    'methods/ringweave/src/ringweave/flow/core.py', 'evaluation/tests/fixtures/tiny.sdf',
-                   'baselines/example/environment.yml', 'experiments/example/configs/task.yaml',
+                   'methods/example/environment.yml', 'experiments/example/configs/task.yaml',
                    'manifests/weights.yaml', 'data/manifests/source.json', 'data/splits/v1/train.json',
                    'data/README.md', 'data/raw/.gitkeep', 'data/processed/.gitkeep', 'data/targets/.gitkeep',
-                   'checkpoints/README.md', 'checkpoints/pretrained/.gitkeep', 'checkpoints/trained/.gitkeep',
+                   'weights/README.md', 'weights/dcflow/.gitkeep', 'weights/ringweave/.gitkeep',
                    'runs/README.md', 'runs/.gitkeep', '.gitmodules', '.env.example',
-                   'runs/evaluation/.gitkeep', 'data/raw/ccd/.gitkeep', 'data/processed/common/.gitkeep',
-                   'checkpoints/trained/ringweave/.gitkeep', 'checkpoints/pretrained/dc-flow/.gitkeep')
+                   'data/references/.gitkeep', 'data/raw/ccd/.gitkeep', 'data/processed/common/.gitkeep',
+                   'methods/registry.yaml', 'benchmarks/registry.yaml', 'data/processed/methods/ringweave/.gitkeep')
         ignored = ('data/raw/source/structure.cif', 'data/processed/v1/features.pt',
                    'data/targets/task/protein.pdb', 'data/unregistered.bin', 'checkpoints/pretrained/model.pt',
                    'checkpoints/trained/run/last.ckpt', 'runs/run/log.txt', 'outputs/generated.sdf',
@@ -47,7 +50,9 @@ class RepositoryLayoutTests(unittest.TestCase):
                    'methods/ringweave/src/ringweave/__pycache__/x.cpython-310.pyc', '.env', '.env.local',
                    '.dsh-remote-meta.json', '.remote-ssh.json', 'run/old.log', '.test-tmp/log.txt',
                    'runs/evaluation/report.json', 'runs/audits/example/source.zip', 'data/raw/ccd/v1/x.cif',
-                   'checkpoints/trained/ringweave/example/best.pt', 'checkpoints/pretrained/dc-flow/m.ckpt')
+                   'checkpoints/trained/ringweave/example/best.pt', 'checkpoints/pretrained/dc-flow/m.ckpt',
+                   'weights/dcflow/v1/model.pt', 'weights/ringweave/v1/manifest.json', 'runs/r_demo/manifest.json',
+                   'data/references/snapshot.bin', 'data/manifests/acquired-20261223/record.json')
         # A mirror may not contain .git. Test the actual rules in an isolated Git worktree.
         with tempfile.TemporaryDirectory() as name:
             root = Path(name)
@@ -64,9 +69,10 @@ class RepositoryLayoutTests(unittest.TestCase):
         self.assertEqual(registry['schema_version'], 1)
         self.assertEqual(registry['scope'], 'source_only_no_install_no_weights_no_data_no_model_runs')
         self.assertIsInstance(registry['entries'], list)
+        methods = json.loads((ROOT / 'methods/registry.yaml').read_bytes())['methods']
         for row in registry['entries']:
             if row['selected_for_source']:
-                folder = ROOT / 'baselines' / row['method_id']
+                folder = ROOT / 'methods' / methods[row['method_id']]['directory']
                 for part in ('src', 'scripts', 'configs', 'patches', 'tests'):
                     self.assertTrue((folder / part).is_dir(), (row['method_id'], part))
 

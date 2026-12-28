@@ -11,7 +11,7 @@ from math import isclose
 from pathlib import Path
 
 from evaluation.src.aggregation.diagnostic_comparison import digest
-from evaluation.src.reporting.evidence_audit import SUPPLEMENTS, _collect_evidence
+from .evidence_audit import SUPPLEMENTS, _collect_evidence
 from evaluation.src.metrics.metrics import check
 from evaluation.src.metrics.observation_math import paired_binary
 

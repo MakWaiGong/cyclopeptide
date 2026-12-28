@@ -6,12 +6,12 @@ from statistics import mean
 
 from evaluation.src.validators.assets import LOCK, local_bytes
 from evaluation.src.aggregation.attribution import decompose, joint_counts, paired_factorial
-from evaluation.src.reporting.benchmark import PINS, REPORTED, _checked, _table_state
+from .benchmark import PINS, REPORTED, _checked, _table_state
 from evaluation.src.aggregation.diagnostic_comparison import digest, highfold_replay
 from evaluation.src.metrics.metrics import check
-from evaluation.src.reporting.diagnostic_published import (cabs_columns, highfold_columns, highfold3_columns,
+from .diagnostic_published import (cabs_columns, highfold_columns, highfold3_columns,
                                    highfold_errors, tao_measurements)
-from evaluation.src.reporting.reported import check_tables
+from .reported import check_tables
 
 
 TARGETS = 'docs/benchmark-targets.md'

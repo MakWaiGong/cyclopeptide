@@ -9,8 +9,8 @@ about model quality, template provenance, geometry, or binding.
 
 from copy import deepcopy
 
-from ..flow.core import FlowCondition, _coordinates, integrate
-from ..flow.training_data import _graph
+from ringweave.flow.core import FlowCondition, _coordinates, integrate
+from ringweave.flow.training_data import _graph
 from ..chemistry.coordinates import BoundCoordinates
 
 

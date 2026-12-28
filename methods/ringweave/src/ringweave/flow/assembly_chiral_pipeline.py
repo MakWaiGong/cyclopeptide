@@ -60,7 +60,7 @@ from ..chemistry.expansion import Atom
 from ..proposal.backbone_assembly import check_assembly_terminal
 from ..scoring.stereo_endpoint import diagnose_stereo_endpoint
 from .core import _coordinates
-from ..inference.fixed_graph import generate_fixed_graph
+from ringweave.inference.fixed_graph import generate_fixed_graph
 from .target_interface import project_target_interface
 from .torch_chiral_adapter import ChiralDiagnosticSink, TorchChiralVelocityAdapter
 from ._snapshots import _lossless_coordinates

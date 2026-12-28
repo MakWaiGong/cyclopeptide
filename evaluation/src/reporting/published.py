@@ -3,7 +3,7 @@ from hashlib import sha256
 from io import BytesIO
 from statistics import mean
 
-from evaluation.src.validators.assets import LOCK, inventory, local_bytes
+from evaluation.src.validators.assets import LOCK, inventory, inventory_snapshot, local_bytes
 from evaluation.src.metrics.metrics import check, compare_errors, nonnegative, paired_difference
 
 
@@ -169,7 +169,8 @@ def published(root):
         from openpyxl import load_workbook
     except ImportError as exc:
         raise ValueError('published requires python-docx and openpyxl (tables extra)') from exc
-    specs = inventory(root)['tables']
+    raw = (root / LOCK).read_bytes()
+    specs = inventory_snapshot(raw.decode('utf-8'))['tables']
     files = {key: BytesIO(local_bytes(root, 'tables', spec)) for key, spec in specs.items()}
     series, notes = {}, {}
     ids, mapped = _cabs(Document(files['cabs']), series, notes)
@@ -180,6 +181,6 @@ def published(root):
     finally:
         book.close()
     hashes = {k: s['sha256'] for k, s in specs.items()}
-    hashes['manifest'] = sha256((root / LOCK).read_bytes()).hexdigest()
+    hashes['manifest'] = sha256(raw).hexdigest()
     return {'schema': 'cycle-result/v1', 'evidence': 'published_numeric_reanalysis',
             'series': series, 'audit': notes, 'inputs': hashes, 'model_runs': 0}

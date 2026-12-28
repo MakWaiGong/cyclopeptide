@@ -26,7 +26,7 @@ import torch
 from ..chemistry.expansion import AtomGraph
 from ..data.joint_catalog import JointCatalog, InvalidJointEndpoint
 from ..flow.joint_dynamics import JointSample, sample_joint_flow
-from ..models.torch_joint_flow import TorchJointFlow
+from ringweave.models.torch_joint_flow import TorchJointFlow
 from ..scoring.contract import ScoreCandidate, ScoreContext, evaluate
 from ..scoring.stereo_endpoint import _graph_snapshot
 from .generation import CandidateFailure, Individual, Proposal

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "tasks": {
+    "demo-events": {
+      "status": "synthetic",
+      "definition": "evaluation/protocols/examples/comparison.example.json",
+      "description": "合成事件台账示例，仅用于核对任务身份与计分入口"
+    }
+  }
+}

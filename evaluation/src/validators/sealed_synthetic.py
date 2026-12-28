@@ -15,7 +15,7 @@ import re
 
 from evaluation.src.aggregation.comparison import canonical, compare, digest, report_files, task_id
 from evaluation.src.metrics.metrics import check, scalar
-from evaluation.src.validators.protocol import token
+from .protocol import token
 
 
 def _pairs(pairs):

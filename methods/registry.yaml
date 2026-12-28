@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "methods": {
+    "ringweave": {"name": "RingWeave", "directory": "ringweave", "origin": "native"},
+    "rfpeptides": {"name": "RFpeptides", "directory": "rfpeptides", "origin": "external", "repo_id": "rfdiffusion"},
+    "cp-composer": {"name": "CP-Composer", "directory": "cp_composer", "origin": "external", "repo_id": "cp_composer"},
+    "dc-flow": {"name": "DC-Flow", "directory": "dcflow", "origin": "external", "repo_id": "dcflow"},
+    "afcycdesign": {"name": "AfCycDesign", "directory": "afcycdesign", "origin": "external", "repo_id": "colabdesign"},
+    "ringer": {"name": "RINGER", "directory": "ringer", "origin": "external", "repo_id": "ringer"},
+    "pepflow-multimodal": {"name": "PepFlow (multimodal)", "directory": "pepflow", "origin": "external", "repo_id": "pepflow_multimodal"}
+  }
+}

@@ -174,4 +174,4 @@ def analyze(payload):
 
 
 # Preserve the original lyt1 retrospective API.
-from evaluation.src.aggregation.legacy_attribution import symmetric_decomposition, factorial_contrasts, pareto_indices
+from .legacy_attribution import symmetric_decomposition, factorial_contrasts, pareto_indices

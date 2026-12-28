@@ -9,7 +9,7 @@ from itertools import accumulate
 from evaluation.src.aggregation.attribution import _count, paired_factorial
 from evaluation.src.aggregation.comparison import canonical, digest
 from evaluation.src.metrics.diagnostic_metrics import check, paired_difference
-from evaluation.src.validators.protocol import STATUSES, token, unique_names
+from .protocol import STATUSES, token, unique_names
 
 
 _STATES = (*STATUSES, 'partial', 'not_attempted')

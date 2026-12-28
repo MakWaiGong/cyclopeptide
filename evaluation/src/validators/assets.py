@@ -13,13 +13,18 @@ HOSTS = {'tables': {'pmc-oa-opendata.s3.amazonaws.com', 'ndownloader.figshare.co
          'references': {'raw.githubusercontent.com'}}
 
 
-def inventory(root):
-    data = json.loads((root / LOCK).read_text(encoding='utf-8'))
+def inventory_snapshot(raw):
+    """Validate and decode the exact manifest bytes supplied by the caller."""
+    data = json.loads(raw)
     check(data['schema'] == 'offline-assets/v1', 'unknown asset schema')
     check(set(data['tables']) == {'tao', 'cabs', 'hf24', 'hf25'}, 'unexpected tables')
     check(set(data['references']) == {'ringer_license', 'ringer_metric', 'cp_composer_license',
                                       'cp_composer_metric'}, 'unexpected references')
     return data
+
+
+def inventory(root):
+    return inventory_snapshot((root / LOCK).read_text(encoding='utf-8'))
 
 
 def path_for(root, group, spec):

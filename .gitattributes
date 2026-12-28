@@ -5,3 +5,5 @@
 /data/manifests/reported-v1.json text eol=lf
 /docs/benchmark-targets.md text eol=lf
 /docs/results/benchmark-comparison-20261219.md text eol=lf
+/methods/ringweave/src/ringweave/flow/scoped_training.py text eol=lf
+/methods/ringweave/tests/integration/test_verified_training_resume_synthetic.py text eol=lf

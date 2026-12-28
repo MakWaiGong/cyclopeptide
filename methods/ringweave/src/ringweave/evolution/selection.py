@@ -7,7 +7,7 @@ All tie breaks are explicit and stable for the same keys and input data.
 from dataclasses import dataclass
 from typing import Iterable
 
-from ..utils._numeric import unit_interval
+from ringweave.utils._numeric import unit_interval
 
 
 def _unit(value, name):

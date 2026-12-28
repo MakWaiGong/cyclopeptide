@@ -36,7 +36,7 @@ class NumericAuditTests(unittest.TestCase):
             rc = main(['--root', str(self.root), '--out', str(self.out), '--progress', 'off'])
         self.assertEqual(rc, 2)
         status = json.loads((self.out / 'status.json').read_bytes())
-        self.assertTrue({'benchmark.py', 'monitoring.py', 'diagnostic_published.py',
+        self.assertTrue({'benchmark.py', '../monitoring.py', 'diagnostic_published.py',
                          'diagnostic_metrics.py', '../scripts/evaluate.py'} <= status['evaluator_sha256'].keys())
         self.assertEqual(status['state'], 'incomplete')
         self.assertEqual(status['aggregate_studies'], 5)

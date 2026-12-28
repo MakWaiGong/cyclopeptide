@@ -3,7 +3,7 @@ from fractions import Fraction
 from math import fsum
 
 from evaluation.src.aggregation.attribution import _fields, _q, decompose, joint_counts, risk_partition
-from evaluation.src.metrics.metrics import check
+from .metrics import check
 from evaluation.src.validators.protocol import token
 
 

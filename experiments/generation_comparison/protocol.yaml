@@ -1,5 +1,6 @@
 experiment: generation_comparison
 status: draft
+benchmark_id: null  # Must reference an approved task, not the demo-events fixture.
 method: ringweave
 baselines: []
 dataset_manifest: null

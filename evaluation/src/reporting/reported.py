@@ -18,7 +18,10 @@ def _count(n):
 
 def reported(root):
     file = root / 'data/manifests/reported-v1.json'
-    raw = file.read_bytes()
+    return _reported_snapshot(file.read_bytes())
+
+
+def _reported_snapshot(raw):
     data = json.loads(raw)
     return {'schema': 'cycle-result/v1', 'evidence': 'published_aggregate_arithmetic', 'model_runs': 0,
             'inputs': {'reported': sha256(raw).hexdigest()}, 'checks': check_tables(data)}

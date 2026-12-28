@@ -53,10 +53,9 @@ def closed():
     return apply_assembly_action(prefix("a", "b", "c"), close_action())
 
 
-def callbacks(candidates, /, **overrides):
-    # The "candidates" callback must itself be overridable by name.
+def callbacks(default_candidates, **overrides):
     defaults = dict(
-        candidates=lambda state, protein, region: candidates,
+        candidates=lambda state, protein, region: default_candidates,
         equivalence_key=lambda state, action, protein, region: action,
         legal=lambda state, action, protein, region: True,
         logits=lambda state, actions, protein, region: [0.0] * len(actions),
@@ -70,6 +69,11 @@ def callbacks(candidates, /, **overrides):
 
 class FixedRandom(Random):
     """Deterministic draws, with no dependence on Python's RNG sequence."""
+
+    def __new__(cls, draws):
+        # Python 3.10 Random.__new__ treats positional arguments as seeds.
+        # These are scripted draws, not a seed; __init__ fixes the seed below.
+        return super().__new__(cls)
 
     def __init__(self, draws):
         super().__init__(0)

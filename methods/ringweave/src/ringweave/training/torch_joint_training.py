@@ -26,9 +26,9 @@ import sys
 import torch
 
 from ..data.joint_loading import JointTrainingRecord, validate_joint_training_record
-from ..flow.joint_dynamics import joint_flow_loss, make_joint_path
-from ..flow.split_scoped_loading import fetch_authorized
-from ..models.torch_joint_flow import TorchJointFlow
+from ringweave.flow.joint_dynamics import joint_flow_loss, make_joint_path
+from ringweave.flow.split_scoped_loading import fetch_authorized
+from ringweave.models.torch_joint_flow import TorchJointFlow
 
 
 @dataclass(frozen=True)

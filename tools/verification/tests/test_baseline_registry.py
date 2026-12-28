@@ -33,7 +33,9 @@ class BaselineRegistryTests(unittest.TestCase):
                 if entry['selected_for_source']:
                     repo = repositories[entry['repo_id']]
                     self.assertEqual(entry['reviewed_commit'], repo['commit'])
-                    self.assertTrue((ROOT / 'baselines' / entry['method_id'] / 'README.md').is_file())
+                    method = json.loads((ROOT / 'methods/registry.yaml').read_bytes())['methods'][entry['method_id']]
+                    self.assertEqual(method['repo_id'], entry['repo_id'])
+                    self.assertTrue((ROOT / 'methods' / method['directory'] / 'README.md').is_file())
                 else:
                     self.assertIsNone(entry['repo_id'])
                     self.assertEqual(entry['decision_role'], 'deferred')
