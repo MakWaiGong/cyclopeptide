@@ -1,6 +1,6 @@
 # Cyclopeptide · Agent 接管入口
 
-适用于本项目的主 Agent、子 Agent 和审阅者。首次实质操作前加载 `cyclopeptide-platform v0.1.0`（工具名 `cyclopeptide-platform`），核对来源是本工程。若未发现、工具不可用或与目标不一致，先直接读[仓库内的完整 Skill](.agents/skills/cyclopeptide-platform/SKILL.md)，不要只看摘要。以宿主上级规则和本次用户授权为限。
+适用于本项目的主 Agent、子 Agent 和审阅者。首次实质操作前加载 `cyclopeptide-platform v0.4.0`（工具名 `cyclopeptide-platform`），核对来源是本工程。若未发现、工具不可用或与目标不一致，先直接读[仓库内的完整 Skill](.agents/skills/cyclopeptide-platform/SKILL.md)，不要只看摘要。以宿主上级规则和本次用户授权为限。
 
 1. **核对现场。** 先区分实际服务器、Git 检出和本地镜像。读[工作台](PLATFORM.md)，按[接管手册](.agents/skills/cyclopeptide-platform/references/handoff.md)核对根、版本、环境和已有改动。写前做完整预检；规则包检查不代表正式环境可写。冲突、错根或环境不明时停止相关操作，不覆盖他人修改。
 2. **按问题办事。** 普通查询不写入、不下载、不建运行或启动实验。平台负责公共数据、任务和独立评价，方法只消费获准输入、返回标准提交。示例、代理分和论文原报不是本项目实测。入库、迁移、私测、训练和发布各需相应授权。

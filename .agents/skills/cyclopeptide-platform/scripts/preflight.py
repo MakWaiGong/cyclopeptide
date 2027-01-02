@@ -12,8 +12,19 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[4]
 SKILL = Path('.agents/skills/cyclopeptide-platform')
+INTAKE_HEADERS = {
+    'coverage.tsv': ('scope_id experiment_id item_id source ability class applicable lock_ids inputs_budget '
+                     'submission intermediates metric_ids statistics plot_spec api_delta engineering_status '
+                     'redraw_status replay_status evidence gap'),
+    'metrics.tsv': ('scope_id metric_id paper_ref author_source author_revision entrypoint license environment '
+                    'preprocessing parameters definition_denominator reuse_mode adapter_or_fallback fixture '
+                    'tolerance n max_error discrepancies status evidence'),
+    'transfer.tsv': 'source_path asset_type target bytes sha256 rights action approval readback rollback',
+}
 RESOURCES = ('SKILL.md', 'CHANGELOG.md', 'references/handoff.md', 'references/research.md',
-             'templates/task.md', 'templates/experiment.md', 'templates/gates.tsv', 'scripts/preflight.py')
+             'references/delivery.md', 'templates/task.md', 'templates/experiment.md', 'templates/gates.tsv',
+             'templates/algorithm-review.md',
+             *(f'templates/{name}' for name in INTAKE_HEADERS), 'templates/data-lock.json', 'scripts/preflight.py')
 
 
 def require(condition, reason):
@@ -25,6 +36,26 @@ def local_file(relative):
     path = ROOT / relative
     require(path.resolve() == path and path.is_file(), f'缺件或非原位文件：{relative}')
     return path
+
+
+def check_intake_templates(docs):
+    """Only inspect blank templates. Never resolve a dataset or read an active lock."""
+    review = docs[SKILL / 'templates/algorithm-review.md']
+    require(re.findall(r'^## (\d+)\. ', review, re.M) == ['1', '2', '3', '4'],
+            '算法借鉴评审单须依次包含论文证据、模块判断、启发和最小验证四节')
+    for name, columns in INTAKE_HEADERS.items():
+        text = docs[SKILL / 'templates' / name]
+        require(text.splitlines() == ['\t'.join(columns.split())], f'接入表头不符或预填了记录：{name}')
+    lock = json.loads(docs[SKILL / 'templates/data-lock.json'])
+    blank = ('lock_id scope_id task_key protocol_version product data_version source_and_rights '
+             'processing_commit manifest_path manifest_sha256 split_or_eval_ref split_or_eval_sha256 '
+             'readback restriction_reason').split()
+    expected = {
+        **dict.fromkeys(blank),
+        'schema': 'cyclopeptide-data-lock/v1', 'binding': 'pending',
+        'hf': {'repo_type': 'dataset', 'repo_id': 'MakWaiGong/cyclopeptide', 'private': True, 'revision': None},
+    }
+    require(lock == expected and lock['hf']['private'] is True, '数据锁模板字段、仓库身份或待核状态不符')
 
 
 def check_bundle():
@@ -59,6 +90,7 @@ def check_bundle():
     require(gates[0] == ['gate', 'status', 'evidence', 'sha256', 'note']
             and [row[0] for row in gates[1:]] == 'scope data split source metrics figures api docs rehearsal'.split()
             and all(len(row) == 5 and row[1] == '待核' for row in gates[1:]), '九项核验表缺项、列数或初始状态不符')
+    check_intake_templates(docs)
     return dict(version=version, files=len(files), bundle_sha256=digest.hexdigest())
 
 

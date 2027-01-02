@@ -19,6 +19,17 @@
 | 如何复算与报告？ | `evaluation/` 校验并独立计分；`analysis/` 统计制图；`docs/` 留决策与结论，`assets/` 放展示素材 | 不重新调用待测模型，不修改旧成绩或用搜索分替代评价 |
 | 如何验证变更？ | `tools/verification/` 和 `tests/integration/` 管公共约定；方法自测归各自目录 | 不把第三方仓库或历史快照当作活动实现 |
 
+## 拿到一篇新论文
+
+完整研读时分别回答两个问题：
+
+- **怎样评？** 换掉论文模型，哪些图表还能用相同的评价与绘图程序生成？按[研究核验指南](.agents/skills/cyclopeptide-platform/references/research.md)逐实验、逐面板检查，优先复用作者指标。列清哪些接口够用、哪里只缺绘图、哪里需要补交字段或另立协议。
+- **怎样改进 RingWeave？** 按[算法借鉴评审单](.agents/skills/cyclopeptide-platform/templates/algorithm-review.md)判断哪些部件能接入、哪些只能借鉴思路、哪些不值得做。即使不新增评测任务，也要说明论文对现有算法的启发和验证办法。评审不等于获准改模型或运行实验。
+
+**到哪里看 SOTA？** 看对应 Benchmark 的[任务文档第八章](.agents/skills/cyclopeptide-platform/templates/task.md#08-文献与基线成绩)。先按论文看各自报道的成绩和划分，再看哪些指标能放在一起比较。新论文补入对应任务，平台总览只做导航。不统一成绩表头、不为补表复测、不自动合并或排名。
+
+只读讨论直接给出对照和缺口。获准准备材料时，按[缓存、交付与数据版本](.agents/skills/cyclopeptide-platform/references/delivery.md)在同一批次内分开保存原件和待审交付。项目 HF Dataset 的固定提交、内容清单与划分共同标识一版数据；只读到仓库首页不算拿到数据。
+
 ## 只读上手
 
 仅在**已确认可信的单根工程**内执行。下面是普通检出的例子；在 LYT1，每个新终端先按[环境约定](.agents/skills/cyclopeptide-platform/references/handoff.md)核实专用环境，并给第一条命令追加 `--lyt1-root <已核实绝对根>`。预检成功后再查目录。使用 Python 3.10+，不需要下载、GPU 或模型权重：

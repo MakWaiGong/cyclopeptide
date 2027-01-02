@@ -1,0 +1,24 @@
+{
+  "schema": "cyclopeptide-data-lock/v1",
+  "binding": "pending",
+  "lock_id": null,
+  "scope_id": null,
+  "task_key": null,
+  "protocol_version": null,
+  "product": null,
+  "data_version": null,
+  "source_and_rights": null,
+  "processing_commit": null,
+  "manifest_path": null,
+  "manifest_sha256": null,
+  "split_or_eval_ref": null,
+  "split_or_eval_sha256": null,
+  "hf": {
+    "repo_type": "dataset",
+    "repo_id": "MakWaiGong/cyclopeptide",
+    "private": true,
+    "revision": null
+  },
+  "readback": null,
+  "restriction_reason": null
+}
